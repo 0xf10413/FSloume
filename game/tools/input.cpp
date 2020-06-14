@@ -1,5 +1,6 @@
 #include "tools/input.h"
 #include <cassert>
+#include <boost/algorithm/string.hpp>
 
 Input::Input() : keyDowns(), touchDowns(), touchPlaces()
 {
@@ -28,6 +29,34 @@ void Input::process (const sf::Event &e)
   {
     touchPlaces[e.touch.finger].x = (float)e.touch.x;
     touchPlaces[e.touch.finger].y = (float)e.touch.y;
+  }
+}
+
+void Input::process (const std::string &s)
+{
+  std::vector<std::string> tokens;
+
+  // Reset all four keys
+  keyDowns[sf::Keyboard::Z] = false;
+  keyDowns[sf::Keyboard::Q] = false;
+  keyDowns[sf::Keyboard::S] = false;
+  keyDowns[sf::Keyboard::D] = false;
+
+  boost::split(tokens, s, boost::is_any_of(","));
+  for (const std::string &token : tokens)
+  {
+    if (token == "UP")
+      keyDowns[sf::Keyboard::Z] = true;
+    else if (token == "DOWN")
+      keyDowns[sf::Keyboard::S] = true;
+    else if (token == "LEFT")
+      keyDowns[sf::Keyboard::Q] = true;
+    else if (token == "RIGHT")
+      keyDowns[sf::Keyboard::D] = true;
+    else if (token == "") // Special case corresponding to a no-op
+      ;
+    else
+      throw std::runtime_error("Unrecognized key " + token);
   }
 }
 

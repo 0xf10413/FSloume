@@ -16,6 +16,7 @@ class IA
 {
 public:
   enum Difficulty {
+    DISABLED, // does nothing
     TOO_EASY, // only moves left and right
     EASY, // can jump
     NORMAL, // can double jump, dash, fast return, and will try to dodge shockwave

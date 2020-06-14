@@ -58,20 +58,34 @@ Board::GameState Board::update(const Input &input, float dt)
 
     internalUpdate(dt, false);
 
+    GameState state;
+    state.ballPosition = m_ball.getPosition();
+    state.ballSpeed = m_ball.getSpeed();
+    state.leftSlimePosition = m_leftSlime.getPosition();
+    state.leftSlimeSpeed = m_leftSlime.getSpeed();
+    state.rightSlimePosition = m_rightSlime.getPosition();
+    state.rightSlimeSpeed = m_rightSlime.getSpeed();
+
+
     if (m_ball.getOnGround())
     {
         if (m_ball.getPosition().x <= CG::WIDTH/2)
         {
             std::cout << "Player 1 lost!" << std::endl;
-            return GameState::PLAYER1_LOST;
+            state.victoryState = GameVictoryState::PLAYER1_LOST;
         }
         else
         {
             std::cout << "Player 2 lost!" << std::endl;
-            return GameState::PLAYER2_LOST;
+            state.victoryState = GameVictoryState::PLAYER2_LOST;
         }
     }
-    return GameState::PLAYING;
+    else
+    {
+        state.victoryState = GameVictoryState::PLAYING;
+    }
+
+    return state;
 }
 
 void Board::internalUpdate(float dt, bool fakeUpdate)

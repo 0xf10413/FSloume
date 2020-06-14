@@ -16,6 +16,9 @@ IA::IA (Difficulty d) : m_difficulty(d)
 void IA::interact (Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     const ShockWave &sw)
 {
+  if (m_difficulty == DISABLED)
+    return;
+
   // Jump to send back the ball
   if (m_difficulty >= EASY &&
       std::abs(b.getPosition().x - s.m_x) < CG::SLIME_HEIGHT &&

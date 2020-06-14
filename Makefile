@@ -17,10 +17,10 @@ CFLAGS=-std=c99 -g -pedantic -Wall -Wextra -Wshadow -Wpointer-arith \
 			 -Igame
 CXXFLAGS=-std=c++11 -g -Wall -Wextra -pedantic -Wshadow \
 				 -Wunreachable-code -fPIC \
-				 -Igame
+				 -Igame -I/usr/include/python3.8
 
 # Linker flags
-LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics
+LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics -lboost_python3 -lpython3
 
 
 # Resource builder

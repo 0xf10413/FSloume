@@ -19,11 +19,22 @@ public:
     /**
      * Has someone lost yet ?
      */
-    enum class GameState
+    enum class GameVictoryState
     {
         PLAYING, // Game is still on-going
         PLAYER1_LOST, // The ball has fallen once on Player1's side
         PLAYER2_LOST, // The ball has fallen once on Player2's side
+    };
+
+    /**
+     * @brief For machine learning. Describes all important states.
+     */
+    struct GameState
+    {
+        sf::Vector2f leftSlimePosition, rightSlimePosition;
+        sf::Vector2f leftSlimeSpeed, rightSlimeSpeed;
+        sf::Vector2f ballPosition, ballSpeed;
+        GameVictoryState victoryState;
     };
 
 private:
