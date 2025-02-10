@@ -14,8 +14,8 @@ class ResourceStream : public sf::InputStream
 private:
   std::vector<const char *> m_resource; // Tableau des tableaux
   std::vector<size_t> m_resource_sizes; // Tableau des tailles de tableaux
-  sf::Int64 m_cur_byte; // Indice de l'octet du tableau actuel (pas encore lu)
-  sf::Int64 m_total_size; // Taille totale de la ressource
+  std::optional<std::size_t> m_cur_byte; // Indice de l'octet du tableau actuel (pas encore lu)
+  std::optional<std::size_t> m_total_size; // Taille totale de la ressource
 
 public:
   ResourceStream(const char *resource[], size_t resourceSizes);
@@ -24,10 +24,10 @@ public:
   ResourceStream(ResourceStream &&) = default;
   virtual ~ResourceStream() = default;
 
-  virtual sf::Int64 read(void* data, sf::Int64 size) override;
-  virtual sf::Int64 seek(sf::Int64 position) override;
-  virtual sf::Int64 tell() override;
-  virtual sf::Int64 getSize() override;
+  virtual std::optional<std::size_t> read(void* data, std::size_t size) override;
+  virtual std::optional<std::size_t> seek(std::size_t position) override;
+  virtual std::optional<std::size_t> tell() override;
+  virtual std::optional<std::size_t> getSize() override;
 };
 
 class ResourceManager

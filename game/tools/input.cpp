@@ -4,31 +4,40 @@
 
 Input::Input() : keyDowns(), touchDowns(), touchPlaces()
 {
-  for (int i = 0; i < sf::Keyboard::KeyCount; i++) keyDowns[i] = false;
-  for (size_t i = 0; i < CG::NB_MAX_FINGERS; ++i) touchDowns[i] = false;
+  for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++)
+  {
+    keyDowns[static_cast<sf::Keyboard::Key>(i)] = false;
+  }
+
+  for (size_t i = 0; i < CG::NB_MAX_FINGERS; ++i)
+  {
+    touchDowns[i] = false;
+  }
 }
 
 void Input::process (const sf::Event &e)
 {
   // TODO : ignorer les finger > nb_max_finger
-  if (e.type == sf::Event::KeyPressed)
-    keyDowns[e.key.code] = true;
-  else if (e.type == sf::Event::KeyReleased)
-    keyDowns[e.key.code] = false;
-  else if (e.type == sf::Event::TouchBegan)
+  if (const auto *keyPressed = e.getIf<sf::Event::KeyPressed>())
   {
-    touchPlaces[e.touch.finger].x = (float)e.touch.x;
-    touchPlaces[e.touch.finger].y = (float)e.touch.y;
-    touchDowns[e.touch.finger] = true;
+    keyDowns[keyPressed->code] = true;
   }
-  else if (e.type == sf::Event::TouchEnded)
+  else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>())
   {
-    touchDowns[e.touch.finger] = false;
+    keyDowns[keyReleased->code] = false;
   }
-  else if (e.type == sf::Event::TouchMoved)
+  else if (const auto *touchBegan = e.getIf<sf::Event::TouchBegan>())
   {
-    touchPlaces[e.touch.finger].x = (float)e.touch.x;
-    touchPlaces[e.touch.finger].y = (float)e.touch.y;
+    touchPlaces[touchBegan->finger] = static_cast<sf::Vector2f>(touchBegan->position);
+    touchDowns[touchBegan->finger] = true;
+  }
+  else if (const auto *touchEnded = e.getIf<sf::Event::TouchEnded>())
+  {
+    touchDowns[touchEnded->finger] = false;
+  }
+  else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>())
+  {
+    touchPlaces[touchMoved->finger] = static_cast<sf::Vector2f>(touchMoved->position);
   }
 }
 
@@ -37,22 +46,22 @@ void Input::process (const std::string &s)
   std::vector<std::string> tokens;
 
   // Reset all four keys
-  keyDowns[sf::Keyboard::Z] = false;
-  keyDowns[sf::Keyboard::Q] = false;
-  keyDowns[sf::Keyboard::S] = false;
-  keyDowns[sf::Keyboard::D] = false;
+  keyDowns[sf::Keyboard::Key::Z] = false;
+  keyDowns[sf::Keyboard::Key::Q] = false;
+  keyDowns[sf::Keyboard::Key::S] = false;
+  keyDowns[sf::Keyboard::Key::D] = false;
 
   boost::split(tokens, s, boost::is_any_of(","));
   for (const std::string &token : tokens)
   {
     if (token == "UP")
-      keyDowns[sf::Keyboard::Z] = true;
+      keyDowns[sf::Keyboard::Key::Z] = true;
     else if (token == "DOWN")
-      keyDowns[sf::Keyboard::S] = true;
+      keyDowns[sf::Keyboard::Key::S] = true;
     else if (token == "LEFT")
-      keyDowns[sf::Keyboard::Q] = true;
+      keyDowns[sf::Keyboard::Key::Q] = true;
     else if (token == "RIGHT")
-      keyDowns[sf::Keyboard::D] = true;
+      keyDowns[sf::Keyboard::Key::D] = true;
     else if (token == "") // Special case corresponding to a no-op
       ;
     else
@@ -60,7 +69,7 @@ void Input::process (const std::string &s)
   }
 }
 
-bool Input::isKeyDown (int i) const
+bool Input::isKeyDown (sf::Keyboard::Key i) const
 {
   return keyDowns.at(i);
 }

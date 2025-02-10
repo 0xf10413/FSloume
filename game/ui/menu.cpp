@@ -12,8 +12,8 @@ Menu::Menu(const sf::Font &font, sf::Color bg_color):
 {
   m_size.x = 50;
   m_size.y = 1;
-  m_image.create((unsigned int)m_size.x, (unsigned int)m_size.y, m_bg_color);
-  m_texture.loadFromImage(m_image);
+  m_image.resize({(unsigned int)m_size.x, (unsigned int)m_size.y}, m_bg_color);
+  assert(m_texture.loadFromImage(m_image));
   m_sprite.setTexture(m_texture);
 }
 
@@ -45,7 +45,7 @@ T sum(const std::vector<T> &v, size_t a, size_t b)
 
 void Menu::updateSprite()
 {
-  m_sprite.setPosition(m_x - m_size.x/2, m_y - m_size.y/2);
+  m_sprite.setPosition({m_x - m_size.x/2, m_y - m_size.y/2});
   for (size_t i = 0; i < m_buttons.size(); ++i)
     m_buttons[i]->setPosition(
         m_x,
@@ -63,35 +63,36 @@ void Menu::rebuildMenu()
     m_size.y += m_sizes[i].y;
     m_size.x = std::max(m_size.x, m_sizes[i].x);
   }
-  m_image.create(
+  m_image.resize({
       (unsigned int)m_size.x,
       (unsigned int)m_size.y,
-      m_bg_color
-      );
+    },
+    m_bg_color
+  );
 
-  m_texture.loadFromImage(m_image);
+  assert(m_texture.loadFromImage(m_image));
   m_sprite.setTexture(m_texture, true);
 }
 
 std::string Menu::wasIClicked(const sf::Event &event) const
 {
-  if (event.type == sf::Event::MouseButtonPressed)
+  if (const auto *mouseButton = event.getIf<sf::Event::MouseButtonPressed>())
   {
-    if (m_sprite.getGlobalBounds().contains(
-          (float)event.mouseButton.x,
-          (float)event.mouseButton.y
-          ))
+    if (m_sprite.getGlobalBounds().contains(sf::Vector2f(
+          (float)mouseButton->position.x,
+          (float)mouseButton->position.y
+          )))
       for (const Button *b : m_buttons)
         if (b->wasIClicked(event))
           return b->getTextString();
     return "";
   }
-  else if (event.type == sf::Event::TouchEnded)
+  else if (const auto *touch = event.getIf<sf::Event::TouchEnded>())
   {
-    if (m_sprite.getGlobalBounds().contains(
-          (float)event.touch.x,
-          (float)event.touch.y
-          ))
+    if (m_sprite.getGlobalBounds().contains(sf::Vector2f(
+          (float)touch->position.x,
+          (float)touch->position.y
+      )))
       for (const Button *b : m_buttons)
         if (b->wasIClicked(event))
           return b->getTextString();

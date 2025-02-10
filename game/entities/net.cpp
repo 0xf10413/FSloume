@@ -33,18 +33,18 @@ sf::Vector2f Net::getPosition() const
 
 void Net::updateSprite()
 {
-  m_sprite.setPosition(
-      m_x - (float)CG::NET_WIDTH/2,
-      m_y - (float)CG::NET_HEIGHT/2
-      );
+  m_sprite.setPosition(sf::Vector2f( 
+    m_x - (float)CG::NET_WIDTH/2,
+    m_y - (float)CG::NET_HEIGHT/2
+  ));
 }
 
 sf::FloatRect Net::getBox() const
 {
   sf::FloatRect rect;
-  rect.top = m_y - (float)CG::NET_HEIGHT/2;
-  rect.left = m_x - (float)CG::NET_WIDTH/2;
-  rect.height = (float)CG::NET_HEIGHT;
-  rect.width = (float)CG::NET_WIDTH;
+  rect.position.y = m_y - (float)CG::NET_HEIGHT/2;
+  rect.position.x = m_x - (float)CG::NET_WIDTH/2;
+  rect.size.y = (float)CG::NET_HEIGHT;
+  rect.size.x = (float)CG::NET_WIDTH;
   return rect;
 }

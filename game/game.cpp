@@ -7,8 +7,8 @@
 #include <cassert>
 
 FGame::FGame () :
-  sf::RenderWindow(sf::VideoMode (CG::WIDTH, CG::HEIGHT ), "FSloume"),
-  m_event(), m_clock(),
+  sf::RenderWindow(sf::VideoMode (sf::Vector2u(CG::WIDTH, CG::HEIGHT)), "FSloume"),
+  m_clock(),
   m_font(), m_input(),
   m_reinit(false), m_full_reinit(false),
   m_paused(false), m_defer_unlock_pause(false),
@@ -29,14 +29,14 @@ FGame::FGame () :
   m_font = ResourceManager::getFont("8bitoperator");
 
   m_game_mode = GameMode::TITLE; // Changer à TITLE pour afficher le menu
-  m_gameOverText.setFont(*m_font);
-  m_gameOverText.setCharacterSize(CG::FONT_BASE_SIZE_PX);
-  m_gameOverText.setString("YOU failed!");
-  m_gameOverText.setPosition(
-      CG::WIDTH/2 - m_gameOverText.getGlobalBounds().left - m_gameOverText.getGlobalBounds().width/2,
-      CG::HEIGHT/2 - m_gameOverText.getGlobalBounds().top - m_gameOverText.getGlobalBounds().height/2
-      );
-  m_gameOverText.setFillColor(sf::Color::White);
+  m_gameOverText = std::make_unique<sf::Text>(*m_font);
+  m_gameOverText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
+  m_gameOverText->setString("YOU failed!");
+  m_gameOverText->setPosition(sf::Vector2f(
+    CG::WIDTH/2 - m_gameOverText->getGlobalBounds().position.x - m_gameOverText->getGlobalBounds().size.x/2,
+    CG::HEIGHT/2 - m_gameOverText->getGlobalBounds().position.y - m_gameOverText->getGlobalBounds().size.y/2
+    ));
+  m_gameOverText->setFillColor(sf::Color::White);
 
   m_main_menu = new Menu(*m_font, CG::MENU_BG_COLOR);
   m_pause_menu = new Menu(*m_font, CG::MENU_BG_COLOR);
@@ -74,13 +74,13 @@ void FGame::rebuildGame()
   m_bSlime.reinit();
   m_bSlime.setX (CG::WIDTH/4);
   m_bSlime.setY (CG::HEIGHT);
-  m_bSlime.clampTo(sf::FloatRect(0, 0, CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT));
+  m_bSlime.clampTo(sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT)));
   m_shockwaves[0].setPosition (CG::WIDTH, CG::HEIGHT);
 
   m_rSlime.reinit();
   m_rSlime.setX (3*CG::WIDTH/4);
   m_rSlime.setY (CG::HEIGHT);
-  m_rSlime.clampTo(sf::FloatRect(CG::WIDTH/2 + CG::NET_WIDTH/2, 0, CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT));
+  m_rSlime.clampTo(sf::FloatRect(sf::Vector2f(CG::WIDTH/2 + CG::NET_WIDTH/2, 0), sf::Vector2f(CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT)));
   m_shockwaves[1].setPosition (0, CG::HEIGHT);
 
   m_ball.reinit();
@@ -89,7 +89,7 @@ void FGame::rebuildGame()
   else
     m_ball.setX (CG::WIDTH/4);
   m_ball.setY (2*CG::HEIGHT/3);
-  m_ball.clampTo(sf::FloatRect(0, 0, CG::WIDTH, CG::HEIGHT));
+  m_ball.clampTo(sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
 
   m_net.reinit();
   m_net.setPosition (CG::WIDTH/2, CG::HEIGHT - CG::NET_HEIGHT/2);
@@ -115,23 +115,22 @@ int FGame::mainLoop ()
 
   // Render texture
   // TODO: remove, along with this class
-  sf::RenderTexture renderTexture;
-  renderTexture.create(getSize().x, getSize().y);
+  sf::RenderTexture renderTexture (getSize());
 
   // Boucle principale
   while ( isOpen() )
   {
     float eps = m_clock.restart().asSeconds();
 
-    while ( pollEvent ( m_event ) )
+    while ( const std::optional event = pollEvent () )
     {
-      m_input.process(m_event);
+      m_input.process(*event);
 
-      if ( m_event.type == sf::Event::Closed )
+      if ( event->is<sf::Event::Closed>() )
         close();
-      if ( m_event.type == sf::Event::KeyPressed )
+      if ( const auto *keyPressed = event->getIf<sf::Event::KeyPressed>() )
       {
-        if ( m_event.key.code == sf::Keyboard::Escape )
+        if ( keyPressed->code == sf::Keyboard::Key::Escape )
         {
           if (m_paused)
             m_paused = false;
@@ -143,26 +142,26 @@ int FGame::mainLoop ()
             close();
           }
         }
-        else if (m_event.key.code == sf::Keyboard::A)
+        else if (keyPressed->code == sf::Keyboard::Key::A)
           m_shockwaves[0].setPosition(CG::WIDTH/4, CG::HEIGHT);
-        else if (m_event.key.code == sf::Keyboard::E)
+        else if (keyPressed->code == sf::Keyboard::Key::E)
           m_shockwaves[1].setPosition(3*CG::WIDTH/4, CG::HEIGHT);
       }
-      if (m_event.type == sf::Event::LostFocus)
+      if (event->is<sf::Event::FocusLost>())
       {
         m_paused = true;
         setActive(false);
       }
-      if (m_event.type == sf::Event::GainedFocus)
+      if (event->is<sf::Event::FocusGained>())
       {
         if (m_game_mode == GameMode::TITLE)
           m_defer_unlock_pause = true;
         setActive(true);
       }
-      if ((m_event.type == sf::Event::MouseButtonPressed ||
-            m_event.type == sf::Event::TouchEnded) && m_game_mode == GameMode::TITLE)
+      if ((event->is<sf::Event::MouseButtonPressed>() ||
+            event->is<sf::Event::TouchEnded>()) && m_game_mode == GameMode::TITLE)
       {
-        std::string click = m_main_menu->wasIClicked(m_event);
+        std::string click = m_main_menu->wasIClicked(*event);
         if (click == "Mode deux joueurs")
         {
           m_game_mode = GameMode::TWO_PLAYERS;
@@ -179,10 +178,10 @@ int FGame::mainLoop ()
           m_reinit = m_full_reinit = true;
         }
       }
-      if ((m_event.type == sf::Event::MouseButtonPressed ||
-            m_event.type == sf::Event::TouchEnded) && m_paused)
+      if ((event->is<sf::Event::MouseButtonPressed>() ||
+            event->is<sf::Event::TouchEnded>()) && m_paused)
       {
-        std::string click = m_pause_menu->wasIClicked(m_event);
+        std::string click = m_pause_menu->wasIClicked(*event);
         if (click == "Reprendre")
         {
           m_paused = false;
@@ -288,14 +287,14 @@ int FGame::mainLoop ()
         if (m_ball.getPosition().x > CG::WIDTH/2)
         {
           m_branch_mode = BranchMode::RED_LOST;
-          m_gameOverText.setFillColor(sf::Color::Red);
+          m_gameOverText->setFillColor(sf::Color::Red);
           if (m_game_mode != GameMode::TITLE)
             ++m_lScore;
         }
         else
         {
           m_branch_mode = BranchMode::BLUE_LOST;
-          m_gameOverText.setFillColor(sf::Color::Blue);
+          m_gameOverText->setFillColor(sf::Color::Blue);
           if (m_game_mode != GameMode::TITLE)
             ++m_rScore;
         }
@@ -343,7 +342,7 @@ int FGame::mainLoop ()
     draw(m_pgenerator);
 
     if (m_branch_mode != BranchMode::PLAYING)
-      draw(m_gameOverText);
+      draw(*m_gameOverText);
 
     if (m_game_mode == GameMode::TITLE)
       m_main_menu->draw(renderTexture);

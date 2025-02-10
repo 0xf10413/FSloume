@@ -21,9 +21,9 @@ inline void makeADisk (sf::Image &img, int outline = 0,
       int ii = i - R;
       int jj = j - R;
       if (ii*ii + jj*jj > R*R)
-        img.setPixel (i, j, sf::Color (0, 0, 0, 0));
+        img.setPixel (sf::Vector2u(i, j), sf::Color (0, 0, 0, 0));
       else if (ii*ii + jj*jj > r*r)
-        img.setPixel(i, j, outline_color);
+        img.setPixel(sf::Vector2u(i, j), outline_color);
     }
 }
 
@@ -113,8 +113,9 @@ inline float dotProduct (const sf::Vector2f &l, const sf::Vector2f &r)
 }
 
 // Fait tourner le vecteur v d'un angle r par rapport à Ox
-inline sf::Vector2f rotate (const sf::Vector2f &v, float r)
+inline sf::Vector2f rotate (const sf::Vector2f &v, sf::Angle angle)
 {
+  float r = angle.asRadians();
   return sf::Vector2f(v.x*cos(r) - v.y*sin(r), sin(r)*v.x+cos(r)*v.y);
 }
 

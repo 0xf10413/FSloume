@@ -5,6 +5,7 @@ import libsloume_game as sloume
 import itertools as it
 import random
 import math
+import time
 from collections import namedtuple
 
 import torch
@@ -173,21 +174,23 @@ def state_to_tensor(state):
 
 
 num_episodes = 5000
+fps = 1/20
 board = sloume.RenderBoard()
 for i_episode in range(num_episodes):
     input = sloume.Input()
     board.reset()
-    state = state_to_tensor(board.update(input, 0.1))
+    state = state_to_tensor(board.update(input, fps))
     for t in range(20000):
         # Select and perform an action
         action = select_action(state)
         print(f"{ACTIONS[action]=}")
         # TODO: tensorize...
         input.process(ACTIONS[action])
-        state = board.update(input, 1/30)
+        state = board.update(input, fps)
         board.render()
+        #time.sleep(fps)
         done = state.victoryState != sloume.GameVictoryState.Playing
-        reward = 0
+        reward = 1
         if state.victoryState == sloume.GameVictoryState.Player1Lost:
             reward = -100
         elif state.victoryState == sloume.GameVictoryState.Player2Lost:

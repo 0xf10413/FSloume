@@ -6,7 +6,7 @@ Counter::Counter(size_t init, bool alignLeft) :
   m_count(init),
   m_alignLeft(alignLeft),
   m_font(nullptr),
-  m_text()
+  m_text(*m_font)
 {
   m_text.setCharacterSize(CG::FONT_BASE_SIZE_PX);
   if (m_alignLeft)
@@ -69,17 +69,17 @@ void Counter::updateSprite()
   auto shape = m_text.getLocalBounds();
   if (m_alignLeft) // Position = coin supérieur gauche
   {
-    m_text.setPosition(
+    m_text.setPosition({
         m_x,
-        m_y - shape.top
-        );
+        m_y - shape.position.y
+      });
   }
   else // Position = coin supérieur gauche
   {
-    m_text.setPosition(
-        m_x - shape.left - shape.width,
-        m_y - shape.top
-        );
+    m_text.setPosition({
+        m_x - shape.position.x - shape.size.x,
+        m_y - shape.position.y
+      });
   }
 }
 

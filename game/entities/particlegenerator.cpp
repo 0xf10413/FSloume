@@ -16,7 +16,7 @@
 
 ParticleGenerator::ParticleGenerator(size_t nb_part, const std::string &tex_name) :
   m_particles(nb_part),
-  m_vertices(sf::Triangles, 6*nb_part),
+  m_vertices(sf::PrimitiveType::Triangles, 6*nb_part),
   m_texture(),
   m_emitpt(),
   m_mt(std::random_device()()),

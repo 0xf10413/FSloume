@@ -18,10 +18,10 @@ DangerPoint::DangerPoint() : MovingEntity()
 
 void DangerPoint::updateSprite()
 {
-  m_sprite.setPosition(
-      m_x - CG::BALL_RADIUS,
-      m_y - CG::BALL_RADIUS
-      );
+  m_sprite.setPosition(sf::Vector2f(
+    m_x - CG::BALL_RADIUS,
+    m_y - CG::BALL_RADIUS
+  ));
 }
 
 void DangerPoint::setPosition(const sf::Vector2f &v)

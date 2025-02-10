@@ -10,18 +10,17 @@ CC=gcc
 CXX=g++
 
 # C/C++ compilation flags
-CFLAGS=-std=c99 -g -pedantic -Wall -Wextra -Wshadow -Wpointer-arith \
-       -Wcast-qual -Wstrict-prototypes -Wmissing-prototypes \
-			 -Wfloat-equal -Wundef -Wpointer-arith -Wcast-align \
-			 -Wunreachable-code -fPIC \
-			 -Igame
-CXXFLAGS=-std=c++11 -g -Wall -Wextra -pedantic -Wshadow \
+CFLAGS=-std=c99 -g -Wall -Wextra -Werror -pedantic \
+        -Wshadow -Wpointer-arith -Wcast-qual -Wstrict-prototypes \
+	    -Wmissing-prototypes -Wfloat-equal -Wundef -Wpointer-arith -Wcast-align \
+	    -fPIC -Igame
+CXXFLAGS=-std=c++20 -g -Wall -Wextra -Werror -pedantic -Wshadow \
 				 -Wunreachable-code -fPIC \
-				 -Igame -I/usr/include/python3.8
+				 -Igame -I/usr/include/python3.13
 
 # Linker flags
-LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics -lboost_python3 -lpython3
-
+LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics -lpython3 -lboost_python3 -lpython3.13
+LDFLAGS_TEST= -lCatch2Main -lCatch2
 
 # Resource builder
 RC_BUILD = ./tools/objectify.py
@@ -129,7 +128,7 @@ $(BUILD_DIR)/$(LIB_GAME_FULL_NAME): $(OBJ_GAME)
 
 $(BUILD_DIR)/$(BIN_TEST): $(OBJ_TEST) $(BUILD_DIR)/$(LIB_GAME_FULL_NAME)
 	@mkdir -pv $(@D)
-	$(CXX) -o $@ $(OBJ_TEST) -L$(BUILD_DIR) -l$(LIB_GAME) $(LDFLAGS)
+	$(CXX) -o $@ $(OBJ_TEST) -L$(BUILD_DIR) -l$(LIB_GAME) $(LDFLAGS) $(LDFLAGS_TEST)
 
 
 # Include dependencies

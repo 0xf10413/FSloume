@@ -1,9 +1,9 @@
 #include "render_board.h"
 
 RenderBoard::RenderBoard():
-  sf::RenderWindow(sf::VideoMode (CG::WIDTH, CG::HEIGHT ), "FSloume")
+  sf::RenderWindow(sf::VideoMode ({static_cast<unsigned int>(CG::WIDTH), static_cast<unsigned int>(CG::HEIGHT) }), "FSloume")
 {
-    m_renderTexture.create(getSize().x, getSize().y);
+    assert(m_renderTexture.resize({getSize().x, getSize().y}));
 }
 
 Board::GameState RenderBoard::update(const Input &input, float dt)

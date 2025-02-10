@@ -2,6 +2,7 @@
 #define UNIQUE_DRAWABLE_H
 
 #include <memory>
+#include <array>
 #include <SFML/Graphics.hpp>
 
 /**
@@ -11,8 +12,8 @@
 class UniqueDrawable
 {
 protected:
-  sf::Sprite m_sprite;
   std::shared_ptr<sf::Texture> m_texture;
+  sf::Sprite m_sprite;
 public:
   UniqueDrawable();
   virtual ~UniqueDrawable() = default;
@@ -40,7 +41,8 @@ protected:
   float m_x, m_y;
   float m_vx, m_vy;
   /* Angle de rotation et vitesse de rotation */
-  float m_theta, m_omega;
+  sf::Angle m_theta;
+  float m_omega; // unit ??
 
   bool m_onGround; // Est au sol ?
 

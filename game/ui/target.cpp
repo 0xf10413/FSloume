@@ -11,10 +11,10 @@ Target::Target() : m_visible(false)
 void Target::updateSprite()
 {
   m_visible = true;
-  m_sprite.setPosition(
+  m_sprite.setPosition({
       m_x-(float)CG::TARGET_WIDTH/2,
       m_y-(float)CG::TARGET_HEIGHT/2
-      );
+      });
 }
 
 void Target::hide()

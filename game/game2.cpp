@@ -6,32 +6,29 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Graphics/RenderTexture.hpp>
 
-Game2::Game2() : sf::RenderWindow(sf::VideoMode(CG::WIDTH, CG::HEIGHT), "FSloume")
+Game2::Game2() : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)), "FSloume")
 {
     setFramerateLimit(60);
 }
 
 int Game2::mainLoop()
 {
-    sf::Event event;
     sf::Clock clock;
-    sf::RenderTexture renderTexture;
+    sf::RenderTexture renderTexture(getSize());
 
     Input input;
-    
-    renderTexture.create(getSize().x, getSize().y);
 
     while (isOpen())
     {
-        while(pollEvent(event))
+        while(const std::optional event = pollEvent())
         {
-            input.process(event);
+            input.process(*event);
 
-            if (event.type == sf::Event::Closed)
+            if (event->is<sf::Event::Closed>())
                 close();
-            if (event.type == sf::Event::KeyPressed)
+            if (const auto *keyPressed = event->getIf<sf::Event::KeyPressed>())
             {
-                if (event.key.code == sf::Keyboard::Escape)
+                if (keyPressed->code == sf::Keyboard::Key::Escape)
                     close();
             }
         }

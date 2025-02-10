@@ -1,4 +1,4 @@
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <SFML/System/Vector2.hpp>
 #include "../../game/tools/utils.h"
 #include <limits>
@@ -17,8 +17,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       v = sf::Vector2f (0.f, 0.f);
       result = u + v;
 
-      CHECK( result.x == Approx(1.f));
-      CHECK( result.y == Approx(2.f));
+      CHECK( result.x == Catch::Approx(1.f));
+      CHECK( result.y == Catch::Approx(2.f));
     }
 
     SECTION( "Test de somme" )
@@ -27,8 +27,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       v = sf::Vector2f(5.f, 8.f);
       result = u + v;
 
-      CHECK( result.x == Approx(15.f));
-      CHECK( result.y == Approx(19.f));
+      CHECK( result.x == Catch::Approx(15.f));
+      CHECK( result.y == Catch::Approx(19.f));
     }
 
     SECTION( "Comportement avec les NaNs")
@@ -52,8 +52,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       v = sf::Vector2f (0.f, 0.f);
       result = u - v;
 
-      CHECK( result.x == Approx(1.f));
-      CHECK( result.y == Approx(2.f));
+      CHECK( result.x == Catch::Approx(1.f));
+      CHECK( result.y == Catch::Approx(2.f));
     }
 
     SECTION( "u - u = 0")
@@ -62,8 +62,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       v = sf::Vector2f (1.f, 2.f);
       result = u - v;
 
-      CHECK( result.x == Approx(0.f));
-      CHECK( result.y == Approx(0.f));
+      CHECK( result.x == Catch::Approx(0.f));
+      CHECK( result.y == Catch::Approx(0.f));
     }
 
     SECTION( "Comportement avec les NaNs")
@@ -86,8 +86,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       r = 1.f;
       result = r*u;
 
-      CHECK( result.x == Approx(1.f));
-      CHECK( result.y == Approx(2.f));
+      CHECK( result.x == Catch::Approx(1.f));
+      CHECK( result.y == Catch::Approx(2.f));
     }
 
     SECTION( "0 annule les coordonées")
@@ -96,8 +96,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       r = 0.f;
       result = r*u;
 
-      CHECK( result.x == Approx(0.f));
-      CHECK( result.y == Approx(0.f));
+      CHECK( result.x == Catch::Approx(0.f));
+      CHECK( result.y == Catch::Approx(0.f));
     }
 
     SECTION( "Test de produit" )
@@ -106,8 +106,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       r = 2.f;
       result = r*u;
 
-      CHECK( result.x == Approx(20.f));
-      CHECK( result.y == Approx(22.f));
+      CHECK( result.x == Catch::Approx(20.f));
+      CHECK( result.y == Catch::Approx(22.f));
     }
 
     SECTION( "Comportement avec les NaNs")
@@ -130,8 +130,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       r = 1.f;
       result = u/r;
 
-      CHECK( result.x == Approx(1.f));
-      CHECK( result.y == Approx(2.f));
+      CHECK( result.x == Catch::Approx(1.f));
+      CHECK( result.y == Catch::Approx(2.f));
     }
 
     SECTION( "Test de quotient" )
@@ -140,8 +140,8 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       r = 2.f;
       result = u/r;
 
-      CHECK( result.x == Approx(5.f));
-      CHECK( result.y == Approx(6.f));
+      CHECK( result.x == Catch::Approx(5.f));
+      CHECK( result.y == Catch::Approx(6.f));
     }
 
     SECTION( "Comportement avec les NaNs")
@@ -163,7 +163,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(0.f, 0.f);
       v = sf::Vector2f (12.f, 15.f);
 
-      CHECK (det(u,v) == Approx(0.f));
+      CHECK (det(u,v) == Catch::Approx(0.f));
     }
 
     SECTION( "Colinéarité de deux vecteurs")
@@ -171,7 +171,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(1.f, 2.f);
       v = sf::Vector2f (4.f, 8.f);
 
-      CHECK (det(u,v) == Approx(0.f));
+      CHECK (det(u,v) == Catch::Approx(0.f));
     }
 
     SECTION( "Non-colinéarité de deux vecteurs")
@@ -179,7 +179,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(1.f, 2.f);
       v = sf::Vector2f (-4.f, 8.f);
 
-      CHECK_FALSE (det(u,v) == Approx(0.f));
+      CHECK_FALSE (det(u,v) == Catch::Approx(0.f));
     }
   }
 
@@ -190,7 +190,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(0.f, 0.f);
       v = sf::Vector2f (12.f, 15.f);
 
-      CHECK (dotProduct(u,v) == Approx(0.f));
+      CHECK (dotProduct(u,v) == Catch::Approx(0.f));
     }
 
     SECTION( "Orthogonalité de deux vecteurs")
@@ -198,7 +198,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(1.f, 2.f);
       v = sf::Vector2f (-2.f, 1.f);
 
-      CHECK (dotProduct(u,v) == Approx(0.f));
+      CHECK (dotProduct(u,v) == Catch::Approx(0.f));
     }
 
     SECTION( "Non-orthogonalité de deux vecteurs")
@@ -206,7 +206,7 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
       u = sf::Vector2f(1.f, 2.f);
       v = sf::Vector2f (4.f, 8.f);
 
-      CHECK_FALSE (dotProduct(u,v) == Approx(0.f));
+      CHECK_FALSE (dotProduct(u,v) == Catch::Approx(0.f));
     }
   }
 
@@ -216,21 +216,21 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
     {
       u = sf::Vector2f(0.f, 0.f);
 
-      CHECK (norm2(u) == Approx(0.f));
+      CHECK (norm2(u) == Catch::Approx(0.f));
     }
 
     SECTION( "Norme 2 d'un vecteur")
     {
       u = sf::Vector2f(3.f, 4.f);
 
-      CHECK (norm2(u) == Approx(5.f));
+      CHECK (norm2(u) == Catch::Approx(5.f));
     }
 
     SECTION( "Norme 2 d'un autre vecteur")
     {
       u = sf::Vector2f (-3.f, 4.f);
 
-      CHECK (norm2(u) == Approx(5.f));
+      CHECK (norm2(u) == Catch::Approx(5.f));
     }
   }
 
@@ -240,28 +240,28 @@ TEST_CASE( "Opérations supplémentaires sur sf::Vector2f", "[operators_sf_vecto
     {
       u = sf::Vector2f(0.f, 0.f);
 
-      CHECK (abs2(u) == Approx(0.f));
+      CHECK (abs2(u) == Catch::Approx(0.f));
     }
 
     SECTION("Norme2 carré d'un autre vecteur")
     {
       u = sf::Vector2f(3.f, 4.f);
 
-      CHECK( abs2(u) == Approx(25.f));
+      CHECK( abs2(u) == Catch::Approx(25.f));
     }
 
     SECTION("Lien avec norm2")
     {
       u = sf::Vector2f(3.f, 6.f);
 
-      CHECK (abs2(u) == Approx(pow2(norm2(u))));
+      CHECK (abs2(u) == Catch::Approx(pow2(norm2(u))));
     }
 
     SECTION("Lien avec dotProduct")
     {
       u = sf::Vector2f(3.f, 6.f);
 
-      CHECK (abs2(u) == Approx(dotProduct(u,u)));
+      CHECK (abs2(u) == Catch::Approx(dotProduct(u,u)));
     }
 
   }

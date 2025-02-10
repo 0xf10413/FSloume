@@ -1,4 +1,4 @@
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <tuple>
 #include <array>
 #include <SFML/System/Vector3.hpp>
@@ -11,7 +11,6 @@ typedef std::tuple<Pt, float, Sp, Pt, float, bool> TestData;
 
 TEST_CASE( "Test de collision entre cercle mouvant et point fixe", "[collideCircleWithPoint]")
 {
-  const float inf = std::numeric_limits<float>::infinity();
   Pt M, Mp;
   float R;
   Sp V;

@@ -8,7 +8,7 @@ Ball::Ball() :
   m_path(CG::BALL_ANTICIPATION, sf::Color::Red)
 {
   m_texture = ResourceManager::getTexture("ball");
-  m_sprite.setTexture(*m_texture);
+  m_sprite.setTexture(*m_texture.get());
 }
 
 void Ball::setX (float x)
@@ -43,15 +43,15 @@ void Ball::move (float dt)
   m_vy += CG::GRAVITY*dt;
 
   /* Contact sur les murs */
-  if (m_x < m_clamp.left + (float)CG::BALL_RADIUS)
+  if (m_x < m_clamp.position.x + (float)CG::BALL_RADIUS)
   {
-    m_x = m_clamp.left + (float)CG::BALL_RADIUS;
+    m_x = m_clamp.position.x + (float)CG::BALL_RADIUS;
     m_vx = -m_vx*CG::BALL_ELASTICITY;
   }
 
-  if (m_x > m_clamp.left + m_clamp.width - (float)CG::BALL_RADIUS)
+  if (m_x > m_clamp.position.x + m_clamp.size.x - (float)CG::BALL_RADIUS)
   {
-    m_x = m_clamp.left + m_clamp.width - (float)CG::BALL_RADIUS;
+    m_x = m_clamp.size.x + m_clamp.size.x - (float)CG::BALL_RADIUS;
     m_vx = -m_vx*CG::BALL_ELASTICITY;
   }
 
@@ -61,9 +61,9 @@ void Ball::move (float dt)
     m_vy = -m_vy;
   }
 
-  if (m_y > m_clamp.top + m_clamp.height - (float)CG::BALL_RADIUS) // Cas spécial : contact au sol
+  if (m_y > m_clamp.position.y + m_clamp.size.y - (float)CG::BALL_RADIUS) // Cas spécial : contact au sol
   {
-    m_y = m_clamp.top + m_clamp.height - (float)CG::BALL_RADIUS;
+    m_y = m_clamp.position.x + m_clamp.size.y - (float)CG::BALL_RADIUS;
     m_vy = -m_vy*CG::BALL_ELASTICITY;
     m_onGround = true;
   }
@@ -74,9 +74,11 @@ void Ball::move (float dt)
 void Ball::updateSprite()
 {
   m_sprite.setPosition(
+    sf::Vector2f(
       m_x - (float)CG::BALL_RADIUS,
       m_y - (float)CG::BALL_RADIUS
-      );
+      )
+    );
 }
 
 sf::Vector2f Ball::getPosition() const

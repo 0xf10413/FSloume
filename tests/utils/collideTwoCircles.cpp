@@ -1,4 +1,4 @@
-#include <catch2/catch.hpp>
+#include <catch2/catch_all.hpp>
 #include <tuple>
 #include <array>
 #include <SFML/System/Vector3.hpp>
@@ -11,7 +11,6 @@ typedef std::tuple<Pt, float, Sp, Pt, float, Sp, float, float> TestData;
 
 TEST_CASE( "Test de collision entre cercles mouvants", "[collideTwoCircles]")
 {
-  const float inf = std::numeric_limits<float>::infinity();
   Pt M, Mp;
   float R, Rp;
   Sp V, Vp;
@@ -48,7 +47,7 @@ TEST_CASE( "Test de collision entre cercles mouvants", "[collideTwoCircles]")
       INFO("dt : " << dt);
       INFO("t_expect : " << t_expect);
 
-      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Approx(t_expect) );
+      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Catch::Approx(t_expect) );
     }
   }
 
@@ -72,7 +71,7 @@ TEST_CASE( "Test de collision entre cercles mouvants", "[collideTwoCircles]")
       INFO("dt : " << dt);
       INFO("t_expect : " << t_expect);
 
-      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Approx(t_expect) );
+      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Catch::Approx(t_expect) );
     }
   }
 
@@ -95,7 +94,7 @@ TEST_CASE( "Test de collision entre cercles mouvants", "[collideTwoCircles]")
       INFO("dt : " << dt);
       INFO("t_expect : " << t_expect);
 
-      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Approx(t_expect) );
+      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Catch::Approx(t_expect) );
     }
   }
 
@@ -117,7 +116,7 @@ TEST_CASE( "Test de collision entre cercles mouvants", "[collideTwoCircles]")
       INFO("dt : " << dt);
       INFO("t_expect : " << t_expect);
 
-      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Approx(t_expect) );
+      CHECK( collideTwoCircles(M, R, V, Mp, Rp, Vp, dt) == Catch::Approx(t_expect) );
     }
   }
 }

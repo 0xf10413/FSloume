@@ -158,10 +158,10 @@ sf::Vector2f collideWithFixRectangle (sf::FloatRect rect,
    * |  |
    * D--C
    */
-  sf::Vector2f A (rect.left, rect.top);
-  sf::Vector2f B (rect.left + rect.width, rect.top);
-  sf::Vector2f C (rect.left + rect.width, rect.top + rect.height);
-  sf::Vector2f D (rect.left, rect.top + rect.height);
+  sf::Vector2f A (rect.position.x, rect.position.y);
+  sf::Vector2f B (rect.position.x + rect.size.x, rect.position.y);
+  sf::Vector2f C (rect.position.x + rect.size.x, rect.position.y + rect.size.y);
+  sf::Vector2f D (rect.position.x, rect.position.y + rect.size.y);
 
   /* Deux parties : collision avec un sommet ou une arête */
   /* Quatres sous-parties à chaque fois */
@@ -219,8 +219,8 @@ float clamp(float value, float min, float max)
 bool isInsideRectangle(sf::Vector2f M, float R, sf::FloatRect rect)
 {
   // Find the closest point to the circle within the rectangle
-  float closestX = clamp(M.x, rect.left, rect.left + rect.width);
-  float closestY = clamp(M.x, rect.top, rect.top + rect.height);
+  float closestX = clamp(M.x, rect.position.x, rect.position.x + rect.size.x);
+  float closestY = clamp(M.x, rect.position.y, rect.position.y + rect.size.y);
 
   // Calculate the distance between the circle's center and this closest point
   float distanceX = M.x - closestX;

@@ -18,10 +18,10 @@ void Eye::setPosition (float x, float y)
 
 void Eye::updateSprite ()
 {
-  m_sprite.setPosition(
-      m_x - (float)CG::PUPIL_RADIUS,
-      m_y - (float)CG::PUPIL_RADIUS
-      );
+  m_sprite.setPosition(sf::Vector2f(
+    m_x - (float)CG::PUPIL_RADIUS,
+    m_y - (float)CG::PUPIL_RADIUS
+  ));
 }
 
 /* Décale l'œil pour regarder le point at*/

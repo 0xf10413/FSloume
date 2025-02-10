@@ -55,7 +55,7 @@ public:
     /* Positionnement du centre d'inertie */
     void setX (float nx);
     void setY (float ny);
-    void setTheta (float theta);
+    void setTheta (sf::Angle theta);
     sf::Vector2f getPosition();
     sf::Vector2f getSpeed();
 

@@ -19,7 +19,6 @@
 class FGame : public sf::RenderWindow
 {
 private:
-  sf::Event m_event;
   sf::Clock m_clock;
   std::shared_ptr<sf::Font> m_font;
   Input m_input;
@@ -43,7 +42,7 @@ private:
   sf::Time m_game_over_countdown;
   Counter m_lScore, m_rScore;
 
-  sf::Text m_gameOverText;
+  std::unique_ptr<sf::Text> m_gameOverText;
   std::array<Target,10> m_targets;
 
   DangerPoint m_dangerpt;

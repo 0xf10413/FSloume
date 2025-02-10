@@ -19,10 +19,10 @@ ShockWave::ShockWave (bool goingRight) : m_going_right(goingRight)
 
 void ShockWave::updateSprite()
 {
-  m_sprite.setPosition(
-      m_x-CG::SHOCKWAVE_WIDTH/2,
-      m_y-CG::SHOCKWAVE_HEIGHT
-      );
+  m_sprite.setPosition(sf::Vector2f(
+    m_x-CG::SHOCKWAVE_WIDTH/2,
+    m_y-CG::SHOCKWAVE_HEIGHT
+  ));
 }
 
 void ShockWave::setPosition (float x, float y)

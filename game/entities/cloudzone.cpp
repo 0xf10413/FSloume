@@ -15,13 +15,15 @@ Cloud::Cloud(const std::string &tex_name) : m_snow(nullptr), m_rain(nullptr)
 {
   m_texture = ResourceManager::getTexture(tex_name);
   m_sprite.setTexture(*m_texture);
-  m_sprite.setScale((float)CG::CLOUD_WIDTH/(*m_texture).getSize().x,
-      (float)CG::CLOUD_HEIGHT/(*m_texture).getSize().y);
+  m_sprite.setScale(sf::Vector2f(
+      (float)CG::CLOUD_WIDTH/(*m_texture).getSize().x,
+      (float)CG::CLOUD_HEIGHT/(*m_texture).getSize().y
+  ));
 }
 
 void Cloud::updateSprite()
 {
-  m_sprite.setPosition(m_x - CG::CLOUD_WIDTH/2, m_y - CG::CLOUD_HEIGHT/2);
+  m_sprite.setPosition(sf::Vector2f(m_x - CG::CLOUD_WIDTH/2, m_y - CG::CLOUD_HEIGHT/2));
 }
 
 void Cloud::addSnow()
@@ -106,9 +108,9 @@ CloudZone::CloudZone(sf::FloatRect zone, size_t how_many) : m_zone(zone),
   }
 
 
-  std::uniform_real_distribution<float> dist_x(m_zone.left-CG::CLOUD_WIDTH,
-      m_zone.width+CG::CLOUD_WIDTH);
-  std::uniform_real_distribution<float> dist_y(m_zone.top, m_zone.top + m_zone.height);
+  std::uniform_real_distribution<float> dist_x(m_zone.position.x-CG::CLOUD_WIDTH,
+      m_zone.size.x+CG::CLOUD_WIDTH);
+  std::uniform_real_distribution<float> dist_y(m_zone.position.y, m_zone.position.y + m_zone.size.y);
   std::uniform_real_distribution<float> dist_vx(CG::CLOUD_MIN_SPEED_X, CG::CLOUD_MAX_SPEED_X);
   std::uniform_real_distribution<float> dist_vy(CG::CLOUD_MIN_SPEED_Y, CG::CLOUD_MAX_SPEED_Y);
 
@@ -126,9 +128,9 @@ void CloudZone::animate(float dt)
   std::mt19937 twister ((std::random_device()()));
   for (Cloud &c : m_clouds)
   {
-    if (c.m_x - CG::CLOUD_WIDTH > m_zone.left + m_zone.width)
+    if (c.m_x - CG::CLOUD_WIDTH > m_zone.position.x + m_zone.size.x)
     {
-      c.m_x = m_zone.left - CG::CLOUD_WIDTH;
+      c.m_x = m_zone.position.x - CG::CLOUD_WIDTH;
       if (add_snow(twister))
       {
         c.rmRain();
@@ -145,8 +147,8 @@ void CloudZone::animate(float dt)
         c.rmRain();
       }
     }
-    if (c.m_y - CG::CLOUD_HEIGHT > m_zone.top + m_zone.height ||
-        c.m_y + CG::CLOUD_HEIGHT < m_zone.top)
+    if (c.m_y - CG::CLOUD_HEIGHT > m_zone.position.y + m_zone.size.y ||
+        c.m_y + CG::CLOUD_HEIGHT < m_zone.position.y)
       c.m_vy *= -1;
     c.animate(dt);
   }

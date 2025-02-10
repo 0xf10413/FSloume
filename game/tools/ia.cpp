@@ -111,12 +111,12 @@ void IA::interact (Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
   {
     float mid_height = .33*CG::HEIGHT + .66*s.m_apec;
     if (s.m_y < s.m_apec)
-      s.setTheta(180*(s.m_y-s.m_apec)/(CG::HEIGHT-s.m_apec) *(s.m_alignLeft ? 1 : -1));
+      s.setTheta(sf::degrees(180*(s.m_y-s.m_apec)/(CG::HEIGHT-s.m_apec) *(s.m_alignLeft ? 1 : -1)));
     else if (s.m_y < mid_height)
-      s.setTheta(360*(s.m_y-mid_height)/(mid_height-s.m_apec) *(s.m_alignLeft ? 1 : -1));
+      s.setTheta(sf::degrees(360*(s.m_y-mid_height)/(mid_height-s.m_apec) *(s.m_alignLeft ? 1 : -1)));
     else
     {
-      s.setTheta(0);
+      s.setTheta(sf::degrees(0));
       s.antijump();
     }
   }

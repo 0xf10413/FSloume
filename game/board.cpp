@@ -12,17 +12,17 @@ Board::Board():
     m_leftSlime.reinit();
     m_leftSlime.setX(CG::WIDTH/4);
     m_leftSlime.setY(CG::HEIGHT);
-    m_leftSlime.clampTo(sf::FloatRect(0, 0, CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT));
+    m_leftSlime.clampTo(sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT)));
 
     m_rightSlime.reinit();
     m_rightSlime.setX (3*CG::WIDTH/4);
     m_rightSlime.setY (CG::HEIGHT);
-    m_rightSlime.clampTo(sf::FloatRect(CG::WIDTH/2 + CG::NET_WIDTH/2, 0, CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT));
+    m_rightSlime.clampTo(sf::FloatRect(sf::Vector2f(CG::WIDTH/2 + CG::NET_WIDTH/2, 0), sf::Vector2f(CG::WIDTH/2 - CG::NET_WIDTH/2, CG::HEIGHT)));
 
     m_ball.reinit();
     m_ball.setX(CG::WIDTH/4);
     m_ball.setY(CG::HEIGHT/2);
-    m_ball.clampTo(sf::FloatRect(0, 0, CG::WIDTH, CG::HEIGHT));
+    m_ball.clampTo(sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
 
     m_net.reinit();
     m_net.setPosition(CG::WIDTH/2, CG::HEIGHT - CG::NET_HEIGHT/2);

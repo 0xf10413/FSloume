@@ -17,12 +17,12 @@ Slime::Slime (bool alignLeft) :
 {
   m_texture = ResourceManager::getTexture(m_alignLeft ? "bSlime" : "rSlime");
   m_sprite.setTexture (*m_texture);
-  m_sprite.setOrigin(CG::SLIME_WIDTH/2, CG::SLIME_HEIGHT/2);
+  m_sprite.setOrigin(sf::Vector2f(CG::SLIME_WIDTH/2, CG::SLIME_HEIGHT/2));
 
   if (m_alignLeft)
-    m_eye.setPosition (m_x + CG::SLIME_WIDTH/4, m_y);
+    m_eye.setPosition(m_x + CG::SLIME_WIDTH/4, m_y);
   else
-    m_eye.setPosition (m_x - CG::SLIME_WIDTH/4, m_y);
+    m_eye.setPosition(m_x - CG::SLIME_WIDTH/4, m_y);
 }
 
 bool Slime::jump()
@@ -96,24 +96,24 @@ void Slime::prepareMove(const Input &input)
 #ifndef F_CONFIG_ANDROID
   if (!m_alignLeft)
   {
-    if (input.isKeyDown(sf::Keyboard::Up) && !input.isKeyDown(sf::Keyboard::Down))
+    if (input.isKeyDown(sf::Keyboard::Key::Up) && !input.isKeyDown(sf::Keyboard::Key::Down))
       dirv = UP;
-    if (input.isKeyDown(sf::Keyboard::Down) && !input.isKeyDown(sf::Keyboard::Up))
+    if (input.isKeyDown(sf::Keyboard::Key::Down) && !input.isKeyDown(sf::Keyboard::Key::Up))
       dirv = DOWN;
-    if (input.isKeyDown(sf::Keyboard::Left) && !input.isKeyDown(sf::Keyboard::Right))
+    if (input.isKeyDown(sf::Keyboard::Key::Left) && !input.isKeyDown(sf::Keyboard::Key::Right))
       dirh = LEFT;
-    else if (input.isKeyDown(sf::Keyboard::Right) && !input.isKeyDown(sf::Keyboard::Left))
+    else if (input.isKeyDown(sf::Keyboard::Key::Right) && !input.isKeyDown(sf::Keyboard::Key::Left))
       dirh = RIGHT;
   }
   else
   {
-    if (input.isKeyDown(sf::Keyboard::Z) && !input.isKeyDown(sf::Keyboard::S))
+    if (input.isKeyDown(sf::Keyboard::Key::Z) && !input.isKeyDown(sf::Keyboard::Key::S))
       dirv = UP;
-    else if (input.isKeyDown(sf::Keyboard::S) && !input.isKeyDown(sf::Keyboard::Z))
+    else if (input.isKeyDown(sf::Keyboard::Key::S) && !input.isKeyDown(sf::Keyboard::Key::Z))
       dirv = DOWN;
-    if (input.isKeyDown(sf::Keyboard::Q) && !input.isKeyDown(sf::Keyboard::D))
+    if (input.isKeyDown(sf::Keyboard::Key::Q) && !input.isKeyDown(sf::Keyboard::Key::D))
       dirh = LEFT;
-    else if (input.isKeyDown(sf::Keyboard::D) && !input.isKeyDown(sf::Keyboard::Q))
+    else if (input.isKeyDown(sf::Keyboard::Key::D) && !input.isKeyDown(sf::Keyboard::Key::Q))
       dirh = RIGHT;
   }
 #else
@@ -256,15 +256,15 @@ void Slime::prepareMove(const Input &input)
   {
     float mid_height = .33*CG::HEIGHT + .66*m_apec;
     if (m_y < m_apec)
-      setTheta(180*(m_y-m_apec)/(CG::HEIGHT-m_apec) *(m_alignLeft ? 1 : -1));
+      setTheta(sf::degrees(180*(m_y-m_apec)/(CG::HEIGHT-m_apec) *(m_alignLeft ? 1 : -1)));
     else if (m_y < mid_height)
     {
-      setTheta(360*(m_y-mid_height)/(mid_height-m_apec) *(m_alignLeft ? 1 : -1));
+      setTheta(sf::degrees(360*(m_y-mid_height)/(mid_height-m_apec) *(m_alignLeft ? 1 : -1)));
       dirh = Direction::NONE;
     }
     else
     {
-      setTheta(0);
+      setTheta(sf::radians(0));
       antijump();
       dirh = Direction::NONE;
     }
@@ -274,7 +274,7 @@ void Slime::prepareMove(const Input &input)
   if (m_movingh_status[0] == MovingHStatus::FORCE_RETREAT
       || m_movingh_status[1] == MovingHStatus::FORCE_RETREAT)
   {
-      setTheta(45*m_y/CG::JUMP_MAX_HEIGHT *(m_alignLeft ? 1 : -1));
+      setTheta(sf::degrees(45*m_y/CG::JUMP_MAX_HEIGHT *(m_alignLeft ? 1 : -1)));
   }
 
 
@@ -303,15 +303,15 @@ void Slime::move(float dt, const Ball &b, bool fake)
     m_vy += CG::GRAVITY*dt;
 
   /* Clamping */
-  if (m_x + CG::SLIME_WIDTH/2 > m_clamp.left + m_clamp.width)
-    m_x = m_clamp.left + m_clamp.width - CG::SLIME_WIDTH/2;
+  if (m_x + CG::SLIME_WIDTH/2 > m_clamp.position.x + m_clamp.size.x)
+    m_x = m_clamp.position.x + m_clamp.size.x - CG::SLIME_WIDTH/2;
 
-  if (m_x - CG::SLIME_WIDTH/2 < m_clamp.left)
-    m_x = m_clamp.left + CG::SLIME_WIDTH/2;
+  if (m_x - CG::SLIME_WIDTH/2 < m_clamp.position.x)
+    m_x = m_clamp.position.x + CG::SLIME_WIDTH/2;
 
-  if (m_y > m_clamp.top + m_clamp.height) // plus collision avec le sol
+  if (m_y > m_clamp.position.y + m_clamp.size.y) // plus collision avec le sol
   {
-    m_y = m_clamp.top + m_clamp.height;
+    m_y = m_clamp.position.y + m_clamp.size.y;
     m_vy = 0;
     m_onGround = true;
     if (!fake && m_movingv_status == MovingVStatus::GROUND_POUND)
@@ -324,9 +324,9 @@ void Slime::move(float dt, const Ball &b, bool fake)
   /* Déplacement de la pupille vers la balle */
   sf::Vector2f dPupilCenter;
   if (m_alignLeft)
-    dPupilCenter = rotate(sf::Vector2f(CG::SLIME_WIDTH/4, 0), m_theta*M_PI/180);
+    dPupilCenter = rotate(sf::Vector2f(CG::SLIME_WIDTH/4, 0), m_theta);
   else
-    dPupilCenter = rotate(sf::Vector2f(-CG::SLIME_WIDTH/4, 0), m_theta*M_PI/180);
+    dPupilCenter = rotate(sf::Vector2f(-CG::SLIME_WIDTH/4, 0), m_theta);
   m_eye.setPosition (m_x + dPupilCenter.x, m_y - CG::SLIME_HEIGHT/2 + dPupilCenter.y);
   m_eye.lookAt (b.getPosition());
 
@@ -375,7 +375,7 @@ void Slime::setX (float x)
   updateSprite();
 }
 
-void Slime::setTheta (float theta)
+void Slime::setTheta (sf::Angle theta)
 {
   m_theta = theta;
   updateSprite();
@@ -398,10 +398,10 @@ sf::Vector2f Slime::getSpeed()
 
 void Slime::updateSprite()
 {
-  m_sprite.setPosition (
-      m_x,
-      m_y-CG::SLIME_HEIGHT/2
-      );
+  m_sprite.setPosition (sf::Vector2f(
+    m_x,
+    m_y-CG::SLIME_HEIGHT/2
+  ));
   m_sprite.setRotation(m_theta);
 }
 

@@ -7,7 +7,7 @@
 
 class Input {
 private:
-  std::map<int, bool> keyDowns;
+  std::map<sf::Keyboard::Key, bool> keyDowns;
   bool touchDowns[CG::NB_MAX_FINGERS];
   sf::Vector2f touchPlaces[CG::NB_MAX_FINGERS];
 public:
@@ -22,7 +22,8 @@ public:
    * @param s Comma-separated list of keys
    */
   void process (const std::string &s);
-  bool isKeyDown (int i) const;
+
+  bool isKeyDown (sf::Keyboard::Key i) const;
   bool isTouchDown () const;
   std::vector<sf::Vector2f> whereAreTouch() const;
 };
