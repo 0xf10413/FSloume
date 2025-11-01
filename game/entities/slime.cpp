@@ -16,7 +16,7 @@ Slime::Slime (bool alignLeft) :
   m_clamp()
 {
   m_texture = ResourceManager::getTexture(m_alignLeft ? "bSlime" : "rSlime");
-  m_sprite.setTexture (*m_texture);
+  m_sprite.setTexture (*m_texture, true);
   m_sprite.setOrigin(sf::Vector2f(CG::SLIME_WIDTH/2, CG::SLIME_HEIGHT/2));
 
   if (m_alignLeft)

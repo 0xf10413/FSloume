@@ -25,7 +25,7 @@ Button::Button(const sf::Font &font, const std::string &text, sf::Color color,
       m_color
       );
   assert(m_texture.loadFromImage(m_image));
-  m_sprite.setTexture(m_texture);
+  m_sprite.setTexture(m_texture, true);
 }
 
 void Button::updateSprite()

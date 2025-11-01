@@ -14,7 +14,7 @@ Menu::Menu(const sf::Font &font, sf::Color bg_color):
   m_size.y = 1;
   m_image.resize({(unsigned int)m_size.x, (unsigned int)m_size.y}, m_bg_color);
   assert(m_texture.loadFromImage(m_image));
-  m_sprite.setTexture(m_texture);
+  m_sprite.setTexture(m_texture, true);
 }
 
 void Menu::addButton (const std::string &text, sf::Color color, sf::Vector2f margin,

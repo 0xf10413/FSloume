@@ -14,7 +14,7 @@
 ShockWave::ShockWave (bool goingRight) : m_going_right(goingRight)
 {
   m_texture = ResourceManager::getTexture(m_going_right ? "bShockwave" : "rShockwave");
-  m_sprite.setTexture(*m_texture);
+  m_sprite.setTexture(*m_texture, true);
 }
 
 void ShockWave::updateSprite()

@@ -13,7 +13,7 @@
 DangerPoint::DangerPoint() : MovingEntity()
 {
   m_texture = ResourceManager::getTexture("danger_pt");
-  m_sprite.setTexture(*m_texture);
+  m_sprite.setTexture(*m_texture, true);
 }
 
 void DangerPoint::updateSprite()

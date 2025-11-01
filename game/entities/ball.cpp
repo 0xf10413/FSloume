@@ -8,7 +8,7 @@ Ball::Ball() :
   m_path(CG::BALL_ANTICIPATION, sf::Color::Red)
 {
   m_texture = ResourceManager::getTexture("ball");
-  m_sprite.setTexture(*m_texture.get());
+  m_sprite.setTexture(*m_texture.get(), true);
 }
 
 void Ball::setX (float x)

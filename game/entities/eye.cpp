@@ -6,7 +6,7 @@
 Eye::Eye(bool alignLeft)
 {
   m_texture = ResourceManager::getTexture(alignLeft ? "bEye" : "rEye");
-  m_sprite.setTexture (*m_texture);
+  m_sprite.setTexture (*m_texture, true);
 }
 
 void Eye::setPosition (float x, float y)
