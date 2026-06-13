@@ -93,17 +93,17 @@ void Slime::prepareMove(const Input &input) {
              !input.isKeyDown(sf::Keyboard::Key::Left))
       dirh = RIGHT;
   } else {
-    if (input.isKeyDown(sf::Keyboard::Key::Z) &&
+    if (input.isKeyDown(sf::Keyboard::Key::W) &&
         !input.isKeyDown(sf::Keyboard::Key::S))
       dirv = UP;
     else if (input.isKeyDown(sf::Keyboard::Key::S) &&
-             !input.isKeyDown(sf::Keyboard::Key::Z))
+             !input.isKeyDown(sf::Keyboard::Key::W))
       dirv = DOWN;
-    if (input.isKeyDown(sf::Keyboard::Key::Q) &&
+    if (input.isKeyDown(sf::Keyboard::Key::A) &&
         !input.isKeyDown(sf::Keyboard::Key::D))
       dirh = LEFT;
     else if (input.isKeyDown(sf::Keyboard::Key::D) &&
-             !input.isKeyDown(sf::Keyboard::Key::Q))
+             !input.isKeyDown(sf::Keyboard::Key::A))
       dirh = RIGHT;
   }
 #else

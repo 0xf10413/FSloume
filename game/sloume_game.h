@@ -15,7 +15,7 @@
 #include "ui/background.h"
 #include "entities/shockwave.h"
 
-class FGame : public sf::RenderWindow
+class SloumeGame : public sf::RenderWindow
 {
 private:
   sf::Clock m_clock;
@@ -51,10 +51,10 @@ private:
   void collide (float dt, bool fake=false); // Calcul des collisions et des vitesses
   void rebuildGame();
 public:
-  FGame ();
-  FGame& operator=(const FGame &) = delete;
-  FGame(const FGame &) = delete;
-  virtual ~FGame();
+  SloumeGame ();
+  SloumeGame& operator=(const SloumeGame &) = delete;
+  SloumeGame(const SloumeGame &) = delete;
+  virtual ~SloumeGame();
 
   int mainLoop ();
 };

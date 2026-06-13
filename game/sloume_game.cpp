@@ -1,4 +1,4 @@
-#include "game.h"
+#include "sloume_game.h"
 #include "config.h"
 #include "tools/ia.h"
 #include "tools/utils.h"
@@ -6,7 +6,7 @@
 #include <cmath>
 #include <iostream>
 
-FGame::FGame()
+SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
                        "FSloume"),
       m_clock(), m_font(), m_input(), m_reinit(false), m_full_reinit(false),
@@ -61,7 +61,7 @@ FGame::FGame()
 }
 
 /* Replace tous les éléments à leurs positions initiales */
-void FGame::rebuildGame() {
+void SloumeGame::rebuildGame() {
   m_bSlime.reinit();
   m_bSlime.setX(CG::WIDTH / 4);
   m_bSlime.setY(CG::HEIGHT);
@@ -103,7 +103,7 @@ void FGame::rebuildGame() {
   m_reinit = false;
 }
 
-int FGame::mainLoop() {
+int SloumeGame::mainLoop() {
   /* Réinitialiser l'horloge pour éviter de compter le temps de démarrage */
   m_clock.restart();
 
@@ -337,7 +337,7 @@ int FGame::mainLoop() {
   return EXIT_SUCCESS;
 }
 
-void FGame::collide(float dt, bool fake) {
+void SloumeGame::collide(float dt, bool fake) {
   /* À l'appel de cette fonction, tous les vecteurs vitesse sont déjà calculés
    */
   /* On observe juste les collisions qui se produiraient si les objets se
@@ -444,7 +444,7 @@ void FGame::collide(float dt, bool fake) {
   }
 }
 
-FGame::~FGame() {
+SloumeGame::~SloumeGame() {
   delete m_main_menu;
   delete m_pause_menu;
 }
