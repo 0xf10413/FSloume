@@ -3,14 +3,40 @@ FSloume
 
 Yet another slime volleyball clone.
 
-BUGS
-----
+## Getting started
+
+Ensure you have gcc, boost-python and SFML3 installed.
+
+Then run:
+```bash
+make launch
+```
+
+## Folder hierarchy
+
+```
+.
+├── android  # Everything related to android builds
+├── build  # Temporary build folder
+├── config.ini  # Some high-level configuration, made static at build time
+├── doc  # Advanced documentation
+├── game  # Most of the source code
+├── main.cpp  # Entry point
+├── Makefile
+├── rc  # Resources for the game
+├── tests  # Some simple unit-tests
+└── tools  # Tools to package the resources statically
+```
+
+
+## BUGS
+
 * ball under the slime
 * pause when gameover
 * android : exit game then relaunch
 
-TODO
-----
+## TODO
+
 * Real collision again slime
 * Unit test collideWithFixRectangle
 * Convert float dt to sf::Time
