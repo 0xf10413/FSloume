@@ -100,7 +100,10 @@ APK_DIR=android/build/outputs/apk/arm/debug/
 ##################
 
 # Main build target
-all: check_source_exists $(BIN)
+all: check_source_exists format $(BIN)
+
+format: $(SRC_CXX_GAME) $(SRC_C_GAME) $(SRC_CXX_TEST) $(SRC_C_TEST)
+	clang-format -i $^
 
 # Just an alias for everything that needs to be rebuild
 # if the Makefile changes
@@ -209,5 +212,5 @@ $(APK_DIR)/$(APK_NAME): $(SRC_RC) $(RC_HEADER) $(RC_CPP_INTERNAL) $(SRC_CXX_GAME
 	-cd android && make
 
 ## Makefile debug
-# Keep intermediary files
+# Keep intermediate files
 .SECONDARY:

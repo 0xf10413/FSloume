@@ -1,48 +1,36 @@
 #include "tools/input.h"
-#include <cassert>
 #include <boost/algorithm/string.hpp>
+#include <cassert>
 
-Input::Input() : keyDowns(), touchDowns(), touchPlaces()
-{
-  for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++)
-  {
+Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
+  for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++) {
     keyDowns[static_cast<sf::Keyboard::Key>(i)] = false;
   }
 
-  for (size_t i = 0; i < CG::NB_MAX_FINGERS; ++i)
-  {
+  for (size_t i = 0; i < CG::NB_MAX_FINGERS; ++i) {
     touchDowns[i] = false;
   }
 }
 
-void Input::process (const sf::Event &e)
-{
+void Input::process(const sf::Event &e) {
   // TODO : ignorer les finger > nb_max_finger
-  if (const auto *keyPressed = e.getIf<sf::Event::KeyPressed>())
-  {
+  if (const auto *keyPressed = e.getIf<sf::Event::KeyPressed>()) {
     keyDowns[keyPressed->code] = true;
-  }
-  else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>())
-  {
+  } else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>()) {
     keyDowns[keyReleased->code] = false;
-  }
-  else if (const auto *touchBegan = e.getIf<sf::Event::TouchBegan>())
-  {
-    touchPlaces[touchBegan->finger] = static_cast<sf::Vector2f>(touchBegan->position);
+  } else if (const auto *touchBegan = e.getIf<sf::Event::TouchBegan>()) {
+    touchPlaces[touchBegan->finger] =
+        static_cast<sf::Vector2f>(touchBegan->position);
     touchDowns[touchBegan->finger] = true;
-  }
-  else if (const auto *touchEnded = e.getIf<sf::Event::TouchEnded>())
-  {
+  } else if (const auto *touchEnded = e.getIf<sf::Event::TouchEnded>()) {
     touchDowns[touchEnded->finger] = false;
-  }
-  else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>())
-  {
-    touchPlaces[touchMoved->finger] = static_cast<sf::Vector2f>(touchMoved->position);
+  } else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>()) {
+    touchPlaces[touchMoved->finger] =
+        static_cast<sf::Vector2f>(touchMoved->position);
   }
 }
 
-void Input::process (const std::string &s)
-{
+void Input::process(const std::string &s) {
   std::vector<std::string> tokens;
 
   // Reset all four keys
@@ -52,8 +40,7 @@ void Input::process (const std::string &s)
   keyDowns[sf::Keyboard::Key::D] = false;
 
   boost::split(tokens, s, boost::is_any_of(","));
-  for (const std::string &token : tokens)
-  {
+  for (const std::string &token : tokens) {
     if (token == "UP")
       keyDowns[sf::Keyboard::Key::Z] = true;
     else if (token == "DOWN")
@@ -69,18 +56,14 @@ void Input::process (const std::string &s)
   }
 }
 
-bool Input::isKeyDown (sf::Keyboard::Key i) const
-{
-  return keyDowns.at(i);
+bool Input::isKeyDown(sf::Keyboard::Key i) const { return keyDowns.at(i); }
+
+bool Input::isTouchDown() const {
+  return std::find(std::begin(touchDowns), std::end(touchDowns), true) !=
+         std::end(touchDowns);
 }
 
-bool Input::isTouchDown () const
-{
-  return std::find(std::begin(touchDowns), std::end(touchDowns), true) != std::end(touchDowns);
-}
-
-std::vector<sf::Vector2f> Input::whereAreTouch() const
-{
+std::vector<sf::Vector2f> Input::whereAreTouch() const {
   size_t i;
   std::vector<sf::Vector2f> touches;
   touches.reserve(3);
@@ -89,4 +72,3 @@ std::vector<sf::Vector2f> Input::whereAreTouch() const
       touches.push_back(touchPlaces[i]);
   return touches;
 }
-
