@@ -52,54 +52,22 @@ std::ostream &operator<< (std::ostream &out, const sf::Vector2f& v);
 
 bool operator <= (sf::Vector2f A, sf::Vector2f B);
 
-
-inline sf::Vector2f operator- (const sf::Vector2f &l, const sf::Vector2f &r)
-{
-  sf::Vector2f t;
-  t.x = l.x - r.x;
-  t.y = l.y - r.y;
-  return t;
-}
-
-inline sf::Vector2f operator+ (const sf::Vector2f &l, const sf::Vector2f &r)
-{
-  sf::Vector2f t;
-  t.x = l.x + r.x;
-  t.y = l.y + r.y;
-  return t;
-}
-
-inline sf::Vector2f operator/ (const sf::Vector2f &l, float r)
-{
-  sf::Vector2f t;
-  t.x = l.x/r;
-  t.y = l.y/r;
-  return t;
-}
-
-inline sf::Vector2f operator* (float r, const sf::Vector2f &l)
-{
-  sf::Vector2f t;
-  t.x = l.x*r;
-  t.y = l.y*r;
-  return t;
-}
-
+// TODO: remove and replace by direct SFML call
 inline float det(sf::Vector2f l, sf::Vector2f r)
 {
-  return l.x*r.y - l.y*r.x;
+  return l.cross(r);
 }
 
-// Renvoie la norme2 au carré de v
+// TODO: remove and replace by direct SFML call
 inline float abs2 (const sf::Vector2f &v)
 {
-  return v.x*v.x + v.y*v.y;
+  return v.lengthSquared();
 }
 
-// Renvoie la norme2 de v
+// TODO: remove and replace by direct SFML call
 inline float norm2 (const sf::Vector2f &v)
 {
-  return std::sqrt(v.x*v.x + v.y*v.y);
+  return v.length();
 }
 
 inline float pow2 (float a)
@@ -107,9 +75,10 @@ inline float pow2 (float a)
   return a*a;
 }
 
+// TODO: remove and replace by direct SFML call
 inline float dotProduct (const sf::Vector2f &l, const sf::Vector2f &r)
 {
-  return l.x*r.x + l.y*r.y;
+  return l.dot(r);
 }
 
 // Fait tourner le vecteur v d'un angle r par rapport à Ox

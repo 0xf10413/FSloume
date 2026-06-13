@@ -8,8 +8,10 @@
 #include "entities/particlegenerator.h"
 #include "rc_manager.h"
 #include "config.h"
+#include <SFML/Graphics/CoordinateType.hpp>
 #include <iostream>
 #include <complex>
+#include <ostream>
 
 
 /*******************/

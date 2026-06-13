@@ -14,12 +14,12 @@ CFLAGS=-std=c99 -g -Wall -Wextra -Werror -pedantic \
         -Wshadow -Wpointer-arith -Wcast-qual -Wstrict-prototypes \
 	    -Wmissing-prototypes -Wfloat-equal -Wundef -Wpointer-arith -Wcast-align \
 	    -fPIC -Igame
-CXXFLAGS=-std=c++20 -g -Wall -Wextra -Werror -pedantic -Wshadow \
+CXXFLAGS=-std=c++23 -g -Wall -Wextra -Werror -pedantic -Wshadow \
 				 -Wunreachable-code -fPIC \
-				 -Igame -I/usr/include/python3.13
+				 -Igame -I/usr/include/python3.14
 
 # Linker flags
-LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics -lpython3 -lboost_python3 -lpython3.13
+LDFLAGS=-lsfml-system -lsfml-window -lsfml-graphics -lpython3 -lboost_python3 -lpython3.14
 LDFLAGS_TEST= -lCatch2Main -lCatch2
 
 # Resource builder

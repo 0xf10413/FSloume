@@ -76,7 +76,7 @@ sf::Vector2f Button::getSize() const
 
 std::string Button::getTextString() const
 {
-  return m_text.getString();
+  return m_text.getString().toAnsiString();
 }
 
 
