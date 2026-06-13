@@ -30,7 +30,7 @@ private:
   Ball m_ball;
   Net m_net;
 
-  Menu *m_main_menu, *m_pause_menu;
+  std::unique_ptr<Menu> m_main_menu, m_pause_menu;
 
   enum GameMode {TITLE, TWO_PLAYERS, ONE_PLAYER, TEST};
   GameMode m_game_mode;
@@ -52,9 +52,6 @@ private:
   void rebuildGame();
 public:
   SloumeGame ();
-  SloumeGame& operator=(const SloumeGame &) = delete;
-  SloumeGame(const SloumeGame &) = delete;
-  virtual ~SloumeGame();
 
   int mainLoop ();
 };

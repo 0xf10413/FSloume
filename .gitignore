@@ -13,3 +13,7 @@ game/rc_manager.inc
 game/rc.h
 game/config.cpp
 game/config.h
+
+# clang stuff
+.cache/
+compile_commands.json

@@ -30,8 +30,8 @@ SloumeGame::SloumeGame()
           m_gameOverText->getGlobalBounds().size.y / 2));
   m_gameOverText->setFillColor(sf::Color::White);
 
-  m_main_menu = new Menu(*m_font, CG::MENU_BG_COLOR);
-  m_pause_menu = new Menu(*m_font, CG::MENU_BG_COLOR);
+  m_main_menu = std::make_unique<Menu>(*m_font, CG::MENU_BG_COLOR);
+  m_pause_menu = std::make_unique<Menu>(*m_font, CG::MENU_BG_COLOR);
   sf::Vector2f margins{(float)CG::WIDTH / 20, (float)CG::HEIGHT / 20};
   sf::Vector2f paddings{(float)CG::WIDTH / 40, (float)CG::HEIGHT / 40};
 
@@ -442,9 +442,4 @@ void SloumeGame::collide(float dt, bool fake) {
       speed.y = copysignf(speed.y, bounce.y);
     m_ball.setSpeed(speed);
   }
-}
-
-SloumeGame::~SloumeGame() {
-  delete m_main_menu;
-  delete m_pause_menu;
 }
