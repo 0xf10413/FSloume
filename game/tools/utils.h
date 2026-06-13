@@ -1,5 +1,4 @@
-#ifndef UTILS_H
-#define UTILS_H
+#pragma once
 
 #include <iostream>
 #include <cmath>
@@ -97,6 +96,3 @@ inline bool isPrefix (const std::string &a, const std::string &b)
   auto res = std::mismatch(a.begin(), a.end(), b.begin());
   return res.first == a.end();
 }
-
-
-#endif /* !UTILS_H */

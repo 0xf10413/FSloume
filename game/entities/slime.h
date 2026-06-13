@@ -1,5 +1,4 @@
-#ifndef F_SLIME_H
-#define F_SLIME_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "config.h"
@@ -68,5 +67,3 @@ public:
     virtual void popState() override;
     virtual void draw(sf::RenderTexture &) const override;
 };
-
-#endif

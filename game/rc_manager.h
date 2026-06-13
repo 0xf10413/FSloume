@@ -1,5 +1,4 @@
-#ifndef RC_MANAGER_H
-#define RC_MANAGER_H
+#pragma once
 
 #include <map>
 #include <memory>
@@ -41,5 +40,3 @@ public:
   static std::shared_ptr<sf::Texture> getTexture(const std::string &name);
   static std::shared_ptr<sf::Font> getFont(const std::string &name);
 };
-
-#endif /* !RC_MANAGER_H */

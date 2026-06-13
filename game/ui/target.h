@@ -1,5 +1,4 @@
-#ifndef TARGET_H
-#define TARGET_H
+#pragma once
 
 #include "tools/unique_drawable.h"
 
@@ -16,6 +15,3 @@ public:
   void hide();
   void setPosition(float x, float y);
 };
-
-
-#endif /* !TARGET_H */

@@ -1,12 +1,4 @@
-/*
- * entities/particlegenerator.h
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef PARTICLEGENERATOR_H
-#define PARTICLEGENERATOR_H
+#pragma once
 
 #include "tools/unique_drawable.h"
 #include <random>
@@ -42,5 +34,3 @@ public:
   void pulse(sf::Vector2f dir, sf::Color); // générer une salve de particules dans une direction
   void stop(bool full_stop=false); // stoper brutalement ou progressivement ?
 };
-
-#endif /* !PARTICLEGENERATOR_H */

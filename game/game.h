@@ -1,5 +1,4 @@
-#ifndef F_GAME_H
-#define F_GAME_H
+#pragma once
 
 #include <array>
 #include <SFML/Graphics.hpp>
@@ -59,5 +58,3 @@ public:
 
   int mainLoop ();
 };
-
-#endif // defined F_GAME_H

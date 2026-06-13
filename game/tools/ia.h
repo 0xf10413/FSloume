@@ -1,12 +1,4 @@
-/*
- * tools/ia.h
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef IA_H
-#define IA_H
+#pragma once
 
 #include "entities/slime.h"
 #include "entities/shockwave.h"
@@ -28,6 +20,3 @@ public:
   IA(Difficulty d);
   void interact (Slime &s, const Ball &b, const sf::Vector2f &dangerPt, const ShockWave &sw);
 };
-
-
-#endif /* !IA_H */

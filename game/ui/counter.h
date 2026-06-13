@@ -1,5 +1,4 @@
-#ifndef COUNTER_H
-#define COUNTER_H
+#pragma once
 
 #include "tools/unique_drawable.h"
 
@@ -30,5 +29,3 @@ public:
   virtual void draw(sf::RenderTexture &w) const override;
   virtual void reinit() override;
 };
-
-#endif /* !COUNTER_H */

@@ -1,12 +1,4 @@
-/*
- * cloud.h
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef CLOUD_H
-#define CLOUD_H
+#pragma once
 
 #include "tools/unique_drawable.h"
 #include "rc_manager.h"
@@ -41,5 +33,3 @@ public:
   void animate(float dt);
   virtual void draw(sf::RenderTexture &w) const override;
 };
-
-#endif /* !CLOUD_H */

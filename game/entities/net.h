@@ -1,5 +1,4 @@
-#ifndef F_NET_H
-#define F_NET_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "config.h"
@@ -17,5 +16,3 @@ public:
   sf::FloatRect getBox() const;
   sf::Vector2f getPosition() const;
 };
-
-#endif

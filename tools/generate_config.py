@@ -41,8 +41,7 @@ class ConfigHeader(object):
     def __init__(self, header, cg):
         self.cg = cg
         self.file = stdout if header == "-" else open(header, 'w')
-        self.file.write("#ifndef F_CONFIG_H\n")
-        self.file.write("#define F_CONFIG_H\n\n")
+        self.file.write("#pragma once\n\n")
 
         self.write_headers()
 
@@ -90,8 +89,7 @@ class ConfigHeader(object):
 
     def conclude(self):
         self.file.write("};\n\n")
-        self.file.write("typedef Config CG;\n\n")
-        self.file.write("#endif // defined F_CONFIG_H\n")
+        self.file.write("typedef Config CG;\n")
         if self.file is not stdout: self.file.close()
 
 

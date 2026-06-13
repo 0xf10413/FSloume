@@ -1,5 +1,4 @@
-#ifndef F_BUTTON_H
-#define F_BUTTON_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include <string>
@@ -30,6 +29,3 @@ public:
   sf::Vector2f getSize() const; // Donne la taille hors-margin
   sf::Vector2f getTotalSize() const;
 };
-
-
-#endif /* !F_BUTTON_H */

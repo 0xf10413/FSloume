@@ -1,5 +1,4 @@
-#ifndef F_MENU_H
-#define F_MENU_H
+#pragma once
 
 #include <vector>
 #include "button.h"
@@ -31,5 +30,3 @@ public:
   virtual void draw(sf::RenderTexture &) const override;
   std::string wasIClicked(const sf::Event &event) const;
 };
-
-#endif /* !F_MENU_H */

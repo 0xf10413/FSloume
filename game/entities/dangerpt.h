@@ -1,12 +1,4 @@
-/*
- * dangerpt.h
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef DANGERPT_H
-#define DANGERPT_H
+#pragma once
 
 #include "tools/unique_drawable.h"
 
@@ -19,4 +11,3 @@ public:
   sf::Vector2f getPosition();
 };
 
-#endif /* !DANGERPT_H */

@@ -1,12 +1,4 @@
-/*
- * background.h
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef BACKGROUND_H
-#define BACKGROUND_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "tools/unique_drawable.h"
@@ -23,5 +15,3 @@ public:
   virtual void updateSprite() override;
   virtual void draw(sf::RenderTexture &w) const override;
 };
-
-#endif /* !BACKGROUND_H */

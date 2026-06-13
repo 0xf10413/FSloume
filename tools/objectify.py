@@ -176,8 +176,7 @@ def objectify():
 def headerify():
     file = stdout if c_filename == "-" else open(c_filename, 'w')
     with file as w:
-        w.write("#ifndef F_RC_H\n")
-        w.write("#define F_RC_H\n\n")
+        w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
         w.write("#define RC_MAX_BYTES_PER_ARRAY {}\n\n".format(MAX_BYTES_PER_ARRAY))
         for i in iglob(rc_filename + "/*"):
@@ -186,7 +185,6 @@ def headerify():
             i = i.replace(".", "_").replace('/', '_')
             w.write("extern const char *{} [{}];\n".format(i, pieces))
             w.write("extern const size_t {};\n\n".format(i + '_size', size))
-        w.write("#endif // defined F_RC_H\n")
 
 def cppify():
     file = stdout if c_filename == "-" else open(c_filename, 'w')

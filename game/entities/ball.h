@@ -1,5 +1,4 @@
-#ifndef F_BALL_H
-#define F_BALL_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "tools/unique_drawable.h"
@@ -29,5 +28,3 @@ public:
   void updatePath(int i);
   inline bool traverseGame() const { return m_path.traverseGame(); }
 };
-
-#endif

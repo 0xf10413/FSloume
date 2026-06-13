@@ -1,5 +1,4 @@
-#ifndef UNIQUE_DRAWABLE_H
-#define UNIQUE_DRAWABLE_H
+#pragma once
 
 #include <memory>
 #include <array>
@@ -80,5 +79,3 @@ public:
   virtual void pushState(); // Sauvegarde l'état actuelle de la position et de la vitesse
   virtual void popState(); // Restore l'état précédent de la position et de la vitesse
 };
-
-#endif /* !UNIQUE_DRAWABLE_H */

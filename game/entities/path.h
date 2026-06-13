@@ -1,5 +1,4 @@
-#ifndef LINE_H
-#define LINE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "tools/unique_drawable.h"
@@ -16,5 +15,3 @@ public:
   void setPosition(int i, float x, float y);
   bool traverseGame() const;
 };
-
-#endif /* !LINE_H */

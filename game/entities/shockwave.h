@@ -1,12 +1,4 @@
-/*
- * entities/shockwave.h
- * Copyright (C) 2018 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
-#ifndef SHOCKWAVE_H
-#define SHOCKWAVE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include "tools/unique_drawable.h"
@@ -27,5 +19,3 @@ public:
   sf::Vector2f getPosition() const;
   virtual void draw(sf::RenderTexture &w) const override;
 };
-
-#endif /* !SHOCKWAVE_H */

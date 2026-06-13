@@ -1,5 +1,4 @@
-#ifndef F_INPUT_H
-#define F_INPUT_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include <map>
@@ -27,6 +26,3 @@ public:
   bool isTouchDown () const;
   std::vector<sf::Vector2f> whereAreTouch() const;
 };
-
-
-#endif // defined F_INPUT_H
