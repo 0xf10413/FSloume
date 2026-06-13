@@ -50,7 +50,6 @@ private:
   ParticleGenerator m_pgenerator;
 
   void collide (float dt, bool fake=false); // Calcul des collisions et des vitesses
-  //void moveAndUpdate ();  // Déplacements effectifs
   void rebuildGame();
 public:
   FGame ();
