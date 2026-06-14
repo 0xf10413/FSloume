@@ -28,6 +28,17 @@ make launch
 └── tools  # Tools to package the resources statically
 ```
 
+## Android
+
+Open the `android` folder in android-studio. Fix the few errors you encounter (should be linked to bad versions).
+
+Once configured, and once gradle can be used in a standalone fashion, you can use the Makefile to build and install the apk.
+
+### Common issues
+
+Bad gradle version: android-studio will suggest a fix.
+
+Missing SDK version: android-studio will suggest filling `android/local.properties`. Add `sdk.dir=/home/USER/Android/Sdk` (or whatever the path towards the SDK) within.
 
 ## BUGS
 

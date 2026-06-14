@@ -91,8 +91,8 @@ DEPS_TEST=$(DEPS_C_TEST)
 DEPS_TEST+=$(DEPS_CXX_TEST)
 
 # APK file
-APK_NAME=android-arm-debug.apk
-APK_DIR=android/build/outputs/apk/arm/debug/
+APK_NAME=app-debug.apk
+APK_DIR=android/app/build/outputs/apk/debug/
 
 
 ###
