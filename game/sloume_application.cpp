@@ -1,4 +1,4 @@
-#include "game2.h"
+#include "sloume_application.h"
 #include "config.h"
 #include "tools/input.h"
 
@@ -6,13 +6,13 @@
 #include <SFML/Graphics/Sprite.hpp>
 #include <SFML/Window/Event.hpp>
 
-Game2::Game2()
+SloumeApplication::SloumeApplication()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
                        "FSloume") {
   setFramerateLimit(60);
 }
 
-int Game2::mainLoop() {
+int SloumeApplication::mainLoop() {
   sf::Clock clock;
   sf::RenderTexture renderTexture(getSize());
 

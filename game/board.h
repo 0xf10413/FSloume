@@ -64,6 +64,7 @@ private:
     /**
      * @brief Computes collisions for an time interval dt.
      * The speeds are assumed already computed.
+     * 
      * @param dt Time interval to consider.
      */
     void collide(float dt);
