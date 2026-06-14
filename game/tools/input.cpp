@@ -1,6 +1,6 @@
 #include "tools/input.h"
-#include <boost/algorithm/string.hpp>
 #include <cassert>
+#include <ranges>
 
 Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
   for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++) {
@@ -31,16 +31,18 @@ void Input::process(const sf::Event &e) {
 }
 
 void Input::process(const std::string &s) {
-  std::vector<std::string> tokens;
-
   // Reset all four keys
   keyDowns[sf::Keyboard::Key::Z] = false;
   keyDowns[sf::Keyboard::Key::Q] = false;
   keyDowns[sf::Keyboard::Key::S] = false;
   keyDowns[sf::Keyboard::Key::D] = false;
 
-  boost::split(tokens, s, boost::is_any_of(","));
-  for (const std::string &token : tokens) {
+  std::ranges::lazy_split_view view{s, ","};
+
+  for (const auto &token_view : view) {
+    std::string token{4};
+    std::ranges::copy(token_view, std::back_inserter(token));
+
     if (token == "UP")
       keyDowns[sf::Keyboard::Key::Z] = true;
     else if (token == "DOWN")
