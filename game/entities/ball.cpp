@@ -37,7 +37,7 @@ void Ball::move(float dt) {
   }
 
   if (m_x > m_clamp.position.x + m_clamp.size.x - (float)CG::BALL_RADIUS) {
-    m_x = m_clamp.size.x + m_clamp.size.x - (float)CG::BALL_RADIUS;
+    m_x = m_clamp.position.x + m_clamp.size.x - (float)CG::BALL_RADIUS;
     m_vx = -m_vx * CG::BALL_ELASTICITY;
   }
 

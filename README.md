@@ -59,7 +59,7 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 
 ## BUGS
 
-* ball exits to the right
+* unexpected shockwave when using `Q` key
 * ball under the slime
 * pause when gameover
 * android : exit game then relaunch
