@@ -129,7 +129,7 @@ int SloumeGame::mainLoop() {
           else {
             close();
           }
-        } else if (keyPressed->code == sf::Keyboard::Key::A)
+        } else if (keyPressed->code == sf::Keyboard::Key::Q) // TODO: do we really need this code?
           m_shockwaves[0].setPosition(CG::WIDTH / 4, CG::HEIGHT);
         else if (keyPressed->code == sf::Keyboard::Key::E)
           m_shockwaves[1].setPosition(3 * CG::WIDTH / 4, CG::HEIGHT);
