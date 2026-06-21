@@ -24,7 +24,7 @@ Tests are also built at the same time, you can run them via:
 Keep the code formatted! Here's how to trigger it manually.
 
 ```bash
-for file in game/**/*.cpp game/**/*.h; do
+for file in game/{**/*,*}{.cpp,.h}; do
   clang-format -i $file
 done
 ```

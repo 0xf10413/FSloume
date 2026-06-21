@@ -1,29 +1,27 @@
 #pragma once
 
-#include <array>
 #include <SFML/Graphics.hpp>
+#include <array>
 
-#include "entities/slime.h"
 #include "entities/ball.h"
-#include "entities/net.h"
-#include "tools/input.h"
-#include "ui/menu.h"
-#include "ui/counter.h"
-#include "rc_manager.h"
-#include "ui/target.h"
 #include "entities/dangerpt.h"
-#include "ui/background.h"
+#include "entities/net.h"
 #include "entities/shockwave.h"
+#include "entities/slime.h"
+#include "rc_manager.h"
+#include "tools/input.h"
+#include "ui/background.h"
+#include "ui/counter.h"
+#include "ui/menu.h"
+#include "ui/target.h"
 
-class SloumeGame : public sf::RenderWindow
-{
+class SloumeGame : public sf::RenderWindow {
 private:
   sf::Clock m_clock;
   std::shared_ptr<sf::Font> m_font;
   Input m_input;
   bool m_reinit, m_full_reinit; // Faut-il tout replacer ?
   bool m_paused, m_defer_unlock_pause;
-
 
   Background m_background;
   Slime m_bSlime, m_rSlime;
@@ -32,26 +30,28 @@ private:
 
   std::unique_ptr<Menu> m_main_menu, m_pause_menu;
 
-  enum GameMode {TITLE, TWO_PLAYERS, ONE_PLAYER, TEST};
+  enum GameMode { TITLE, TWO_PLAYERS, ONE_PLAYER, TEST };
   GameMode m_game_mode;
 
-  enum BranchMode {PLAYING, BLUE_LOST, RED_LOST};
+  enum BranchMode { PLAYING, BLUE_LOST, RED_LOST };
   BranchMode m_branch_mode;
 
   sf::Time m_game_over_countdown;
   Counter m_lScore, m_rScore;
 
   std::unique_ptr<sf::Text> m_gameOverText;
-  std::array<Target,10> m_targets;
+  std::array<Target, 10> m_targets;
 
   DangerPoint m_dangerpt;
   ShockWave m_shockwaves[2];
   ParticleGenerator m_pgenerator;
 
-  void collide (float dt, bool fake=false); // Calcul des collisions et des vitesses
+  void collide(float dt,
+               bool fake = false); // Calcul des collisions et des vitesses
   void rebuildGame();
-public:
-  SloumeGame ();
 
-  int mainLoop ();
+public:
+  SloumeGame();
+
+  int mainLoop();
 };
