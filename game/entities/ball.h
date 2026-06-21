@@ -1,23 +1,23 @@
 #pragma once
 
-#include <SFML/Graphics.hpp>
-#include "tools/unique_drawable.h"
-#include "path.h"
 #include "config.h"
 #include "entities/particlegenerator.h"
+#include "path.h"
+#include "tools/unique_drawable.h"
+#include <SFML/Graphics.hpp>
 
-class Ball : public MovingEntity
-{
+class Ball : public MovingEntity {
 private:
   virtual void updateSprite() override;
   sf::FloatRect m_clamp;
   Path m_path;
+
 public:
-  Ball ();
-  void setX (float x);
-  void setY (float y);
-  void clampTo (const sf::FloatRect &clamp);
-  void move (float dt);
+  Ball();
+  void setX(float x);
+  void setY(float y);
+  void clampTo(const sf::FloatRect &clamp);
+  void move(float dt);
 
   sf::Vector2f getPosition() const;
   sf::Vector2f getSpeed() const;

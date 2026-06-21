@@ -2,8 +2,7 @@
 
 #include "tools/unique_drawable.h"
 
-class Counter : public MovingEntity
-{
+class Counter : public MovingEntity {
 private:
   size_t m_count;
   bool m_alignLeft;
@@ -11,13 +10,13 @@ private:
   sf::Text m_text;
 
   virtual void updateSprite() override;
+
 public:
   Counter(size_t init, bool alignLeft);
-  Counter (const Counter &) = delete;
-  Counter &operator =(const Counter &) = delete;
+  Counter(const Counter &) = delete;
+  Counter &operator=(const Counter &) = delete;
 
   void setFont(const sf::Font *font);
-
 
   void setValue(size_t value);
 

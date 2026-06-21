@@ -19,6 +19,16 @@ Tests are also built at the same time, you can run them via:
 ./build/test
 ```
 
+## Formatting code
+
+Keep the code formatted! Here's how to trigger it manually.
+
+```bash
+for file in game/**/*.cpp game/**/*.h; do
+  clang-format -i $file
+done
+```
+
 ## Folder hierarchy
 
 ```

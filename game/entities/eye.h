@@ -2,10 +2,10 @@
 
 #include "tools/unique_drawable.h"
 
-class Eye : public MovingEntity
-{
+class Eye : public MovingEntity {
 private:
   virtual void updateSprite() override;
+
 public:
   Eye(bool alignLeft);
   void setPosition(float x, float y);

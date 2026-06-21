@@ -3,10 +3,10 @@
 #include "tools/unique_drawable.h"
 
 /* Une mire pour aider au debug sur android */
-class Target : public MovingEntity
-{
+class Target : public MovingEntity {
 private:
   bool m_visible;
+
 public:
   Target();
   virtual ~Target() = default;

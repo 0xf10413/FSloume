@@ -1,28 +1,29 @@
 #pragma once
 
+#include "config.h"
 #include <SFML/Graphics.hpp>
 #include <map>
-#include "config.h"
 
 class Input {
 private:
   std::map<sf::Keyboard::Key, bool> keyDowns;
   bool touchDowns[CG::NB_MAX_FINGERS];
   sf::Vector2f touchPlaces[CG::NB_MAX_FINGERS];
-public:
 
+public:
   Input();
 
-  void process (const sf::Event &e);
+  void process(const sf::Event &e);
 
   /**
    * @brief Update internal map from a string
-   * Given a string (like "UP,DOWN,LEFT"), update as if only these key were pressed.
+   * Given a string (like "UP,DOWN,LEFT"), update as if only these key were
+   * pressed.
    * @param s Comma-separated list of keys
    */
-  void process (const std::string &s);
+  void process(const std::string &s);
 
-  bool isKeyDown (sf::Keyboard::Key i) const;
-  bool isTouchDown () const;
+  bool isKeyDown(sf::Keyboard::Key i) const;
+  bool isTouchDown() const;
   std::vector<sf::Vector2f> whereAreTouch() const;
 };
