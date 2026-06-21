@@ -127,7 +127,6 @@ int SloumeGame::mainLoop() {
           else if (m_game_mode != GameMode::TITLE)
             m_paused = true;
           else {
-            setActive(false);
             close();
           }
         } else if (keyPressed->code == sf::Keyboard::Key::A)
@@ -137,12 +136,10 @@ int SloumeGame::mainLoop() {
       }
       if (event->is<sf::Event::FocusLost>()) {
         m_paused = true;
-        setActive(false);
       }
       if (event->is<sf::Event::FocusGained>()) {
         if (m_game_mode == GameMode::TITLE)
           m_defer_unlock_pause = true;
-        setActive(true);
       }
       if ((event->is<sf::Event::MouseButtonPressed>() ||
            event->is<sf::Event::TouchEnded>()) &&

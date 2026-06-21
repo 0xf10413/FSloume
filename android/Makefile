@@ -1,16 +1,14 @@
-ALL_SOURCES=$(wildcard ../game/*.cpp) ../build/rc/*.c ../main.cpp
+all: apk
 
-all: cpplist
+apk:
 	-TERM=dumb gradle assembleDebug
 
-cpplist: $(ALL_SOURCES)
-	-echo "LOCAL_SRC_FILES := " $(ALL_SOURCES) > CppList.mk
+apk-install: apk
+	-adb install -r ./app/build/outputs/apk/debug/app-debug.apk
 
 clean:
-	-rm .externalNativeBuild -rf
 	-rm .gradle -rf
 
 mrproper: clean
-	-rm CppList.mk -f
 	-rm build -rf
 	-rm app/build -rf

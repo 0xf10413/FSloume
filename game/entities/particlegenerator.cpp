@@ -71,22 +71,6 @@ void Particle::reset(std::mt19937 &mt, sf::Vector2f dir) {
   m_lifetime = sf::seconds(distr_lifetime(mt));
 }
 
-/* Dessine un N-gone de taille radius dans le vertex array v, à l'indice index
- */
-static inline void drawNGon(sf::VertexArray &v, size_t index, sf::Vector2f at,
-                            int N, float radius) {
-  const std::complex<float> j(0, 1);
-  std::complex<float> prev_pt = radius, next_pt;
-  for (int k = 0; k < N; ++k) {
-    next_pt = radius * std::exp(2 * (k + 1) * (float)M_PI / N * j);
-    v[index + 2 * k].position =
-        at + sf::Vector2f(prev_pt.real(), prev_pt.imag());
-    v[index + 2 * k + 1].position =
-        at + sf::Vector2f{next_pt.real(), next_pt.imag()};
-    prev_pt = next_pt;
-  }
-}
-
 void ParticleGenerator::animate(float dt) {
   for (size_t i = 0; i < m_particles.size(); ++i) {
     if (m_particles[i].m_lifetime <= sf::Time::Zero ||

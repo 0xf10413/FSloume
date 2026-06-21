@@ -9,7 +9,14 @@ Ensure you have gcc, boost-python and SFML3 installed.
 
 Then run:
 ```bash
-make launch
+cmake -B build
+cmake --build build -j 8
+./build/fsloume
+```
+
+Tests are also built at the same time, you can run them via:
+```
+./build/test
 ```
 
 ## Folder hierarchy
@@ -42,6 +49,7 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 
 ## BUGS
 
+* ball exits to the right
 * ball under the slime
 * pause when gameover
 * android : exit game then relaunch
