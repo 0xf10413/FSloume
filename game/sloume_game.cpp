@@ -385,14 +385,14 @@ void SloumeGame::collide(float dt, bool fake) {
     sf::Vector2f x2 = m_ball.getPosition() + t * v2;
 
     sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p = v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX /
-                                deltaX.lengthSquared();
+    sf::Vector2f v2p =
+        v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX / deltaX.lengthSquared();
     v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
     m_ball.setSpeed(v2p);
 
     if (!fake) {
       m_pgenerator.setPosition(x2.x, x2.y);
-      m_pgenerator.pulse(norm2(v2) / 200 * deltaX, sf::Color::White);
+      m_pgenerator.pulse(v2.length() / 200 * deltaX, sf::Color::White);
     }
   }
 
@@ -408,14 +408,14 @@ void SloumeGame::collide(float dt, bool fake) {
     sf::Vector2f x2 = m_ball.getPosition() + t * v2;
 
     sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p = v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX /
-                                deltaX.lengthSquared();
+    sf::Vector2f v2p =
+        v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX / deltaX.lengthSquared();
     v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
     m_ball.setSpeed(v2p);
 
     if (!fake) {
       m_pgenerator.setPosition(x2.x, x2.y);
-      m_pgenerator.pulse(norm2(v2) / 200 * deltaX, sf::Color::White);
+      m_pgenerator.pulse(v2.length() / 200 * deltaX, sf::Color::White);
     }
   }
 

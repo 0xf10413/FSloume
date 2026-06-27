@@ -23,7 +23,7 @@ void Eye::updateSprite() {
 /* Suppose l'œil remis au centre avant */
 void Eye::lookAt(const sf::Vector2f &at) {
   sf::Vector2f delta = at - sf::Vector2f(m_x, m_y);
-  delta *= (CG::EYE_RADIUS - (float)CG::PUPIL_RADIUS) / norm2(delta);
+  delta *= (CG::EYE_RADIUS - (float)CG::PUPIL_RADIUS) / delta.length();
   m_x += delta.x;
   m_y += delta.y;
 

@@ -160,24 +160,4 @@ TEST_CASE("Opérations supplémentaires sur sf::Vector2f",
       CHECK_FALSE(dotProduct(u, v) == Catch::Approx(0.f));
     }
   }
-
-  SECTION("Norme 2 norm2") {
-    SECTION("Norme du vecteur nul") {
-      u = sf::Vector2f(0.f, 0.f);
-
-      CHECK(norm2(u) == Catch::Approx(0.f));
-    }
-
-    SECTION("Norme 2 d'un vecteur") {
-      u = sf::Vector2f(3.f, 4.f);
-
-      CHECK(norm2(u) == Catch::Approx(5.f));
-    }
-
-    SECTION("Norme 2 d'un autre vecteur") {
-      u = sf::Vector2f(-3.f, 4.f);
-
-      CHECK(norm2(u) == Catch::Approx(5.f));
-    }
-  }
 }

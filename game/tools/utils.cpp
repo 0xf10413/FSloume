@@ -235,8 +235,8 @@ sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
 
   if ((M - Mp).lengthSquared() < pow2(R + Rp)) {
     sf::Vector2f dir = M - Mp;
-    dir /= norm2(dir);
-    dir *= norm2(Vp);
+    dir /= dir.length();
+    dir *= Vp.length();
     finalDir = dir;
   }
 

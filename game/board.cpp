@@ -100,8 +100,8 @@ void Board::collide(float dt) {
     sf::Vector2f x2 = m_ball.getPosition() + t * v2;
 
     sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p = v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX /
-                                deltaX.lengthSquared();
+    sf::Vector2f v2p =
+        v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX / deltaX.lengthSquared();
     v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
     m_ball.setSpeed(v2p);
   }
@@ -118,8 +118,8 @@ void Board::collide(float dt) {
     sf::Vector2f x2 = m_ball.getPosition() + t * v2;
 
     sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p = v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX /
-                                deltaX.lengthSquared();
+    sf::Vector2f v2p =
+        v2 - 2 * dotProduct(v2 - v1, deltaX) * deltaX / deltaX.lengthSquared();
     v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
     m_ball.setSpeed(v2p);
   }
