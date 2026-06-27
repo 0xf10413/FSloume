@@ -12,6 +12,18 @@ packages = ["src/tools"]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[dependency-groups]
+dev = [
+    "isort>=8.0.1",
+    "mypy>=2.1.0",
+    "pytest>=9.1.1",
+    "ruff>=0.15.20",
+]
+
+[tool.mypy]
+local_partial_types = true
+disallow_untyped_defs = true
+
 [project.scripts]
 objectify = "tools.objectify:main"
 generate_config = "tools.generate_config:main"
