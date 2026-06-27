@@ -31,15 +31,37 @@ add_library(
 
 target_compile_features(sloume PRIVATE cxx_std_20)
 
-target_compile_options(
-    sloume
-    PRIVATE
+set(
+    FSLOUME_CXX_WARNINGS
     -Wall
     -Wextra
     -Werror
     -pedantic
     -Wshadow
     -Wunreachable-code
+)
+
+set (
+    FSLOUME_C_WARNINGS
+    -Wall
+    -Wextra
+    -Werror
+    -pedantic
+    -Wshadow
+    -Wpointer-arith
+    -Wcast-qual
+    -Wstrict-prototypes
+    -Wmissing-prototypes
+    -Wfloat-equal
+    -Wundef
+    -Wpointer-arith
+    -Wcast-align
+)
+
+target_compile_options(
+    sloume
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
 )
 
 target_sources(
@@ -154,6 +176,12 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
+    set_source_files_properties(
+        ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+        PROPERTIES
+        COMPILE_OPTIONS "${FSLOUME_C_WARNINGS}"
+    )
+
     target_sources(
         sloume
         PRIVATE
@@ -197,6 +225,11 @@ add_executable(
     tests/utils/isTriangleDirect.cpp
     tests/utils/sf_vector2f_extension.cpp
 )
+target_compile_options(
+    test
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
+)
 target_link_libraries(
     test
     PRIVATE
@@ -222,10 +255,6 @@ target_link_libraries(
 target_include_directories(sloume-android PRIVATE game/)
 endif()
 
-# TODO: custom C flags?
-# -std=c99 -g -Wall -Wextra -Werror -pedantic \
-# -Wshadow -Wpointer-arith -Wcast-qual -Wstrict-prototypes \
-# -Wmissing-prototypes -Wfloat-equal -Wundef -Wpointer-arith -Wcast-align
 # TODO: clang-format target?
 # TODO: python bindings?
 # TODO: valgrind/gcov/cgdb integration?
