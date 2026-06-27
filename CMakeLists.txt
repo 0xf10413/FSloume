@@ -195,7 +195,7 @@ add_executable(
     tests/utils/collideTwoCircles.cpp
     tests/utils/collideTwoSegments.cpp
     tests/utils/isTriangleDirect.cpp
-    tests/utils/sf_vector2f_operators.cpp
+    tests/utils/sf_vector2f_extension.cpp
 )
 target_link_libraries(
     test

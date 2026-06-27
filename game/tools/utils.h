@@ -44,8 +44,7 @@ sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
 bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C);
 
 /* Utilitaires sur les sf::Vector2f */
-std::ostream &operator<<(std::ostream &out,
-                         const sf::Vector2f &v); // TODO: test
+std::ostream &operator<<(std::ostream &out, const sf::Vector2f &v);
 
 /* Utilitaires sur les std::string */
 
