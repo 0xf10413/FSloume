@@ -21,22 +21,6 @@ import re
 ### Fin des paramètres ###
 
 
-parser = argparse.ArgumentParser(
-        description="Write some constants that can be initialized")
-parser.add_argument('input_ini',
-        help="INI file with all constants")
-parser.add_argument('output_h',
-        help="Header output")
-parser.add_argument('output_cpp',
-        help="Source output")
-
-args = parser.parse_args()
-
-ini_filename = args.input_ini
-header_filename = args.output_h
-source_filename = args.output_cpp
-
-
 class ConfigHeader(object):
     def __init__(self, header, cg):
         self.cg = cg
@@ -53,7 +37,7 @@ class ConfigHeader(object):
 
     def parse(self):
         for sec in ["Master", "Init", "Depends"]:
-            cur_sec = cg[sec]
+            cur_sec = self.cg[sec]
             for var in cur_sec:
                 type, expr = explode_expr(cur_sec[var])
                 self.add_variable(sec, var.upper(), type, expr)
@@ -189,7 +173,22 @@ def explode_expr(expr):
     type, expr = expr.split(" = ")
     return (type.strip(), expr.strip())
 
-if __name__ == "__main__":
+def main():
+    parser = argparse.ArgumentParser(
+            description="Write some constants that can be initialized")
+    parser.add_argument('input_ini',
+            help="INI file with all constants")
+    parser.add_argument('output_h',
+            help="Header output")
+    parser.add_argument('output_cpp',
+            help="Source output")
+
+    args = parser.parse_args()
+
+    ini_filename = args.input_ini
+    header_filename = args.output_h
+    source_filename = args.output_cpp
+
     cg = configparser.ConfigParser()
     cg.optionxform = str
     cg.read(ini_filename)
@@ -197,3 +196,6 @@ if __name__ == "__main__":
     header.parse()
     source = ConfigSource(source_filename, cg)
     source.parse()
+
+if __name__ == "__main__":
+    main()

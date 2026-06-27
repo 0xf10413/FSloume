@@ -200,8 +200,7 @@ def cppify():
             w.write('(name == "{}")\n'.format(i))
             w.write('   return ResourceStream({}, {}_size);\n'.format(i,i))
 
-
-if __name__ == "__main__":
+def main():
     if args.mode == 'rc2c':
         objectify()
     elif args.mode == 'rc2h':
@@ -210,4 +209,7 @@ if __name__ == "__main__":
         cppify()
     else:
         raise NotImplementedError("Unimplemented mode " + mode)
+
+if __name__ == "__main__":
+    main()
 

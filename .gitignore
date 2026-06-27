@@ -17,3 +17,6 @@ game/config.h
 # clang stuff
 .cache/
 compile_commands.json
+
+# Python stuff
+*.pyc

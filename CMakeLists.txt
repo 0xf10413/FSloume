@@ -114,7 +114,9 @@ add_custom_command(
     ${CMAKE_CURRENT_SOURCE_DIR}/game/config.h
     ${CMAKE_CURRENT_SOURCE_DIR}/game/config.cpp
     COMMAND
-    ./tools/generate_config.py
+    uv run
+        --project ./tools
+        generate_config
         config.ini
         game/config.h
         game/config.cpp
@@ -138,7 +140,9 @@ add_custom_command(
     OUTPUT
     ${CMAKE_CURRENT_SOURCE_DIR}/game/rc.h
     COMMAND
-    ${CMAKE_CURRENT_SOURCE_DIR}/tools/objectify.py
+    uv run
+        --project ./tools
+        objectify
         rc2h
         rc
         --output game/rc.h
@@ -153,7 +157,9 @@ add_custom_command(
     OUTPUT
     ${CMAKE_CURRENT_SOURCE_DIR}/game/rc_manager.inc
     COMMAND
-    ${CMAKE_CURRENT_SOURCE_DIR}/tools/objectify.py
+    uv run
+        --project ./tools
+        objectify
         rc2cpp
         rc
         --output game/rc_manager.inc
@@ -167,7 +173,9 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
         OUTPUT
         ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
         COMMAND
-        ${CMAKE_CURRENT_SOURCE_DIR}/tools/objectify.py
+        uv run
+            --project ./tools
+            objectify
             rc2c
             ${RESOURCE_FILE}
             --output ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
