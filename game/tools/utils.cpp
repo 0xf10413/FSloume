@@ -65,7 +65,7 @@ bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
   /* ABC non plat est direct ssi l'angle orienté AB,AC est positif */
   /* s'il est plat, il est direct ssi les points sont rangés
    * dans le même ordre */
-  float AB_AC = det(B - A, C - A);
+  float AB_AC = (B - A).cross(C - A);
 
   if (AB_AC > 0)
     return true;
