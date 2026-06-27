@@ -3,7 +3,6 @@
 #include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
-#include <cmath>
 #include <iostream>
 
 // Rend invisible les pixels à l'extérieur d'un disque aussi gros
@@ -48,14 +47,6 @@ bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C);
 std::ostream &operator<<(std::ostream &out,
                          const sf::Vector2f &v); // TODO: test
 
-inline float pow2(float a) { return a * a; }
-
-// Fait tourner le vecteur v d'un angle r par rapport à Ox
-inline sf::Vector2f rotate(const sf::Vector2f &v, sf::Angle angle) {
-  float r = angle.asRadians();
-  return sf::Vector2f(v.x * cos(r) - v.y * sin(r), sin(r) * v.x + cos(r) * v.y);
-}
-
 /* Utilitaires sur les std::string */
 
 // a est-elle un préfixe de b ?
@@ -65,3 +56,6 @@ inline bool isPrefix(const std::string &a, const std::string &b) {
   auto res = std::mismatch(a.begin(), a.end(), b.begin());
   return res.first == a.end();
 }
+
+/* Misc utils */
+inline float pow2(float a) { return a * a; }

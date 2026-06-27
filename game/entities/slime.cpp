@@ -299,9 +299,9 @@ void Slime::move(float dt, const Ball &b, bool fake) {
   /* Déplacement de la pupille vers la balle */
   sf::Vector2f dPupilCenter;
   if (m_alignLeft)
-    dPupilCenter = rotate(sf::Vector2f(CG::SLIME_WIDTH / 4, 0), m_theta);
+    dPupilCenter = sf::Vector2f(CG::SLIME_WIDTH / 4, 0).rotatedBy(m_theta);
   else
-    dPupilCenter = rotate(sf::Vector2f(-CG::SLIME_WIDTH / 4, 0), m_theta);
+    dPupilCenter = sf::Vector2f(-CG::SLIME_WIDTH / 4, 0).rotatedBy(m_theta);
   m_eye.setPosition(m_x + dPupilCenter.x,
                     m_y - CG::SLIME_HEIGHT / 2 + dPupilCenter.y);
   m_eye.lookAt(b.getPosition());
