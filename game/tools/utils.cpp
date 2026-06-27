@@ -16,9 +16,9 @@ float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
   sf::Vector2f delta_v = Vp - V;
   float RppR2 = pow2(R + Rp);
   sf::Vector2f MpM = Mp - M;
-  float a = abs2(delta_v);
+  float a = delta_v.lengthSquared();
   float b = 2 * dotProduct(MpM, delta_v);
-  float c = abs2(MpM) - RppR2;
+  float c = MpM.lengthSquared() - RppR2;
 
   if (a == 0.) // Pas de trinôme
   {
@@ -94,9 +94,9 @@ bool collideTwoSegments(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C,
 bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
                             sf::Vector2f Mp, float dt) {
   sf::Vector2f MMp = Mp - M;
-  float a = abs2(V);
+  float a = V.lengthSquared();
   float b = -2 * dotProduct(MMp, V);
-  float c = abs2(MMp) - R * R;
+  float c = MMp.lengthSquared() - R * R;
 
   if (a == 0) {
     if (b == 0)
@@ -233,7 +233,7 @@ sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
   /* Première étape : sortir le cercle de l'autre */
   sf::Vector2f finalDir = Vp;
 
-  if (abs2(M - Mp) < pow2(R + Rp)) {
+  if ((M - Mp).lengthSquared() < pow2(R + Rp)) {
     sf::Vector2f dir = M - Mp;
     dir /= norm2(dir);
     dir *= norm2(Vp);

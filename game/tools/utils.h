@@ -45,10 +45,8 @@ sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
 bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C);
 
 /* Utilitaires sur les sf::Vector2f */
-std::ostream &operator<<(std::ostream &out, const sf::Vector2f &v); // TODO: test
-
-// TODO: remove and replace by direct SFML call
-inline float abs2(const sf::Vector2f &v) { return v.lengthSquared(); }
+std::ostream &operator<<(std::ostream &out,
+                         const sf::Vector2f &v); // TODO: test
 
 // TODO: remove and replace by direct SFML call
 inline float norm2(const sf::Vector2f &v) { return v.length(); }

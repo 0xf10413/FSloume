@@ -180,30 +180,4 @@ TEST_CASE("Opérations supplémentaires sur sf::Vector2f",
       CHECK(norm2(u) == Catch::Approx(5.f));
     }
   }
-
-  SECTION("Norme 2 au carré abs2") {
-    SECTION("Norme2 carré du vecteur nul") {
-      u = sf::Vector2f(0.f, 0.f);
-
-      CHECK(abs2(u) == Catch::Approx(0.f));
-    }
-
-    SECTION("Norme2 carré d'un autre vecteur") {
-      u = sf::Vector2f(3.f, 4.f);
-
-      CHECK(abs2(u) == Catch::Approx(25.f));
-    }
-
-    SECTION("Lien avec norm2") {
-      u = sf::Vector2f(3.f, 6.f);
-
-      CHECK(abs2(u) == Catch::Approx(pow2(norm2(u))));
-    }
-
-    SECTION("Lien avec dotProduct") {
-      u = sf::Vector2f(3.f, 6.f);
-
-      CHECK(abs2(u) == Catch::Approx(dotProduct(u, u)));
-    }
-  }
 }
