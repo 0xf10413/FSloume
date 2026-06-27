@@ -50,11 +50,6 @@ std::ostream &operator<<(std::ostream &out,
 
 inline float pow2(float a) { return a * a; }
 
-// TODO: remove and replace by direct SFML call
-inline float dotProduct(const sf::Vector2f &l, const sf::Vector2f &r) {
-  return l.dot(r);
-}
-
 // Fait tourner le vecteur v d'un angle r par rapport à Ox
 inline sf::Vector2f rotate(const sf::Vector2f &v, sf::Angle angle) {
   float r = angle.asRadians();

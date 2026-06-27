@@ -137,27 +137,4 @@ TEST_CASE("Opérations supplémentaires sur sf::Vector2f",
       CHECK(result.y == result.y);
     }
   }
-
-  SECTION("Produit scalaire dotProduct") {
-    SECTION("Orthogonalité au vecteur nul") {
-      u = sf::Vector2f(0.f, 0.f);
-      v = sf::Vector2f(12.f, 15.f);
-
-      CHECK(dotProduct(u, v) == Catch::Approx(0.f));
-    }
-
-    SECTION("Orthogonalité de deux vecteurs") {
-      u = sf::Vector2f(1.f, 2.f);
-      v = sf::Vector2f(-2.f, 1.f);
-
-      CHECK(dotProduct(u, v) == Catch::Approx(0.f));
-    }
-
-    SECTION("Non-orthogonalité de deux vecteurs") {
-      u = sf::Vector2f(1.f, 2.f);
-      v = sf::Vector2f(4.f, 8.f);
-
-      CHECK_FALSE(dotProduct(u, v) == Catch::Approx(0.f));
-    }
-  }
 }

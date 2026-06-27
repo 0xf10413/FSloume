@@ -17,7 +17,7 @@ float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
   float RppR2 = pow2(R + Rp);
   sf::Vector2f MpM = Mp - M;
   float a = delta_v.lengthSquared();
-  float b = 2 * dotProduct(MpM, delta_v);
+  float b = 2 * MpM.dot(delta_v);
   float c = MpM.lengthSquared() - RppR2;
 
   if (a == 0.) // Pas de trinôme
@@ -95,7 +95,7 @@ bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
                             sf::Vector2f Mp, float dt) {
   sf::Vector2f MMp = Mp - M;
   float a = V.lengthSquared();
-  float b = -2 * dotProduct(MMp, V);
+  float b = -2 * MMp.dot(V);
   float c = MMp.lengthSquared() - R * R;
 
   if (a == 0) {
