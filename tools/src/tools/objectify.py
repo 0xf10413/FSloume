@@ -57,7 +57,10 @@ def objectify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> N
             w.write(f"const char {base_name}_{i} [] =\n")
 
             # For each sub-chunk of the chunk, write a line of hexified bytes
-            for j in range(max(len(chunk) // MAX_BYTES_PER_LINE, 1)):
+            number_of_lines = len(chunk) // MAX_BYTES_PER_LINE
+            if len(chunk) % MAX_BYTES_PER_LINE != 0:
+                number_of_lines += 1
+            for j in range(number_of_lines):
                 sub_chunk = chunk[j * MAX_BYTES_PER_LINE : (j + 1) * MAX_BYTES_PER_LINE]
                 hexified_sub_chunk = "".join(f"\\x{b:02x}" for b in sub_chunk)
                 w.write(f'{INDENT}"{hexified_sub_chunk}"\n')
