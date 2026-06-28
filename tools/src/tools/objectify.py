@@ -163,14 +163,14 @@ class CResource:
         self.file.close()
 
 
-def objectify() -> None:
+def objectify(c_filename: str, rc_filename: str) -> None:
     with open(rc_filename, "rb") as r, CResource(c_filename, rc_filename) as w:
         for byteline in r:
             for byte in byteline:
                 w.add(byte)
 
 
-def headerify() -> None:
+def headerify(c_filename: str, rc_filename: str) -> None:
     file = open(c_filename, "w")
     with file as w:
         w.write("#pragma once\n\n")
@@ -184,7 +184,7 @@ def headerify() -> None:
             w.write("extern const size_t {};\n\n".format(i + "_size"))
 
 
-def cppify() -> None:
+def cppify(c_filename: str, rc_filename: str) -> None:
     file = open(c_filename, "w")
     with file as w:
         first_iteration = True
@@ -199,12 +199,10 @@ def cppify() -> None:
             w.write("   return ResourceStream({}, {}_size);\n".format(i, i))
 
 
-rc_filename: str  # TODO: remove global vars
-c_filename: str  # TODO: remove global vars
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Transform ressource files into C arrays")
+    parser = argparse.ArgumentParser(
+        description="Transform ressource files into C arrays"
+    )
     parser.add_argument(
         "mode",
         choices=["rc2c", "rc2h", "rc2cpp"],
@@ -217,17 +215,15 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    global rc_filename  # TODO: remove global
     rc_filename = args.input
-    global c_filename  # TODO: remove global
     c_filename = args.output
 
     if args.mode == "rc2c":
-        objectify()
+        objectify(c_filename, rc_filename)
     elif args.mode == "rc2h":
-        headerify()
+        headerify(c_filename, rc_filename)
     elif args.mode == "rc2cpp":
-        cppify()
+        cppify(c_filename, rc_filename)
 
 
 if __name__ == "__main__":
