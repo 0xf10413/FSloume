@@ -15,7 +15,6 @@ Finally, configuration can be tweaked depending on the actual compilation target
 import argparse
 import configparser
 import re
-from sys import stdout
 
 INDENT = " " * 4
 
@@ -23,7 +22,7 @@ INDENT = " " * 4
 class ConfigHeader(object):
     def __init__(self, header: str, cg: configparser.ConfigParser):
         self.cg = cg
-        self.file = stdout if header == "-" else open(header, "w")
+        self.file = open(header, "w")
         self.file.write("#pragma once\n\n")
 
         self.write_headers()
@@ -70,8 +69,7 @@ class ConfigHeader(object):
     def conclude(self) -> None:
         self.file.write("};\n\n")
         self.file.write("typedef Config CG;\n")
-        if self.file is not stdout:
-            self.file.close()
+        self.file.close()
 
 
 class ConfigSource(object):
@@ -80,7 +78,7 @@ class ConfigSource(object):
         self.platforms = [
             sec.split("_")[1] for sec in self.cg.sections() if "Override_" in sec
         ]
-        self.file = stdout if source == "-" else open(source, "w")
+        self.file = open(source, "w")
         self.file.write('#include "config.h"\n')
 
     def parse(self) -> None:
