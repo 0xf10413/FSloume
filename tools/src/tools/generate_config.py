@@ -1,23 +1,21 @@
 #!/usr/bin/env python3
 """
-En mode rc2c :
-    Transforme une ressource en .c.
-    Représente les octets dans une string, avec une taille max
-    d'octets par tableau.
-    Regroupe le tout dans un tableau de ces tableaux.
-En mode rc2h :
-    Construit un .h avec les déclarations nécessaires pour réutiliser
-    les .c.
+Parses a .ini files that helps generate C++ constants.
+Those constants come in three flavors:
+- "Master" constants are actual constant expressions
+- "Init" constants are constant, but need to be computed at runtime once
+- "Depends" constant are like "Init" constants, but may depend on other constants,
+  including other "Depends" ones
+
+Additionally, extra #includes can be specified for the generated files.
+
+Finally, configuration can be tweaked depending on the actual compilation target.
 """
 
 import argparse
 import configparser
 import re
 from sys import stdout
-
-### Paramètres ###
-
-### Fin des paramètres ###
 
 
 class ConfigHeader(object):
@@ -177,6 +175,18 @@ def explode_expr(expr: str) -> tuple[str, str]:
     return (type.strip(), expr.strip())
 
 
+def write_output_files(
+    *, ini_filename: str, header_filename: str, source_filename: str
+) -> None:
+    cg = configparser.ConfigParser()
+    cg.optionxform = str  # type: ignore
+    cg.read(ini_filename)
+    header = ConfigHeader(header_filename, cg)
+    header.parse()
+    source = ConfigSource(source_filename, cg)
+    source.parse()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Write some constants that can be initialized"
@@ -191,13 +201,11 @@ def main() -> None:
     header_filename = args.output_h
     source_filename = args.output_cpp
 
-    cg = configparser.ConfigParser()
-    cg.optionxform = str  # type: ignore
-    cg.read(ini_filename)
-    header = ConfigHeader(header_filename, cg)
-    header.parse()
-    source = ConfigSource(source_filename, cg)
-    source.parse()
+    write_output_files(
+        ini_filename=ini_filename,
+        header_filename=header_filename,
+        source_filename=source_filename,
+    )
 
 
 if __name__ == "__main__":

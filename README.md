@@ -59,14 +59,13 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 
 ## BUGS
 
-* unexpected shockwave when using `Q` key
 * ball under the slime
 * pause when gameover
 * android : exit game then relaunch
 
 ## TODO
 
-* Real collision again slime
+* Real collision against slime
 * Unit test collideWithFixRectangle
 * Convert float dt to sf::Time
 * Add energy bar for special actions
