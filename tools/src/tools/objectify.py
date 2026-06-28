@@ -2,6 +2,8 @@
 """
 Helper tool that transforms a resource file (e.g. a PNG) into a C source file,
 as well as generates additional files to ease their import into C++ code.
+
+This allows bundling resources into the binary directly with zero external dependency.
 """
 
 import argparse
@@ -165,15 +167,15 @@ class CResource:
         self.file.close()
 
 
-def objectify(c_filename: str, rc_filename: str) -> None:
-    with open(rc_filename, "rb") as r, CResource(c_filename, rc_filename) as w:
+def objectify(rc_filename: str, output_file: str) -> None:
+    with open(rc_filename, "rb") as r, CResource(output_file, rc_filename) as w:
         for byteline in r:
             for byte in byteline:
                 w.add(byte)
 
 
-def headerify(c_filename: str, rc_filename: str) -> None:
-    file = open(c_filename, "w")
+def headerify(rc_filename: str, output_file: str) -> None:
+    file = open(output_file, "w")
     with file as w:
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
@@ -186,8 +188,8 @@ def headerify(c_filename: str, rc_filename: str) -> None:
             w.write("extern const size_t {};\n\n".format(i + "_size"))
 
 
-def cppify(c_filename: str, rc_folder: str) -> None:
-    file = open(c_filename, "w")
+def cppify(rc_folder: str, output_file: str) -> None:
+    file = open(output_file, "w")
     with file as w:
         first_iteration = True
         for i in iglob(rc_folder + "/*"):
@@ -219,13 +221,13 @@ def main() -> None:
 
     rc_folder_or_filename = args.input
     output_file = args.output
-    # TODO: swap input and ouptut params...
+
     if args.mode == "rc2c":
-        objectify(output_file, rc_folder_or_filename)
+        objectify(rc_folder_or_filename, output_file)
     elif args.mode == "rc2h":
-        headerify(output_file, rc_folder_or_filename)
+        headerify(rc_folder_or_filename, output_file)
     elif args.mode == "rc2cpp":
-        cppify(output_file, rc_folder_or_filename)
+        cppify(rc_folder_or_filename, output_file)
 
 
 if __name__ == "__main__":

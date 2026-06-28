@@ -9,7 +9,7 @@ def test_objectify_basic_resource(tmp_path: pathlib.Path) -> None:
         f.write(b"\xde\xad\xbe\xef")
 
     objectify.objectify(
-        str(tmp_path / "basic_resource.c"), str(tmp_path / "basic_resource.bin")
+        str(tmp_path / "basic_resource.bin"), str(tmp_path / "basic_resource.c")
     )
 
     with open(tmp_path / "basic_resource.c", "r") as f:
