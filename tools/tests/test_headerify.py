@@ -28,13 +28,11 @@ def test_headerify_basic(tmp_path: pathlib.Path) -> None:
         
         #define RC_MAX_BYTES_PER_ARRAY 10
         
-        extern const char *_{resource_folder_sanitized}_file2_txt [2];
-        extern const size_t _{resource_folder_sanitized}_file2_txt_size;
+        extern const char *{resource_folder_sanitized}_file2_txt [2];
+        extern const size_t {resource_folder_sanitized}_file2_txt_size;
         
-        extern const char *_{resource_folder_sanitized}_file1_txt [2];
-        extern const size_t _{resource_folder_sanitized}_file1_txt_size;
+        extern const char *{resource_folder_sanitized}_file1_txt [2];
+        extern const size_t {resource_folder_sanitized}_file1_txt_size;
     """).strip()
         + "\n\n"
     )
-
-    # TODO: there shouldn't be a leading underscore

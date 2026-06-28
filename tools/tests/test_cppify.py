@@ -22,13 +22,13 @@ def test_cppify_basic(tmp_path: pathlib.Path) -> None:
     assert (
         content
         == dedent(f"""
-            if (name == "_{resource_folder_sanitized}_file2_txt")
-               return ResourceStream(_{resource_folder_sanitized}_file2_txt, _{resource_folder_sanitized}_file2_txt_size);
-            else if (name == "_{resource_folder_sanitized}_file1_txt")
-               return ResourceStream(_{resource_folder_sanitized}_file1_txt, _{resource_folder_sanitized}_file1_txt_size);
+            if (name == "{resource_folder_sanitized}_file2_txt")
+               return ResourceStream({resource_folder_sanitized}_file2_txt, {resource_folder_sanitized}_file2_txt_size);
+            else if (name == "{resource_folder_sanitized}_file1_txt")
+               return ResourceStream({resource_folder_sanitized}_file1_txt, {resource_folder_sanitized}_file1_txt_size);
 
-    """).strip() + "\n"
+    """).strip()
+        + "\n"
     )
 
-    # TODO: there shouldn't be a leading underscore
     # TODO: use 4 spaces for indentation instead of 3
