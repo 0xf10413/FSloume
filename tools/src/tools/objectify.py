@@ -87,7 +87,7 @@ def headerify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> N
         for i in iglob(rc_filename + "/*"):
             size = getsize(i)
             pieces = size // max_bytes_per_array + 2
-            i = i.replace(".", "_").replace("/", "_").replace("-", "_")
+            i = i.replace(".", "_").replace("/", "_").replace("-", "_") # TODO: use sanitize function
             w.write("extern const char *{} [{}];\n".format(i, pieces))
             w.write("extern const size_t {};\n\n".format(i + "_size"))
 
@@ -97,7 +97,7 @@ def cppify(rc_folder: str, output_file: str) -> None:
     with file as w:
         first_iteration = True
         for i in iglob(rc_folder + "/*"):
-            i = i.replace(".", "_").replace("/", "_").replace("-", "_")
+            i = i.replace(".", "_").replace("/", "_").replace("-", "_") # TODO: use sanitize function
             if first_iteration:
                 w.write("if ")
                 first_iteration = False

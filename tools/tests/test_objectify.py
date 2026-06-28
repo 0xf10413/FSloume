@@ -1,7 +1,7 @@
 import pathlib
 from textwrap import dedent
 
-import tools.objectify as objectify
+from tools import objectify
 
 
 def test_objectify_no_overflow(tmp_path: pathlib.Path) -> None:
@@ -170,7 +170,3 @@ def test_objectify_overflow_with_incomplete_array(tmp_path: pathlib.Path) -> Non
         """.format(tmp_path_prefix=tmp_path_prefix)
         ).lstrip()
     )
-
-
-# TODO: test headerify
-# TODO: test cppify
