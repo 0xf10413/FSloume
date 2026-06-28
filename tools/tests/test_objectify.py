@@ -17,7 +17,7 @@ def test_objectify_no_overflow(tmp_path: pathlib.Path) -> None:
     with open(tmp_path / "basic_resource.c", "r") as f:
         content = f.read()
 
-    tmp_path_prefix = str(tmp_path).replace("/", "_").replace("-", "_")
+    tmp_path_prefix = objectify.sanitize_filename(str(tmp_path))
 
     assert (
         content
@@ -53,7 +53,7 @@ def test_objectify_overflow(tmp_path: pathlib.Path) -> None:
     with open(tmp_path / "basic_resource.c", "r") as f:
         content = f.read()
 
-    tmp_path_prefix = str(tmp_path).replace("/", "_").replace("-", "_")
+    tmp_path_prefix = objectify.sanitize_filename(str(tmp_path))
 
     assert (
         content
@@ -94,7 +94,7 @@ def test_objectify_overflow_with_extra_bytes(tmp_path: pathlib.Path) -> None:
     with open(tmp_path / "basic_resource.c", "r") as f:
         content = f.read()
 
-    tmp_path_prefix = str(tmp_path).replace("/", "_").replace("-", "_")
+    tmp_path_prefix = objectify.sanitize_filename(str(tmp_path))
 
     assert (
         content

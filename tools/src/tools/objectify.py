@@ -32,7 +32,7 @@ def sanitize_filename(filename: str) -> str:
     """
     Sanitizes :filename (which may contain a path) to be a valid C variable name.
     """
-    return "".join(c if c.isalnum() else "_" for c in filename)  # .lstrip("_")
+    return "".join(c if c.isalnum() else "_" for c in filename).lstrip("_")
 
 
 def objectify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> None:
