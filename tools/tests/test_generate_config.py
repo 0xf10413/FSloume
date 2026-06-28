@@ -37,9 +37,9 @@ private:
 public:
     Config();
 
-    static const int SOME_MASTER_CONSTANT = 4;
-    static float SOME_INIT_CONSTANT;
-    static float SOME_DEPEND_VARIABLE;
+    static constexpr int SOME_MASTER_CONSTANT = 4;
+    static constinit float SOME_INIT_CONSTANT;
+    static constinit float SOME_DEPEND_VARIABLE;
 };
 
 typedef Config CG;
@@ -66,8 +66,8 @@ void Config::updateParams()
 }
 
 const int Config::SOME_MASTER_CONSTANT;
-float Config::SOME_INIT_CONSTANT;
-float Config::SOME_DEPEND_VARIABLE;
+constinit float Config::SOME_INIT_CONSTANT;
+constinit float Config::SOME_DEPEND_VARIABLE;
 """.lstrip()
 
 
@@ -96,7 +96,4 @@ def test_generate_config_basic(tmp_path: pathlib.Path) -> None:
     assert source_output == EXPECTED_CPP_FILE
 
 
-# TODO: change indent to 4 spaces
 # TODO: change format to toml
-# TODO: change "master" parameters to constexpr
-# TODO: try consteval for "init"/"depends" params

@@ -51,9 +51,9 @@ class ConfigHeader(object):
         NB: pas besoin de prendre en compte les override ici
         """
         if kind == "Master":
-            self.file.write(f"{INDENT}static const {type} {name} = {expr};\n")
+            self.file.write(f"{INDENT}static constexpr {type} {name} = {expr};\n")
         elif kind == "Init" or kind == "Depends":
-            self.file.write(f"{INDENT}static {type} {name};\n")
+            self.file.write(f"{INDENT}static constinit {type} {name};\n")
         else:
             raise RuntimeError(f"Unknown kind {kind}")
 
@@ -126,7 +126,7 @@ class ConfigSource(object):
                 if sec == "Master":
                     self.file.write(f"const {type} Config::{var};\n")
                 else:
-                    self.file.write(f"{type} Config::{var};\n")
+                    self.file.write(f"constinit {type} Config::{var};\n")
 
     def add_variable(
         self, section: configparser.SectionProxy, var: str, capitalize: bool = False
