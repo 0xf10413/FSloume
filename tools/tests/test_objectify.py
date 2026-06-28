@@ -4,12 +4,14 @@ from textwrap import dedent
 import tools.objectify as objectify
 
 
-def test_objectify_basic_resource(tmp_path: pathlib.Path) -> None:
+def test_objectify_no_overflow(tmp_path: pathlib.Path) -> None:
+    # Simple test to showcase objectify's main feature
+
     with open(tmp_path / "basic_resource.bin", "wb") as f:
         f.write(b"\xde\xad\xbe\xef")
 
     objectify.objectify(
-        str(tmp_path / "basic_resource.bin"), str(tmp_path / "basic_resource.c")
+        str(tmp_path / "basic_resource.bin"), str(tmp_path / "basic_resource.c"), 10
     )
 
     with open(tmp_path / "basic_resource.c", "r") as f:
@@ -36,3 +38,48 @@ def test_objectify_basic_resource(tmp_path: pathlib.Path) -> None:
         """.format(tmp_path_prefix=tmp_path_prefix)
         ).lstrip()
     )
+
+
+def test_objectify_overflow(tmp_path: pathlib.Path) -> None:
+    # Same as previous test, but now the data does not fit in a single array
+
+    with open(tmp_path / "basic_resource.bin", "wb") as f:
+        f.write(b"\xde\xad\xbe\xef")
+
+    objectify.objectify(
+        str(tmp_path / "basic_resource.bin"), str(tmp_path / "basic_resource.c"), 2
+    )
+
+    with open(tmp_path / "basic_resource.c", "r") as f:
+        content = f.read()
+
+    tmp_path_prefix = str(tmp_path).replace("/", "_").replace("-", "_")
+
+    assert (
+        content
+        == dedent(
+            """
+        #include <stddef.h> // For size_t
+
+        const char {tmp_path_prefix}_basic_resource_bin_0 [] =
+            "\\xde\\xad"
+        ;
+
+        const char {tmp_path_prefix}_basic_resource_bin_1 [] =
+            "\\xbe\\xef"
+        ;
+
+        const char *{tmp_path_prefix}_basic_resource_bin [3] = {{
+            {tmp_path_prefix}_basic_resource_bin_0,
+            {tmp_path_prefix}_basic_resource_bin_1,
+            0,
+        }};
+
+        const size_t {tmp_path_prefix}_basic_resource_bin_size = 4;
+        """.format(tmp_path_prefix=tmp_path_prefix)
+        ).lstrip()
+    )
+
+
+# TODO: test headerify
+# TODO: test cppify

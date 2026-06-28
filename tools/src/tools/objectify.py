@@ -82,9 +82,12 @@ class CResource:
     Une ressource C-isée
     """
 
-    def __init__(self, c_filename: str, rc_filename: str) -> None:
+    def __init__(
+        self, c_filename: str, rc_filename: str, max_bytes_per_array: int
+    ) -> None:
         self.file = open(c_filename, "w")
         self.total_size = getsize(rc_filename)
+        self.max_bytes_per_array = max_bytes_per_array
         self.rc_var_name = (
             rc_filename.replace(".", "_").replace("/", "_").replace("-", "_")
         )
@@ -99,7 +102,7 @@ class CResource:
 
     def add(self, byte: int) -> None:
         # Premier test : si le tableau est plein, on passe au suivant
-        if self.bytes_in_cur_array == MAX_BYTES_PER_ARRAY:
+        if self.bytes_in_cur_array == self.max_bytes_per_array:
             self.cstr.end()
             self.carray.end()
 
@@ -167,22 +170,25 @@ class CResource:
         self.file.close()
 
 
-def objectify(rc_filename: str, output_file: str) -> None:
-    with open(rc_filename, "rb") as r, CResource(output_file, rc_filename) as w:
+def objectify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> None:
+    with (
+        open(rc_filename, "rb") as r,
+        CResource(output_file, rc_filename, max_bytes_per_array) as w,
+    ):
         for byteline in r:
             for byte in byteline:
                 w.add(byte)
 
 
-def headerify(rc_filename: str, output_file: str) -> None:
+def headerify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> None:
     file = open(output_file, "w")
     with file as w:
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
-        w.write("#define RC_MAX_BYTES_PER_ARRAY {}\n\n".format(MAX_BYTES_PER_ARRAY))
+        w.write("#define RC_MAX_BYTES_PER_ARRAY {}\n\n".format(max_bytes_per_array))
         for i in iglob(rc_filename + "/*"):
             size = getsize(i)
-            pieces = size // MAX_BYTES_PER_ARRAY + 2
+            pieces = size // max_bytes_per_array + 2
             i = i.replace(".", "_").replace("/", "_").replace("-", "_")
             w.write("extern const char *{} [{}];\n".format(i, pieces))
             w.write("extern const size_t {};\n\n".format(i + "_size"))
@@ -223,9 +229,9 @@ def main() -> None:
     output_file = args.output
 
     if args.mode == "rc2c":
-        objectify(rc_folder_or_filename, output_file)
+        objectify(rc_folder_or_filename, output_file, MAX_BYTES_PER_ARRAY)
     elif args.mode == "rc2h":
-        headerify(rc_folder_or_filename, output_file)
+        headerify(rc_folder_or_filename, output_file, MAX_BYTES_PER_ARRAY)
     elif args.mode == "rc2cpp":
         cppify(rc_folder_or_filename, output_file)
 
