@@ -86,7 +86,10 @@ def headerify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> N
         w.write(f"#define RC_MAX_BYTES_PER_ARRAY {max_bytes_per_array}\n\n")
         for i in iglob(rc_filename + "/*"):
             size = getsize(i)
-            pieces = size // max_bytes_per_array + 2
+            pieces = size // max_bytes_per_array
+            pieces += 1  # Add one for the null pointer at the end of the array
+            if size % max_bytes_per_array != 0:
+                pieces += 1  # And one more for the last incomplete array
             i = sanitize_filename(i)
             w.write(f"extern const char *{i} [{pieces}];\n")
             w.write(f"extern const size_t {i}_size;\n\n")
