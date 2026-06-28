@@ -1,35 +1,32 @@
 #!/usr/bin/env python3
 """
-En mode rc2c :
-    Transforme une ressource en .c.
-    Représente les octets dans une string, avec une taille max
-    d'octets par tableau.
-    Regroupe le tout dans un tableau de ces tableaux.
-En mode rc2h :
-    Construit un .h avec les déclarations nécessaires pour réutiliser
-    les .c.
+Helper tool that transforms a resource file (e.g. a PNG) into a C source file,
+as well as generates additional files to ease their import into C++ code.
 """
 
 import argparse
 from glob import iglob
 from os.path import getsize
-from sys import stdout
 
-### Paramètres ###
+### Hardcoded settings ###
 
-# Esthétique : nombre max de bytes dans une ligne
-MAX_BYTES_PER_LINE = 5
-# Esthétique : degré d'indentation
-INDENT = " " * 3
-# Pratique : nombre max de bytes à mettre dans un array
-# avant de passer au suivant
-# Attention, cette taille est limitée par le compilateur
+# How many bytes per C array.
+# If there are more bytes, additional arrays will be created.
+# Beware, the compiler may have extra requirements on the max size of a C array.
 MAX_BYTES_PER_ARRAY = 4000
 
-### Fin des paramètres ###
+# How many bytes per line in the C array.
+# This is purely aestetic.
+MAX_BYTES_PER_LINE = 5
+
+# Indentation level for the C arrays and lines.
+# This is purely aestetic.
+INDENT = " " * 3
+
+### End of hardcoded settings ###
 
 
-class CString(object):
+class CString:
     """
     Une lignes de bytes C-isée
     """
@@ -51,7 +48,7 @@ class CString(object):
         self.opened = False
 
 
-class CArray(object):
+class CArray:
     """
     Une variable C, aggrégat de CLinestring
     """
@@ -78,13 +75,13 @@ class CArray(object):
         self.opened = False
 
 
-class CResource(object):
+class CResource:
     """
     Une ressource C-isée
     """
 
     def __init__(self, c_filename: str, rc_filename: str) -> None:
-        self.file = stdout if c_filename == "-" else open(c_filename, "w")
+        self.file = open(c_filename, "w")
         self.total_size = getsize(rc_filename)
         self.rc_var_name = rc_filename.replace(".", "_").replace("/", "_")
         self.bytes_in_cur_line = 0
@@ -174,7 +171,7 @@ def objectify() -> None:
 
 
 def headerify() -> None:
-    file = stdout if c_filename == "-" else open(c_filename, "w")
+    file = open(c_filename, "w")
     with file as w:
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
@@ -188,7 +185,7 @@ def headerify() -> None:
 
 
 def cppify() -> None:
-    file = stdout if c_filename == "-" else open(c_filename, "w")
+    file = open(c_filename, "w")
     with file as w:
         first_iteration = True
         for i in iglob(rc_filename + "/*"):
@@ -207,7 +204,7 @@ c_filename: str  # TODO: remove global vars
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Changes ressource files into C files")
+    parser = argparse.ArgumentParser(description="Transform ressource files into C arrays")
     parser.add_argument(
         "mode",
         choices=["rc2c", "rc2h", "rc2cpp"],
@@ -216,17 +213,14 @@ def main() -> None:
         " rc2cpp : ressource folder to C++ ressource manager source",
     )
     parser.add_argument("input")
-    parser.add_argument("--output", help="Output file, default is stdout")
+    parser.add_argument("output")
 
     args = parser.parse_args()
 
     global rc_filename  # TODO: remove global
     rc_filename = args.input
     global c_filename  # TODO: remove global
-    if args.output is None:
-        c_filename = "-"
-    else:
-        c_filename = args.output
+    c_filename = args.output
 
     if args.mode == "rc2c":
         objectify()

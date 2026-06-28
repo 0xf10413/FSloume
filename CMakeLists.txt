@@ -145,7 +145,7 @@ add_custom_command(
         objectify
         rc2h
         rc
-        --output game/rc.h
+        game/rc.h
     DEPENDS
     ${RESOURCE_FILES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -162,7 +162,7 @@ add_custom_command(
         objectify
         rc2cpp
         rc
-        --output game/rc_manager.inc
+        game/rc_manager.inc
     DEPENDS
     ${RESOURCE_FILES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -178,7 +178,7 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
             objectify
             rc2c
             ${RESOURCE_FILE}
-            --output ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+            ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
         DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/${RESOURCE_FILE}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
