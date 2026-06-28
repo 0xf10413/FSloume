@@ -107,7 +107,7 @@ def cppify(rc_folder: str, output_file: str) -> None:
             else:
                 w.write("else if ")
             w.write(f'(name == "{i}")\n')
-            w.write(f"   return ResourceStream({i}, {i}_size);\n")
+            w.write(f"{INDENT}return ResourceStream({i}, {i}_size);\n")
 
 
 def main() -> None:
