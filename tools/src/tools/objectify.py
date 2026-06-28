@@ -83,13 +83,13 @@ def headerify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> N
     with file as w:
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
-        w.write("#define RC_MAX_BYTES_PER_ARRAY {}\n\n".format(max_bytes_per_array))
+        w.write(f"#define RC_MAX_BYTES_PER_ARRAY {max_bytes_per_array}\n\n")
         for i in iglob(rc_filename + "/*"):
             size = getsize(i)
             pieces = size // max_bytes_per_array + 2
             i = sanitize_filename(i)
-            w.write("extern const char *{} [{}];\n".format(i, pieces))
-            w.write("extern const size_t {};\n\n".format(i + "_size"))
+            w.write(f"extern const char *{i} [{pieces}];\n")
+            w.write(f"extern const size_t {i}_size;\n\n")
 
 
 def cppify(rc_folder: str, output_file: str) -> None:
@@ -103,8 +103,8 @@ def cppify(rc_folder: str, output_file: str) -> None:
                 first_iteration = False
             else:
                 w.write("else if ")
-            w.write('(name == "{}")\n'.format(i))
-            w.write("   return ResourceStream({}, {}_size);\n".format(i, i))
+            w.write(f'(name == "{i}")\n')
+            w.write(f"   return ResourceStream({i}, {i}_size);\n")
 
 
 def main() -> None:
