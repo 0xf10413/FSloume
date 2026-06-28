@@ -17,6 +17,8 @@ import configparser
 import re
 from sys import stdout
 
+INDENT = " " * 3
+
 
 class ConfigHeader(object):
     def __init__(self, header: str, cg: configparser.ConfigParser):
@@ -28,9 +30,9 @@ class ConfigHeader(object):
 
         self.file.write("class Config\n{\n")
         self.file.write("private:\n")
-        self.file.write("   void updateParams();\n")
+        self.file.write(f"{INDENT}void updateParams();\n")
         self.file.write("public:\n")
-        self.file.write("   Config();\n\n")
+        self.file.write(f"{INDENT}Config();\n\n")
 
     def parse(self) -> None:
         for sec in ["Master", "Init", "Depends"]:
@@ -49,23 +51,19 @@ class ConfigHeader(object):
         NB: pas besoin de prendre en compte les override ici
         """
         if kind == "Master":
-            self.file.write(
-                "   static const {type} {name} = {expr};\n".format(
-                    name=name, type=type, expr=expr
-                )
-            )
+            self.file.write(f"{INDENT}static const {type} {name} = {expr};\n")
         elif kind == "Init" or kind == "Depends":
-            self.file.write("   static {type} {name};\n".format(name=name, type=type))
+            self.file.write(f"{INDENT}static {type} {name};\n")
         else:
-            raise RuntimeError("Unknown kind {}".format(kind))
+            raise RuntimeError(f"Unknown kind {kind}")
 
     def write_headers(self) -> None:
         sec = self.cg["Headers_header"]
         for h in sec:
             reason = sec[h]
-            self.file.write("#include <{}>".format(h))
+            self.file.write(f"#include <{h}>")
             if reason:
-                self.file.write(" // {}".format(reason))
+                self.file.write(f" // {reason}")
             self.file.write("\n")
         self.file.write("\n")
 
@@ -95,9 +93,9 @@ class ConfigSource(object):
         sec = self.cg["Headers_source"]
         for h in sec:
             reason = sec[h]
-            self.file.write("#include <{}>".format(h))
+            self.file.write(f"#include <{h}>")
             if reason:
-                self.file.write(" // {}".format(reason))
+                self.file.write(f" // {reason}")
             self.file.write("\n")
         self.file.write("\n")
 
@@ -110,7 +108,7 @@ class ConfigSource(object):
                 self.add_variable(cur_sec, var)
             else:
                 self.add_variable_ctor_override(var, overrides)
-        self.file.write("   updateParams();\n")
+        self.file.write(f"{INDENT}updateParams();\n")
         self.file.write("}\n\n")
 
     def write_update_params(self) -> None:
@@ -126,13 +124,9 @@ class ConfigSource(object):
                 type, expr = explode_expr(self.cg[sec][var])
                 var = var.upper()
                 if sec == "Master":
-                    self.file.write(
-                        "const {type} Config::{name};\n".format(type=type, name=var)
-                    )
+                    self.file.write(f"const {type} Config::{var};\n")
                 else:
-                    self.file.write(
-                        "{type} Config::{name};\n".format(type=type, name=var)
-                    )
+                    self.file.write(f"{type} Config::{var};\n")
 
     def add_variable(
         self, section: configparser.SectionProxy, var: str, capitalize: bool = False
@@ -141,10 +135,10 @@ class ConfigSource(object):
             type, expr = explode_expr(section[var])
             expr = self.capitalize(expr)
             var = var.upper()
-            self.file.write("   {name} = {expr};\n".format(name=var, expr=expr))
+            self.file.write(f"{INDENT}{var} = {expr};\n")
         else:  # nom = expr
             expr = section[var]
-            self.file.write("   {name} = {expr};\n".format(name=var.upper(), expr=expr))
+            self.file.write(f"{INDENT}{var.upper()} = {expr};\n")
 
     def capitalize(self, expr: str) -> str:
         """
@@ -157,14 +151,14 @@ class ConfigSource(object):
         return expr
 
     def add_variable_ctor_override(self, var: str, overrides: list[str]) -> None:
-        self.file.write("  #if defined(F_CONFIG_{})\n".format(overrides[0].upper()))
-        self.add_variable(self.cg["Override_{}".format(overrides[0])], var)
+        self.file.write(f"#if defined(F_CONFIG_{overrides[0].upper()})\n")
+        self.add_variable(self.cg[f"Override_{overrides[0]}"], var)
         for o in overrides[1:]:
-            self.file.write("  #elif defined(F_CONFIG_{})\n".format(o.upper()))
-            self.add_variable(self.cg["Override_{}".format(o)], var)
-        self.file.write("  #else\n")
+            self.file.write(f"#elif defined(F_CONFIG_{o.upper()})\n")
+            self.add_variable(self.cg[f"Override_{o}"], var)
+        self.file.write("#else\n")
         self.add_variable(self.cg["Init"], var)
-        self.file.write("  #endif\n\n")
+        self.file.write("#endif\n\n")
 
 
 def explode_expr(expr: str) -> tuple[str, str]:

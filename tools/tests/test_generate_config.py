@@ -14,6 +14,7 @@ some_depend_variable: float = sqrt(some_init_constant + 1.)
 
 [Headers_header]
 cstddef = For size_t
+climits =
 
 [Headers_source]
 cmath = For sqrt
@@ -27,6 +28,7 @@ EXPECTED_HEADER_FILE = """
 #pragma once
 
 #include <cstddef> // For size_t
+#include <climits>
 
 class Config
 {
@@ -49,11 +51,11 @@ EXPECTED_CPP_FILE = """
 
 Config::Config()
 {
-  #if defined(F_CONFIG_ANDROID)
+#if defined(F_CONFIG_ANDROID)
    SOME_INIT_CONSTANT = sf::VideoMode::getDesktopMode().size.x;
-  #else
+#else
    SOME_INIT_CONSTANT = 4.;
-  #endif
+#endif
 
    updateParams();
 }
