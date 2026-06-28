@@ -33,13 +33,13 @@ EXPECTED_HEADER_FILE = """
 class Config
 {
 private:
-   void updateParams();
+    void updateParams();
 public:
-   Config();
+    Config();
 
-   static const int SOME_MASTER_CONSTANT = 4;
-   static float SOME_INIT_CONSTANT;
-   static float SOME_DEPEND_VARIABLE;
+    static const int SOME_MASTER_CONSTANT = 4;
+    static float SOME_INIT_CONSTANT;
+    static float SOME_DEPEND_VARIABLE;
 };
 
 typedef Config CG;
@@ -52,17 +52,17 @@ EXPECTED_CPP_FILE = """
 Config::Config()
 {
 #if defined(F_CONFIG_ANDROID)
-   SOME_INIT_CONSTANT = sf::VideoMode::getDesktopMode().size.x;
+    SOME_INIT_CONSTANT = sf::VideoMode::getDesktopMode().size.x;
 #else
-   SOME_INIT_CONSTANT = 4.;
+    SOME_INIT_CONSTANT = 4.;
 #endif
 
-   updateParams();
+    updateParams();
 }
 
 void Config::updateParams()
 {
-   SOME_DEPEND_VARIABLE = sqrt(SOME_INIT_CONSTANT + 1.);
+    SOME_DEPEND_VARIABLE = sqrt(SOME_INIT_CONSTANT + 1.);
 }
 
 const int Config::SOME_MASTER_CONSTANT;

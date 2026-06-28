@@ -17,7 +17,7 @@ import configparser
 import re
 from sys import stdout
 
-INDENT = " " * 3
+INDENT = " " * 4
 
 
 class ConfigHeader(object):
