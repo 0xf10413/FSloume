@@ -21,7 +21,7 @@ MAX_BYTES_PER_LINE = 5
 
 # Indentation level for the C arrays and lines.
 # This is purely aestetic.
-INDENT = " " * 3
+INDENT = " " * 4
 
 ### End of hardcoded settings ###
 
@@ -83,7 +83,9 @@ class CResource:
     def __init__(self, c_filename: str, rc_filename: str) -> None:
         self.file = open(c_filename, "w")
         self.total_size = getsize(rc_filename)
-        self.rc_var_name = rc_filename.replace(".", "_").replace("/", "_")
+        self.rc_var_name = (
+            rc_filename.replace(".", "_").replace("/", "_").replace("-", "_")
+        )
         self.bytes_in_cur_line = 0
         self.bytes_in_cur_array = 0
         self.index_of_cur_array = 0
@@ -179,17 +181,17 @@ def headerify(c_filename: str, rc_filename: str) -> None:
         for i in iglob(rc_filename + "/*"):
             size = getsize(i)
             pieces = size // MAX_BYTES_PER_ARRAY + 2
-            i = i.replace(".", "_").replace("/", "_")
+            i = i.replace(".", "_").replace("/", "_").replace("-", "_")
             w.write("extern const char *{} [{}];\n".format(i, pieces))
             w.write("extern const size_t {};\n\n".format(i + "_size"))
 
 
-def cppify(c_filename: str, rc_filename: str) -> None:
+def cppify(c_filename: str, rc_folder: str) -> None:
     file = open(c_filename, "w")
     with file as w:
         first_iteration = True
-        for i in iglob(rc_filename + "/*"):
-            i = i.replace(".", "_").replace("/", "_")
+        for i in iglob(rc_folder + "/*"):
+            i = i.replace(".", "_").replace("/", "_").replace("-", "_")
             if first_iteration:
                 w.write("if ")
                 first_iteration = False
@@ -206,7 +208,7 @@ def main() -> None:
     parser.add_argument(
         "mode",
         choices=["rc2c", "rc2h", "rc2cpp"],
-        help="rc2c : resource to C file, "
+        help="rc2c : resource file to C file, "
         " rc2h : resource folder to C header"
         " rc2cpp : ressource folder to C++ ressource manager source",
     )
@@ -215,15 +217,15 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    rc_filename = args.input
-    c_filename = args.output
-
+    rc_folder_or_filename = args.input
+    output_file = args.output
+    # TODO: swap input and ouptut params...
     if args.mode == "rc2c":
-        objectify(c_filename, rc_filename)
+        objectify(output_file, rc_folder_or_filename)
     elif args.mode == "rc2h":
-        headerify(c_filename, rc_filename)
+        headerify(output_file, rc_folder_or_filename)
     elif args.mode == "rc2cpp":
-        cppify(c_filename, rc_filename)
+        cppify(output_file, rc_folder_or_filename)
 
 
 if __name__ == "__main__":
