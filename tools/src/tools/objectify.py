@@ -28,156 +28,51 @@ INDENT = " " * 4
 ### End of hardcoded settings ###
 
 
-class CString:
+def sanitize_filename(filename: str) -> str:
     """
-    Une lignes de bytes C-isée
+    Sanitizes :filename (which may contain a path) to be a valid C variable name.
     """
-
-    def __init__(self, master: "CResource") -> None:
-        self.master = master
-        self.opened = False
-
-    def begin(self) -> None:
-        if self.opened:
-            return
-        self.master.file.write(INDENT + '"')
-        self.opened = True
-
-    def end(self) -> None:
-        if not self.opened:
-            return
-        self.master.file.write('"\n')
-        self.opened = False
-
-
-class CArray:
-    """
-    Une variable C, aggrégat de CLinestring
-    """
-
-    def __init__(self, master: "CResource") -> None:
-        self.master = master
-        self.opened = False
-
-    def begin(self) -> None:
-        if self.opened:
-            return
-        self.master.file.write(
-            "const char {}_{} [] =\n".format(
-                self.master.rc_var_name,
-                self.master.index_of_cur_array,
-            )
-        )
-        self.opened = True
-
-    def end(self) -> None:
-        if not self.opened:
-            return
-        self.master.file.write(";\n\n")
-        self.opened = False
-
-
-class CResource:
-    """
-    Une ressource C-isée
-    """
-
-    def __init__(
-        self, c_filename: str, rc_filename: str, max_bytes_per_array: int
-    ) -> None:
-        self.file = open(c_filename, "w")
-        self.total_size = getsize(rc_filename)
-        self.max_bytes_per_array = max_bytes_per_array
-        self.rc_var_name = (
-            rc_filename.replace(".", "_").replace("/", "_").replace("-", "_")
-        )
-        self.bytes_in_cur_line = 0
-        self.bytes_in_cur_array = 0
-        self.index_of_cur_array = 0
-        self.file.write("#include <stddef.h> // For size_t\n\n")
-        self.cstr = CString(self)
-        self.carray = CArray(self)
-        self.carray.begin()
-        self.cstr.begin()
-
-    def add(self, byte: int) -> None:
-        # Premier test : si le tableau est plein, on passe au suivant
-        if self.bytes_in_cur_array == self.max_bytes_per_array:
-            self.cstr.end()
-            self.carray.end()
-
-            self.bytes_in_cur_line = 0
-            self.bytes_in_cur_array = 0
-            self.index_of_cur_array += 1
-
-            self.carray.begin()
-            self.cstr.begin()
-        # Deuxième test : si la ligne est pleine, on passe à la suivante
-        elif self.bytes_in_cur_line == MAX_BYTES_PER_LINE:
-            self.cstr.end()
-            self.bytes_in_cur_line = 0
-            self.cstr.begin()
-        # On peut insérer en toute sérénité
-        self.file.write("{0:#04x}".format(byte).replace("0", "\\", 1))
-        self.bytes_in_cur_line += 1
-        self.bytes_in_cur_array += 1
-
-    def _conclude(self) -> None:
-        """
-        Achève le fichier en insérant un tableau des tableaux
-        puis en notant la taille totale
-        """
-        self.cstr.end()
-        self.carray.end()
-        self.file.write(
-            "const char *{} [{}] = {}\n".format(
-                self.rc_var_name, self.index_of_cur_array + 2, "{"
-            )
-        )
-        for i in range(self.index_of_cur_array + 1):
-            self.file.write(
-                "{}{}_{},\n".format(
-                    INDENT,
-                    self.rc_var_name,
-                    i,
-                )
-            )
-        self.file.write(
-            "{}0,\n".format(
-                INDENT,
-            )
-        )
-        self.file.write("};\n\n")
-        self.file.write(
-            "const size_t {} = {};\n".format(
-                self.rc_var_name + "_size", self.total_size
-            )
-        )
-
-    def __enter__(self) -> "CResource":
-        """
-        Appelée à l'entrée d'un contexte
-        Aucun traitement spécifique à effectuer
-        """
-        return self
-
-    def __exit__(self, type: type, value: object, traceback: object) -> None:
-        """
-        Appelée à la sortie d'un contexte
-        S'assure que le fichier est correctement conclu et fermé
-        """
-        self._conclude()
-        self.file.close()
+    return "".join(c if c.isalnum() else "_" for c in filename)  # .lstrip("_")
 
 
 def objectify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> None:
-    with (
-        open(rc_filename, "rb") as r,
-        CResource(output_file, rc_filename, max_bytes_per_array) as w,
-    ):
-        for byteline in r:
-            for byte in byteline:
-                w.add(byte)
+    with open(rc_filename, "rb") as r:
+        rc_file_data = r.read()
+
+    base_name = sanitize_filename(rc_filename)
+
+    number_of_arrays = len(rc_file_data) // max_bytes_per_array
+    if len(rc_file_data) % max_bytes_per_array != 0:
+        number_of_arrays += 1
+
+    with open(output_file, "w") as w:
+        w.write("#include <stddef.h> // For size_t\n\n")
+
+        # For each chunk of the resource file...
+        for i in range(number_of_arrays):
+            chunk = rc_file_data[
+                i * max_bytes_per_array : (i + 1) * max_bytes_per_array
+            ]
+
+            w.write(f"const char {base_name}_{i} [] =\n")
+
+            # For each sub-chunk of the chunk, write a line of hexified bytes
+            for j in range(max(len(chunk) // MAX_BYTES_PER_LINE, 1)):
+                sub_chunk = chunk[j * MAX_BYTES_PER_LINE : (j + 1) * MAX_BYTES_PER_LINE]
+                hexified_sub_chunk = "".join(f"\\x{b:02x}" for b in sub_chunk)
+                w.write(f'{INDENT}"{hexified_sub_chunk}"\n')
+
+            w.write(";\n\n")
+
+        # Write the array of arrays...
+        w.write(f"const char *{base_name} [{number_of_arrays + 1}] = {{\n")
+        for i in range(0, number_of_arrays):
+            w.write(f"{INDENT}{base_name}_{i},\n")
+        w.write(f"{INDENT}0,\n")
+        w.write("};\n\n")
+
+        # ... and the total size
+        w.write(f"const size_t {base_name}_size = {len(rc_file_data)};\n")
 
 
 def headerify(rc_filename: str, output_file: str, max_bytes_per_array: int) -> None:
