@@ -13,188 +13,155 @@ Finally, configuration can be tweaked depending on the actual compilation target
 """
 
 import argparse
-import configparser
+import itertools as it
 import re
+import tomllib
+from textwrap import dedent
+from typing import Optional
+
+from pydantic import BaseModel, Field, computed_field
 
 INDENT = " " * 4
 
 
-class ConfigHeader(object):
-    def __init__(self, header: str, cg: configparser.ConfigParser):
-        self.cg = cg
-        self.file = open(header, "w")
-        self.file.write("#pragma once\n\n")
+class Config(BaseModel):
+    class Parameter(BaseModel):
+        name: str
+        type: str
+        value: str
 
-        self.write_headers()
+        @computed_field  # type: ignore[prop-decorator]
+        @property
+        def NAME(self) -> str:
+            return self.name.upper()
 
-        self.file.write("class Config\n{\n")
-        self.file.write("private:\n")
-        self.file.write(f"{INDENT}void updateParams();\n")
-        self.file.write("public:\n")
-        self.file.write(f"{INDENT}Config();\n\n")
+        @computed_field  # type: ignore[prop-decorator]
+        @property
+        def VALUE(self) -> str:
+            return variables_to_uppercase(self.value)
 
-    def parse(self) -> None:
-        for sec in ["Master", "Init", "Depends"]:
-            cur_sec = self.cg[sec]
-            for var in cur_sec:
-                type, expr = explode_expr(cur_sec[var])
-                self.add_variable(sec, var.upper(), type, expr)
-        self.conclude()
+    class Include(BaseModel):
+        name: str
+        comment: Optional[str] = None
 
-    def add_variable(self, kind: str, name: str, type: str, expr: str) -> None:
-        """
-        - kind : master, init, depends
-        - name : nom de la variable
-        - type : type C de la variable
-        - expr : expression de définition
-        NB: pas besoin de prendre en compte les override ici
-        """
-        if kind == "Master":
-            self.file.write(f"{INDENT}static constexpr {type} {name} = {expr};\n")
-        elif kind == "Init" or kind == "Depends":
-            self.file.write(f"{INDENT}static constinit {type} {name};\n")
-        else:
-            raise RuntimeError(f"Unknown kind {kind}")
+    class Override(BaseModel):
+        platform: str
+        name: str
+        value: str
 
-    def write_headers(self) -> None:
-        sec = self.cg["Headers_header"]
-        for h in sec:
-            reason = sec[h]
-            self.file.write(f"#include <{h}>")
-            if reason:
-                self.file.write(f" // {reason}")
-            self.file.write("\n")
-        self.file.write("\n")
+    master: list[Parameter] = Field(default_factory=list)
+    init: list[Parameter] = Field(default_factory=list)
+    depends: list[Parameter] = Field(default_factory=list)
 
-    def conclude(self) -> None:
-        self.file.write("};\n\n")
-        self.file.write("typedef Config CG;\n")
-        self.file.close()
+    headers_include: list[Include] = Field(default_factory=list)
+    source_include: list[Include] = Field(default_factory=list)
+
+    override: list[Override] = Field(default_factory=list)
 
 
-class ConfigSource(object):
-    def __init__(self, source: str, ini: configparser.ConfigParser) -> None:
-        self.cg = ini
-        self.platforms = [
-            sec.split("_")[1] for sec in self.cg.sections() if "Override_" in sec
-        ]
-        self.file = open(source, "w")
-        self.file.write('#include "config.h"\n')
-
-    def parse(self) -> None:
-        self.write_headers()
-        self.write_ctor()
-        self.write_update_params()
-        self.write_definitions()
-
-    def write_headers(self) -> None:
-        sec = self.cg["Headers_source"]
-        for h in sec:
-            reason = sec[h]
-            self.file.write(f"#include <{h}>")
-            if reason:
-                self.file.write(f" // {reason}")
-            self.file.write("\n")
-        self.file.write("\n")
-
-    def write_ctor(self) -> None:
-        self.file.write("Config::Config()\n{\n")
-        cur_sec = self.cg["Init"]
-        for var in cur_sec:
-            overrides = [o for o in self.platforms if var in self.cg["Override_" + o]]
-            if not overrides:
-                self.add_variable(cur_sec, var)
-            else:
-                self.add_variable_ctor_override(var, overrides)
-        self.file.write(f"{INDENT}updateParams();\n")
-        self.file.write("}\n\n")
-
-    def write_update_params(self) -> None:
-        self.file.write("void Config::updateParams()\n{\n")
-        cur_sec = self.cg["Depends"]
-        for var in cur_sec:
-            self.add_variable(cur_sec, var, capitalize=True)
-        self.file.write("}\n\n")
-
-    def write_definitions(self) -> None:
-        for sec in ["Master", "Init", "Depends"]:
-            for var in self.cg[sec]:
-                type, expr = explode_expr(self.cg[sec][var])
-                var = var.upper()
-                if sec == "Master":
-                    self.file.write(f"const {type} Config::{var};\n")
-                else:
-                    self.file.write(f"constinit {type} Config::{var};\n")
-
-    def add_variable(
-        self, section: configparser.SectionProxy, var: str, capitalize: bool = False
-    ) -> None:
-        if "=" in section[var]:
-            type, expr = explode_expr(section[var])
-            expr = self.capitalize(expr)
-            var = var.upper()
-            self.file.write(f"{INDENT}{var} = {expr};\n")
-        else:  # nom = expr
-            expr = section[var]
-            self.file.write(f"{INDENT}{var.upper()} = {expr};\n")
-
-    def capitalize(self, expr: str) -> str:
-        """
-        Transforme : width = 2*height + omega
-        en : width = 2*HEIGHT + OMEGA
-        """
-        expr = expr.upper()
-        # Garde les noms de fonction en minuscules
-        expr = re.sub(r"([A-Z_]+) *\(", lambda x: x.group(0).lower(), expr)
-        return expr
-
-    def add_variable_ctor_override(self, var: str, overrides: list[str]) -> None:
-        self.file.write(f"#if defined(F_CONFIG_{overrides[0].upper()})\n")
-        self.add_variable(self.cg[f"Override_{overrides[0]}"], var)
-        for o in overrides[1:]:
-            self.file.write(f"#elif defined(F_CONFIG_{o.upper()})\n")
-            self.add_variable(self.cg[f"Override_{o}"], var)
-        self.file.write("#else\n")
-        self.add_variable(self.cg["Init"], var)
-        self.file.write("#endif\n\n")
-
-
-def explode_expr(expr: str) -> tuple[str, str]:
+def variables_to_uppercase(expr: str) -> str:
     """
-    Convertit une expression de la forme 'type = expr' en (type, expr)
+    Changes : width = 2*height + sin(omega)
+    into : width = 2*HEIGHT + sin(OMEGA)
     """
-    type, expr = expr.split(" = ")
-    return (type.strip(), expr.strip())
+    expr = expr.upper()
+    # Then convert all function calls to lowercase
+    expr = re.sub(r"([A-Z_]+) *\(", lambda x: x.group(0).lower(), expr)
+    return expr
 
 
-def write_output_files(
-    *, ini_filename: str, header_filename: str, source_filename: str
+def read_config_and_write_output(
+    *, toml_filename: str, header_filename: str, source_filename: str
 ) -> None:
-    cg = configparser.ConfigParser()
-    cg.optionxform = str  # type: ignore
-    cg.read(ini_filename)
-    header = ConfigHeader(header_filename, cg)
-    header.parse()
-    source = ConfigSource(source_filename, cg)
-    source.parse()
+    # Read config
+    with open(toml_filename, "rb") as r:
+        config = Config(**tomllib.load(r))
+
+    # Write header file
+    with open(header_filename, "w") as w:
+        w.write("#pragma once\n\n")
+
+        for header in config.headers_include:
+            w.write(f"#include <{header.name}>")
+            if header.comment:
+                w.write(f" // {header.comment}")
+            w.write("\n")
+
+        w.write(
+            dedent(f"""
+        class Config
+        {{
+        private:
+        {INDENT}void updateParams();
+        public:
+        {INDENT}Config();
+
+        """)
+        )
+
+        for param in config.master:
+            w.write(
+                f"{INDENT}static constexpr {param.type} {param.NAME} = {param.value};\n"
+            )
+
+        for param in it.chain(config.init, config.depends):
+            w.write(f"{INDENT}static constinit {param.type} {param.NAME};\n")
+
+        w.write("};\n\n")
+        w.write("typedef Config CG;\n")
+
+    # Write source file
+    with open(source_filename, "w") as w:
+        w.write('#include "config.h"\n')
+
+        for header in config.source_include:
+            w.write(f"#include <{header.name}>")
+            if header.comment:
+                w.write(f" // {header.comment}")
+            w.write("\n")
+
+        w.write("\nConfig::Config()\n{\n")
+        for param in config.init:
+            for override in config.override:
+                if override.name == param.name:
+                    w.write(f"#if defined(F_CONFIG_{override.platform.upper()})\n")
+                    w.write(f"{INDENT}{param.NAME} = {override.value};\n")
+                    w.write("#else\n")
+                    w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
+                    w.write("#endif\n")
+                    break
+            else:
+                w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
+        w.write(f"\n{INDENT}updateParams();\n")
+        w.write("}\n\n")
+
+        w.write("void Config::updateParams()\n{\n")
+        for param in config.depends:
+            w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
+        w.write("}\n\n")
+
+        for param in config.master:
+            w.write(f"const {param.type} Config::{param.NAME};\n")
+        for param in it.chain(config.init, config.depends):
+            w.write(f"constinit {param.type} Config::{param.NAME};\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Write some constants that can be initialized"
+        description="Write some params that can be initialized via each other"
     )
-    parser.add_argument("input_ini", help="INI file with all constants")
+    parser.add_argument("toml_filename", help="TOML file with all params")
     parser.add_argument("output_h", help="Header output")
     parser.add_argument("output_cpp", help="Source output")
 
     args = parser.parse_args()
 
-    ini_filename = args.input_ini
+    toml_filename = args.toml_filename
     header_filename = args.output_h
     source_filename = args.output_cpp
 
-    write_output_files(
-        ini_filename=ini_filename,
+    read_config_and_write_output(
+        toml_filename=toml_filename,
         header_filename=header_filename,
         source_filename=source_filename,
     )

@@ -2,26 +2,48 @@ import pathlib
 
 from tools import generate_config
 
-BASIC_INI_CONFIG_FILE = """
-[Master]
-some_master_constant: int = 4
+BASIC_TOML_CONFIG_FILE = """
+[[master]]
+# Master params are constexpr
+name = "some_master_constant"
+type = "int"
+value = "4"
 
-[Init]
-some_init_constant: float = 4.
+[[init]]
+# Init params may only depend on master params
+name = "some_init_constant"
+type = "float"
+value = "4."
 
-[Depends]
-some_depend_variable: float = sqrt(some_init_constant + 1.)
+[[depends]]
+# Depends params may depend on both master, init params and other depends params
+# The order of definition matters
+name = "some_depend_variable"
+type = "float"
+value = "sqrt(some_init_constant + 1.)"
 
-[Headers_header]
-cstddef = For size_t
-climits =
+[[headers_include]]
+name = "cstddef"
+comment = "For size_t"
 
-[Headers_source]
-cmath = For sqrt
+[[headers_include]]
+name = "climits"
 
-[Override_android]
-some_init_constant = sf::VideoMode::getDesktopMode().size.x
-this_override_has_no_effect : int = 42
+[[source_include]]
+name = "cmath"
+comment = "For sqrt"
+
+[[override]]
+# For now, overrides may only apply to init params
+platform = "android"
+name = "some_init_constant"
+value = "sf::VideoMode::getDesktopMode().size.x"
+
+[[override]]
+# Overrides do not have to match an existing variable
+platform = "android"
+name = "this_override_has_no_effect"
+value = "42"
 """
 
 EXPECTED_HEADER_FILE = """
@@ -71,16 +93,16 @@ constinit float Config::SOME_DEPEND_VARIABLE;
 """.lstrip()
 
 
-def test_generate_config_basic(tmp_path: pathlib.Path) -> None:
-    ini_config_path = tmp_path / "config.ini"
+def test_generate_config(tmp_path: pathlib.Path) -> None:
+    ini_config_path = tmp_path / "config.toml"
     output_header_path = tmp_path / "ouptut.h"
     output_source_path = tmp_path / "ouptut.cpp"
 
     with open(ini_config_path, "w") as f:
-        f.write(BASIC_INI_CONFIG_FILE)
+        f.write(BASIC_TOML_CONFIG_FILE)
 
-    generate_config.write_output_files(
-        ini_filename=str(ini_config_path),
+    generate_config.read_config_and_write_output(
+        toml_filename=str(ini_config_path),
         header_filename=str(output_header_path),
         source_filename=str(output_source_path),
     )
@@ -96,4 +118,4 @@ def test_generate_config_basic(tmp_path: pathlib.Path) -> None:
     assert source_output == EXPECTED_CPP_FILE
 
 
-# TODO: change format to toml
+# TODO: can overrides be applied to any kind of param?

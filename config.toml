@@ -1,0 +1,316 @@
+[[master]]
+name = "nb_max_fingers"
+type = "size_t"
+value = "10"
+comment = "Maximum number of fingers used (android)"
+
+[[master]]
+name = "nb_max_clouds"
+type = "size_t"
+value = "30"
+comment = "Maximum number of clouds in the sky"
+
+## Screen ##
+[[init]]
+name = "width"
+type = "int"
+value = "900"
+comment = "Screen width (px)"
+
+[[init]]
+name = "height"
+type = "int"
+value = "480"
+comment = "Screen height (px)"
+
+
+## Text ##
+[[depends]]
+name = "font_base_size_px"
+type = "unsigned int"
+value = "height/10"
+comment = "Base size for text rendering"
+
+
+## Slime ##
+[[depends]]
+name = "slime_width"
+type = "int"
+value = "width/8"
+comment = "Width of a Slime (px)"
+
+[[depends]]
+name = "slime_height"
+type = "int"
+value = "slime_width/2"
+comment = "Height of a Slime (px)"
+
+[[depends]]
+name = "eye_radius_squared"
+type = "int"
+value = "slime_width * slime_width * (3. -2.*sqrt (2.)) /8"
+comment = "Radius of the eye of a slime, squared (px)"
+
+[[depends]]
+name = "eye_radius"
+type = "int"
+value = "sqrt(eye_radius_squared)"
+comment = "Radius of the eye of a slime (px)"
+
+[[depends]]
+name = "pupil_radius"
+type = "int"
+value = "eye_radius/3"
+comment = "Radius of the pupil of the eye of a slime (px)"
+
+
+## Net ##
+[[depends]]
+name = "net_width"
+type = "int"
+value = "width/30"
+comment = "Width of the central net (px)"
+
+[[depends]]
+name = "net_height"
+type = "int"
+value = "slime_height*2"
+comment = "Height of the central net (px)"
+
+
+## Ball ##
+[[depends]]
+name = "ball_radius"
+type = "int"
+value = "slime_height/6"
+comment = "Radius of the ball (px)"
+
+
+## Danger point ##
+[[depends]]
+name = "dangerpt_width"
+type = "int"
+value = "2*ball_radius"
+comment = "Width of the danger point (px)"
+
+[[depends]]
+name = "dangerpt_color"
+type = "sf::Color"
+value = " {255,165,0}"
+comment = "Color of the danger point"
+
+
+## Clouds ##
+[[depends]]
+name = "cloud_width"
+type = "int"
+value = "width/10"
+comment = "Width of a cloud"
+
+[[depends]]
+name = "cloud_height"
+type = "int"
+value = "height/10"
+comment = "Height of a cloud"
+
+[[depends]]
+name = "cloud_probability_snow"
+type = "float"
+value = "0.1"
+comment = "Probability for a cloud to be generated in a snowing state"
+
+[[depends]]
+name = "cloud_probability_rain"
+type = "float"
+value = "0.1"
+comment = "Probability for a cloud to be generated in a raining state"
+
+
+## Target ##
+[[depends]]
+name = "target_width"
+type = "unsigned int"
+value = "width/8"
+comment = "Width of the finger target"
+
+[[depends]]
+name = "target_height"
+type = "unsigned int"
+value = "width/8"
+comment = "Height of the finger target"
+
+
+## Menu ##
+[[depends]]
+name = "menu_bg_color"
+type = "sf::Color"
+value = "{255, 255, 255, 127}"
+comment = "Background color of the menu"
+
+[[depends]]
+name = "menu_text_color"
+type = "sf::Color"
+value = "{0, 0, 0}"
+comment = "Color of the text within the menu"
+
+
+## Particle ##
+[[depends]]
+name = "particle_length"
+type = "int"
+value = "width/100"
+comment = "Size of a particle (px)"
+
+
+## Shockwave ##
+[[depends]]
+name = "shockwave_height"
+type = "int"
+value = "slime_height/2"
+comment = "Height of a ground pound shockwave"
+
+[[depends]]
+name = "shockwave_width"
+type = "int"
+value = "slime_height*2/2"
+comment = "Width of a ground pound shockwave"
+
+
+## Slime physics ##
+[[depends]]
+name = "jump_duration"
+type = "float"
+value = "1."
+comment = "Duration of a regular Slime jump (s)"
+
+[[depends]]
+name = "jump_max_height"
+type = "int"
+value = "height/8"
+comment = "Maximum height of a regular Slime jump (px)"
+
+[[depends]]
+name = "slime_horizontal_speed"
+type = "int"
+value = "width/5"
+comment = "Horizontal speed of a Slime moving regularly (px/s)"
+
+[[depends]]
+name = "slime_time_boost"
+type = "float"
+value = ".2*jump_duration"
+comment = "Duration of a period during which it is possible to trigger a Slime dash (s)"
+
+[[depends]]
+name = "slime_double_jump_time"
+type = "float"
+value = ".3*jump_duration"
+comment = "Duration of a period during which it is *not* possible to trigger a double jump during a jump (s)"
+
+[[depends]]
+name = "slime_height_ground_pound"
+type = "int"
+value = "height - net_height"
+comment = "Minimum height at which a Slime must be to trigger a ground pound"
+
+[[depends]]
+name = "slime_elasticity"
+type = "float"
+value = ".9f"
+comment = "Elasticity of a Slime, i.e. percentage of energy that is not lost when bouncing on it"
+
+[[depends]]
+name = "slime_jump_speed"
+type = "int"
+value = "4*jump_max_height/jump_duration"
+comment = "Initial speed of a jumping slime"
+
+[[depends]]
+name = "gravity"
+type = "float"
+value = "8*jump_max_height/jump_duration/jump_duration"
+comment = "Intensity of gravity (px/s/s)"
+
+
+## Shockwave physics ##
+[[depends]]
+name = "shockwave_acceleration"
+type = "int"
+value = "slime_horizontal_speed*3"
+comment = "Acceleration of the shockwave (px/s/s)"
+
+[[depends]]
+name = "shockwave_speed"
+type = "int"
+value = "slime_horizontal_speed"
+comment = "Speed of the shockwave (px/s)"
+
+
+## Ball physics ##
+[[depends]]
+name = "ball_elasticity"
+type = "float"
+value = ".9f"
+comment = "Elasticity of the ball, i.e. percentage of energy that is not lost when bouncing on it"
+
+[[depends]]
+name = "ball_anticipation"
+type = "int"
+value = "100"
+comment = "Number of simulation steps to run each frame to anticipate the next movements of the ball"
+
+
+## Cloud physics ##
+[[depends]]
+name = "cloud_min_speed_x"
+type = "float"
+value = "width/60"
+comment = "Minimum horizontal speed of a cloud"
+
+[[depends]]
+name = "cloud_max_speed_x"
+type = "float"
+value = "width/40"
+comment = "Maximum horizontal speed of a cloud"
+
+[[depends]]
+name = "cloud_min_speed_y"
+type = "float"
+value = "-height/100"
+comment = "Minimum vertical speed of a cloud"
+
+[[depends]]
+name = "cloud_max_speed_y"
+type = "float"
+value = "height/100"
+comment = "Maximum vertical speed of a cloud"
+
+
+## Includes ##
+[[headers_include]]
+name = "cstddef"
+comment = "For size_t"
+
+[[headers_include]]
+name = "SFML/Graphics/Color.hpp"
+comment = "For sf::Color"
+
+[[source_include]]
+name = "cmath"
+comment = "For sqrt"
+
+[[source_include]]
+name = "SFML/Window/VideoMode.hpp"
+comment = "For sf::VideoMode"
+
+
+## Android overrides ##
+[[override]]
+platform = "android"
+name = "width"
+value = "sf::VideoMode::getDesktopMode().size.x"
+
+[[override]]
+platform = "android"
+name = "height"
+value = "sf::VideoMode::getDesktopMode().size.y"

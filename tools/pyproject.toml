@@ -3,7 +3,9 @@ name = "tools"
 version = "0.1.0"
 description = "Helpers for FSloume project"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.13.4",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tools"]
@@ -21,6 +23,9 @@ dev = [
 ]
 
 [tool.mypy]
+plugins = [
+    "pydantic.mypy",
+]
 local_partial_types = true
 disallow_untyped_defs = true
 

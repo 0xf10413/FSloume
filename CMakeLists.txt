@@ -117,10 +117,10 @@ add_custom_command(
     uv run
         --project ./tools
         generate_config
-        config.ini
+        config.toml
         game/config.h
         game/config.cpp
-    DEPENDS config.ini
+    DEPENDS config.toml
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
