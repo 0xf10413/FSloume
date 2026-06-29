@@ -58,10 +58,9 @@ add_library(
 )
 
 ## Resource framework
-# TODO: move this lower when this is a proper lib
 add_library(
-    sloume
-    SHARED
+    sloume-resources
+    OBJECT
 )
 
 set (
@@ -131,13 +130,18 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
     )
 
     target_sources(
-        sloume
+        sloume-resources
         PRIVATE
         ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
     )
 endforeach()
 
 ## Main library with all functional code, except entrypoint
+add_library(
+    sloume
+    SHARED
+)
+
 target_compile_features(sloume PRIVATE cxx_std_20)
 
 set(
@@ -196,11 +200,9 @@ target_sources(
     game/ui/target.cpp
     game/board.cpp
     game/rc_manager.cpp
-    game/rc_manager.inc
     game/render_board.cpp
     game/sloume_application.cpp
     game/sloume_game.cpp
-    game/rc.h # TODO: remove, somehow
 )
 
 target_link_libraries(
@@ -208,6 +210,7 @@ target_link_libraries(
     PUBLIC
     SFML::Graphics
     sloume-config
+    sloume-resources
 )
 
 # Ensure that build/rc folder is created at config time
@@ -217,7 +220,7 @@ file(
     ${CMAKE_BINARY_DIR}/rc/
 )
 
-# Final game binary
+## Final game binary
 add_executable(fsloume)
 target_sources(
     fsloume
@@ -230,7 +233,7 @@ target_link_libraries(
     sloume
 )
 
-# Test binaries
+## Test binaries
 add_executable(
     test
     tests/all_tests.cpp
@@ -252,9 +255,8 @@ target_link_libraries(
     Catch2::Catch2WithMain
 )
 
-
+## Special android lib
 if (DEFINED CMAKE_ANDROID_NDK)
-# Game library for Android
 add_library(
     sloume-android
     SHARED
