@@ -1,20 +1,18 @@
-import pathlib
+from pathlib import Path
 from textwrap import dedent
 
 from tools import objectify
 
 
-def test_cppify_basic(tmp_path: pathlib.Path) -> None:
-    # Create a dummy resource folder with somme dummy resources
-    resource_folder = tmp_path / "resources"
-    resource_folder.mkdir()
+def test_cppify_basic(rc_output_folders: tuple[Path, Path]) -> None:
+    resource_folder, output_folder = rc_output_folders
 
     (resource_folder / "file1.txt").touch()
     (resource_folder / "file2.txt").touch()
 
-    objectify.cppify(str(resource_folder), str(tmp_path / "basic_resource.cpp"))
+    objectify.cppify(str(resource_folder), str(output_folder))
 
-    with open(tmp_path / "basic_resource.cpp", "r") as f:
+    with open(output_folder / "rc_manager.inc", "r") as f:
         content = f.read()
 
     resource_folder_sanitized = objectify.sanitize_filename(str(resource_folder))

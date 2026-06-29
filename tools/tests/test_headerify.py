@@ -1,20 +1,19 @@
-import pathlib
+from pathlib import Path
 from textwrap import dedent
 
 from tools import objectify
 
 
-def test_headerify_basic(tmp_path: pathlib.Path) -> None:
+def test_headerify_basic(rc_output_folders: tuple[Path, Path]) -> None:
     # Create a dummy resource folder with somme dummy resources
-    resource_folder = tmp_path / "resources"
-    resource_folder.mkdir()
+    resource_folder, output_folder = rc_output_folders
 
     (resource_folder / "file1.txt").write_bytes(b"\xde\xad\xbe\xef")
     (resource_folder / "file2.txt").write_bytes(b"\x01" * 12)
 
-    objectify.headerify(str(resource_folder), str(tmp_path / "basic_resource.h"), 10)
+    objectify.headerify(str(resource_folder), str(output_folder), 10)
 
-    with open(tmp_path / "basic_resource.h", "r") as f:
+    with open(output_folder / "rc.h", "r") as f:
         content = f.read()
 
     resource_folder_sanitized = objectify.sanitize_filename(str(resource_folder))

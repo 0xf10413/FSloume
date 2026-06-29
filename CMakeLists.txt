@@ -2,11 +2,54 @@ cmake_minimum_required(VERSION 3.28)
 
 project(fsloume)
 
+###################
+## General setup ##
+###################
+
 # Enable clang completion data
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Needed to make sure every object file is in PIC mode
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# We have to force this value to force SFML to generate .so files...
+set (BUILD_SHARED_LIBS ON)
+
+# Add headers folder to all targets
+include_directories(game)
+
+# Generic compile flags (C++)
+set(
+    FSLOUME_CXX_WARNINGS
+    -Wall
+    -Wextra
+    -Werror
+    -pedantic
+    -Wshadow
+    -Wunreachable-code
+)
+
+# Generic compile flags (C)
+set (
+    FSLOUME_C_WARNINGS
+    -Wall
+    -Wextra
+    -Werror
+    -pedantic
+    -Wshadow
+    -Wpointer-arith
+    -Wcast-qual
+    -Wstrict-prototypes
+    -Wmissing-prototypes
+    -Wfloat-equal
+    -Wundef
+    -Wpointer-arith
+    -Wcast-align
+)
+
+###########################
+## External dependencies ##
+###########################
 
 ## Ensure SFML will be available
 include(FetchContent)
@@ -16,8 +59,6 @@ FetchContent_Declare(SFML
     GIT_SHALLOW ON
     EXCLUDE_FROM_ALL
     SYSTEM)
-# We have to force this value to force SFML to generate .so files...
-set (BUILD_SHARED_LIBS ON)
 FetchContent_MakeAvailable(SFML)
 
 ## Ensure Catch2 will be available
@@ -30,10 +71,10 @@ FetchContent_Declare(Catch2
     SYSTEM)
 FetchContent_MakeAvailable(Catch2)
 
-# Add headers folder to all targets
-include_directories(game)
+######################
+## Config framework ##
+######################
 
-## Config framework
 set(
     SLOUME_CONFIG_GENERATED_FOLDER
     ${CMAKE_CURRENT_BINARY_DIR}/config
@@ -44,6 +85,9 @@ add_library(
     OBJECT
     config/config.cpp
 )
+
+# For constinit
+target_compile_features(sloume-config PUBLIC cxx_std_20)
 
 # Make sure the build folder actually exists
 add_custom_target(
@@ -77,7 +121,17 @@ target_include_directories(
     ${SLOUME_CONFIG_GENERATED_FOLDER}
 )
 
-## Resource framework
+# Config files use SFML headers and some structs...
+target_link_libraries(
+    sloume-config
+    PUBLIC
+    SFML::Graphics
+)
+
+########################
+## Resource framework ##
+########################
+
 add_library(
     sloume-resources
     OBJECT
@@ -115,116 +169,43 @@ add_dependencies(
     sloume-resources-generated-folder
 )
 
-# TODO: merge with rc.cpp to limit duplication
 add_custom_command(
     OUTPUT
     resources/rc.h
-    COMMAND
-    uv run
-        --project ./tools
-        objectify
-        rc2h
-        rc
-        ${SLOUME_RESOURCES_GENERATED_FOLDER}/rc.h
-    DEPENDS
-    ${RESOURCE_FILES}
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-# TODO: merge with rc.h to limit duplication
-add_custom_command(
-    OUTPUT
+    resources/rc.c
     resources/rc_manager.inc
     COMMAND
     uv run
         --project ./tools
         objectify
-        rc2cpp
-        rc
-        ${SLOUME_RESOURCES_GENERATED_FOLDER}/rc_manager.inc
+        rc/
+        ${SLOUME_RESOURCES_GENERATED_FOLDER}/
     DEPENDS
     ${RESOURCE_FILES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-# TODO: maybe we can generate everything at once?
-foreach(RESOURCE_FILE ${RESOURCE_FILES})
-    get_filename_component(
-        RESOURCE_FILE_C_NAME
-        ${RESOURCE_FILE}
-        NAME
-    )
+set_source_files_properties(
+    resources/rc.c
+    PROPERTIES
+    COMPILE_OPTIONS "${FSLOUME_C_WARNINGS}"
+)
 
-    add_custom_command(
-        OUTPUT
-        resources/${RESOURCE_FILE_C_NAME}.c
-        COMMAND
-        uv run
-            --project ./tools
-            objectify
-            rc2c
-            ${RESOURCE_FILE}
-            ${SLOUME_RESOURCES_GENERATED_FOLDER}/${RESOURCE_FILE_C_NAME}.c
-        DEPENDS
-        ${CMAKE_CURRENT_SOURCE_DIR}/${RESOURCE_FILE}
-        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-
-    set_source_files_properties(
-        resources/${RESOURCE_FILE_C_NAME}.c
-        PROPERTIES
-        COMPILE_OPTIONS "${FSLOUME_C_WARNINGS}"
-    )
-
-    target_sources(
-        sloume-resources
-        PRIVATE
-        resources/${RESOURCE_FILE_C_NAME}.c
-    )
-endforeach()
-
-# TODO: remove when all files are generated at once
 target_sources(
     sloume-resources
     PRIVATE
-    resources/rc.h
-    resources/rc_manager.inc
+    resources/rc.c
 )
 
-## Main library with all functional code, except entrypoint
+##################
+## Main library ##
+##################
 add_library(
     sloume
     SHARED
 )
 
 target_compile_features(sloume PRIVATE cxx_std_20)
-
-set(
-    FSLOUME_CXX_WARNINGS
-    -Wall
-    -Wextra
-    -Werror
-    -pedantic
-    -Wshadow
-    -Wunreachable-code
-)
-
-set (
-    FSLOUME_C_WARNINGS
-    -Wall
-    -Wextra
-    -Werror
-    -pedantic
-    -Wshadow
-    -Wpointer-arith
-    -Wcast-qual
-    -Wstrict-prototypes
-    -Wmissing-prototypes
-    -Wfloat-equal
-    -Wundef
-    -Wpointer-arith
-    -Wcast-align
-)
 
 target_compile_options(
     sloume
@@ -268,7 +249,10 @@ target_link_libraries(
     sloume-resources
 )
 
-## Final game binary
+################
+## Final game ##
+################
+
 add_executable(fsloume)
 target_sources(
     fsloume
@@ -281,7 +265,10 @@ target_link_libraries(
     sloume
 )
 
-## Test binaries
+###################
+## Test binaries ##
+###################
+
 add_executable(
     test
     tests/all_tests.cpp
@@ -303,8 +290,12 @@ target_link_libraries(
     Catch2::Catch2WithMain
 )
 
-## Special android lib
+#########################
+## Special android lib ##
+#########################
+
 if (DEFINED CMAKE_ANDROID_NDK)
+
 add_library(
     sloume-android
     SHARED
@@ -315,6 +306,7 @@ target_link_libraries(
     sloume
     SFML::Graphics SFML::Main
 )
+
 endif()
 
 # TODO: clang-format target?
