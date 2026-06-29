@@ -165,7 +165,7 @@ std::map<std::string, std::shared_ptr<ResourceStream>>
     ResourceManager::m_stream_cache;
 
 ResourceStream ResourceManager::fetchStream(const std::string &name) {
-#include "../game/rc_manager.inc"
+#include "rc_manager.inc"
   std::ostringstream err_fmt;
   err_fmt << "Resource '" << name << "' not found !";
   throw std::runtime_error(err_fmt.str());

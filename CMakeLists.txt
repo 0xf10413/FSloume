@@ -34,27 +34,47 @@ FetchContent_MakeAvailable(Catch2)
 include_directories(game)
 
 ## Config framework
-# TODO: generate files as proper intermediate files
-add_custom_command(
-    OUTPUT
-    ${CMAKE_CURRENT_SOURCE_DIR}/game/config.h
-    ${CMAKE_CURRENT_SOURCE_DIR}/game/config.cpp
-    COMMAND
-    uv run
-        --project ./tools
-        generate_config
-        config.toml
-        game/config.h
-        game/config.cpp
-    DEPENDS config.toml
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+set(
+    SLOUME_CONFIG_GENERATED_FOLDER
+    ${CMAKE_CURRENT_BINARY_DIR}/config
 )
 
 add_library(
     sloume-config
     OBJECT
-    ${CMAKE_CURRENT_SOURCE_DIR}/game/config.cpp
-    # TODO: declare .h files here
+    config/config.cpp
+)
+
+# Make sure the build folder actually exists
+add_custom_target(
+    sloume-config-generated-folder ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${SLOUME_CONFIG_GENERATED_FOLDER}
+)
+
+add_dependencies(
+    sloume-config
+    sloume-config-generated-folder
+)
+
+add_custom_command(
+    OUTPUT
+    config/config.h
+    config/config.cpp
+    COMMAND
+    uv run
+        --project ./tools
+        generate_config
+        config.toml
+        ${SLOUME_CONFIG_GENERATED_FOLDER}/config.h
+        ${SLOUME_CONFIG_GENERATED_FOLDER}/config.cpp
+    DEPENDS config.toml
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_include_directories(
+    sloume-config
+    PUBLIC
+    ${SLOUME_CONFIG_GENERATED_FOLDER}
 )
 
 ## Resource framework
@@ -73,58 +93,85 @@ set (
     rc/star.png
 )
 
-# TODO: make this a proper intermediate build file
+set(
+    SLOUME_RESOURCES_GENERATED_FOLDER
+    ${CMAKE_CURRENT_BINARY_DIR}/resources
+)
+
+target_include_directories(
+    sloume-resources
+    PUBLIC
+    ${SLOUME_RESOURCES_GENERATED_FOLDER}
+)
+
+# Ensure generated folder actually exists
+add_custom_target(
+    sloume-resources-generated-folder ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${SLOUME_RESOURCES_GENERATED_FOLDER}
+)
+
+add_dependencies(
+    sloume-resources
+    sloume-resources-generated-folder
+)
+
 # TODO: merge with rc.cpp to limit duplication
 add_custom_command(
     OUTPUT
-    ${CMAKE_CURRENT_SOURCE_DIR}/game/rc.h
+    resources/rc.h
     COMMAND
     uv run
         --project ./tools
         objectify
         rc2h
         rc
-        game/rc.h
+        ${SLOUME_RESOURCES_GENERATED_FOLDER}/rc.h
     DEPENDS
     ${RESOURCE_FILES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-# TODO: make this a proper intermediate build file
 # TODO: merge with rc.h to limit duplication
 add_custom_command(
     OUTPUT
-    ${CMAKE_CURRENT_SOURCE_DIR}/game/rc_manager.inc
+    resources/rc_manager.inc
     COMMAND
     uv run
         --project ./tools
         objectify
         rc2cpp
         rc
-        game/rc_manager.inc
+        ${SLOUME_RESOURCES_GENERATED_FOLDER}/rc_manager.inc
     DEPENDS
     ${RESOURCE_FILES}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
+# TODO: maybe we can generate everything at once?
 foreach(RESOURCE_FILE ${RESOURCE_FILES})
+    get_filename_component(
+        RESOURCE_FILE_C_NAME
+        ${RESOURCE_FILE}
+        NAME
+    )
+
     add_custom_command(
         OUTPUT
-        ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+        resources/${RESOURCE_FILE_C_NAME}.c
         COMMAND
         uv run
             --project ./tools
             objectify
             rc2c
             ${RESOURCE_FILE}
-            ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+            ${SLOUME_RESOURCES_GENERATED_FOLDER}/${RESOURCE_FILE_C_NAME}.c
         DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/${RESOURCE_FILE}
         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     )
 
     set_source_files_properties(
-        ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+        resources/${RESOURCE_FILE_C_NAME}.c
         PROPERTIES
         COMPILE_OPTIONS "${FSLOUME_C_WARNINGS}"
     )
@@ -132,9 +179,17 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
     target_sources(
         sloume-resources
         PRIVATE
-        ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
+        resources/${RESOURCE_FILE_C_NAME}.c
     )
 endforeach()
+
+# TODO: remove when all files are generated at once
+target_sources(
+    sloume-resources
+    PRIVATE
+    resources/rc.h
+    resources/rc_manager.inc
+)
 
 ## Main library with all functional code, except entrypoint
 add_library(
@@ -211,13 +266,6 @@ target_link_libraries(
     SFML::Graphics
     sloume-config
     sloume-resources
-)
-
-# Ensure that build/rc folder is created at config time
-# TODO: surely there's a better way to handle this...
-file(
-    MAKE_DIRECTORY
-    ${CMAKE_BINARY_DIR}/rc/
 )
 
 ## Final game binary
