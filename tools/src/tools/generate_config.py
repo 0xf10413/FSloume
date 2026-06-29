@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-Parses a .ini files that helps generate C++ constants.
-Those constants come in three flavors:
-- "Master" constants are actual constant expressions
-- "Init" constants are constant, but need to be computed at runtime once
-- "Depends" constant are like "Init" constants, but may depend on other constants,
-  including other "Depends" ones
+Parses a .ini files that helps generate C++ parameters.
+Those parameters come in three flavors:
+- "Master" params are actual constant expressions
+- "Init" params are constant, but need to be computed at runtime once
+- "Depends" are constant too, but are computed in a second phase, after init params.
 
-Additionally, extra #includes can be specified for the generated files.
+Apart from master params, params are allowed to be defined based upon the value of previously declared params.
 
-Finally, configuration can be tweaked depending on the actual compilation target.
+Additionally, extra #includes can be specified for the generated files (both header and source).
+
+Finally, configuration can be overriden depending on the actual compilation target via `#if defined`. Note that for now, only init params are overridable this way.
 """
 
 import argparse
@@ -29,6 +30,7 @@ class Config(BaseModel):
         name: str
         type: str
         value: str
+        comment: str
 
         @computed_field  # type: ignore[prop-decorator]
         @property
@@ -61,9 +63,10 @@ class Config(BaseModel):
 
 def variables_to_uppercase(expr: str) -> str:
     """
-    Changes : width = 2*height + sin(omega)
-    into : width = 2*HEIGHT + sin(OMEGA)
+    Changes : 2*height + sin(omega)
+    into : 2*HEIGHT + sin(OMEGA)
     """
+    # Put everything in uppercase
     expr = expr.upper()
     # Then convert all function calls to lowercase
     expr = re.sub(r"([A-Z_]+) *\(", lambda x: x.group(0).lower(), expr)
@@ -100,12 +103,14 @@ def read_config_and_write_output(
         )
 
         for param in config.master:
+            w.write(f"{INDENT}// {param.comment}\n")
             w.write(
-                f"{INDENT}static constexpr {param.type} {param.NAME} = {param.value};\n"
+                f"{INDENT}static constexpr {param.type} {param.NAME} = {param.value};\n\n"
             )
 
         for param in it.chain(config.init, config.depends):
-            w.write(f"{INDENT}static constinit {param.type} {param.NAME};\n")
+            w.write(f"{INDENT}// {param.comment}\n")
+            w.write(f"{INDENT}static constinit {param.type} {param.NAME};\n\n")
 
         w.write("};\n\n")
         w.write("typedef Config CG;\n")
@@ -122,6 +127,7 @@ def read_config_and_write_output(
 
         w.write("\nConfig::Config()\n{\n")
         for param in config.init:
+            # Not really efficient, but for now there's not a lot of iterations involved
             for override in config.override:
                 if override.name == param.name:
                     w.write(f"#if defined(F_CONFIG_{override.platform.upper()})\n")

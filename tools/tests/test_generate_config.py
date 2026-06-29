@@ -8,12 +8,14 @@ BASIC_TOML_CONFIG_FILE = """
 name = "some_master_constant"
 type = "int"
 value = "4"
+comment = "A very important constant"
 
 [[init]]
-# Init params may only depend on master params
+# Init params may only depend on master params and previously declared init params
 name = "some_init_constant"
 type = "float"
 value = "4."
+comment = "A very important init parameter"
 
 [[depends]]
 # Depends params may depend on both master, init params and other depends params
@@ -21,6 +23,7 @@ value = "4."
 name = "some_depend_variable"
 type = "float"
 value = "sqrt(some_init_constant + 1.)"
+comment = "A very important parameter"
 
 [[headers_include]]
 name = "cstddef"
@@ -59,9 +62,15 @@ private:
 public:
     Config();
 
+    // A very important constant
     static constexpr int SOME_MASTER_CONSTANT = 4;
+
+    // A very important init parameter
     static constinit float SOME_INIT_CONSTANT;
+
+    // A very important parameter
     static constinit float SOME_DEPEND_VARIABLE;
+
 };
 
 typedef Config CG;
@@ -116,6 +125,3 @@ def test_generate_config(tmp_path: pathlib.Path) -> None:
         source_output = r.read()
 
     assert source_output == EXPECTED_CPP_FILE
-
-
-# TODO: can overrides be applied to any kind of param?
