@@ -1,7 +1,5 @@
 #pragma once
 
-#include "config.h"
-#include "entities/particlegenerator.h"
 #include "path.h"
 #include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>

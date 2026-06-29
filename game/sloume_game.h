@@ -8,7 +8,6 @@
 #include "entities/net.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
-#include "rc_manager.h"
 #include "tools/input.h"
 #include "ui/background.h"
 #include "ui/counter.h"

@@ -5,6 +5,9 @@ project(fsloume)
 # Enable clang completion data
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Needed to make sure every object file is in PIC mode
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 ## Ensure SFML will be available
 include(FetchContent)
 FetchContent_Declare(SFML
@@ -13,7 +16,8 @@ FetchContent_Declare(SFML
     GIT_SHALLOW ON
     EXCLUDE_FROM_ALL
     SYSTEM)
-set (BUILD_SHARED_LIBS ON) # TODO: is this the only way for force SFML to build in shared mode?
+# We have to force this value to force SFML to generate .so files...
+set (BUILD_SHARED_LIBS ON)
 FetchContent_MakeAvailable(SFML)
 
 ## Ensure Catch2 will be available
@@ -29,85 +33,8 @@ FetchContent_MakeAvailable(Catch2)
 # Add headers folder to all targets
 include_directories(game)
 
-# Main library with all functional code, except entrypoint
-add_library(
-    sloume
-    SHARED
-)
-
-target_compile_features(sloume PRIVATE cxx_std_20)
-
-set(
-    FSLOUME_CXX_WARNINGS
-    -Wall
-    -Wextra
-    -Werror
-    -pedantic
-    -Wshadow
-    -Wunreachable-code
-)
-
-set (
-    FSLOUME_C_WARNINGS
-    -Wall
-    -Wextra
-    -Werror
-    -pedantic
-    -Wshadow
-    -Wpointer-arith
-    -Wcast-qual
-    -Wstrict-prototypes
-    -Wmissing-prototypes
-    -Wfloat-equal
-    -Wundef
-    -Wpointer-arith
-    -Wcast-align
-)
-
-target_compile_options(
-    sloume
-    PRIVATE
-    ${FSLOUME_CXX_WARNINGS}
-)
-
-target_sources(
-    sloume
-    PRIVATE
-    game/entities/ball.cpp
-    game/entities/cloudzone.cpp
-    game/entities/dangerpt.cpp
-    game/entities/eye.cpp
-    game/entities/net.cpp
-    game/entities/particlegenerator.cpp
-    game/entities/path.cpp
-    game/entities/shockwave.cpp
-    game/entities/slime.cpp
-    game/tools/ia.cpp
-    game/tools/input.cpp
-    game/tools/unique_drawable.cpp
-    game/tools/utils.cpp
-    game/ui/background.cpp
-    game/ui/button.cpp
-    game/ui/counter.cpp
-    game/ui/menu.cpp
-    game/ui/target.cpp
-    game/board.cpp
-    game/config.cpp
-    game/rc_manager.cpp
-    game/rc_manager.inc
-    game/render_board.cpp
-    game/sloume_application.cpp
-    game/sloume_game.cpp
-    game/rc.h # TODO: remove, somehow
-)
-
-target_link_libraries(
-    sloume
-    PUBLIC
-    SFML::Graphics
-)
-
-# TODO: make these proper intermediate build files
+## Config framework
+# TODO: generate files as proper intermediate files
 add_custom_command(
     OUTPUT
     ${CMAKE_CURRENT_SOURCE_DIR}/game/config.h
@@ -121,6 +48,20 @@ add_custom_command(
         game/config.cpp
     DEPENDS config.toml
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_library(
+    sloume-config
+    OBJECT
+    ${CMAKE_CURRENT_SOURCE_DIR}/game/config.cpp
+    # TODO: declare .h files here
+)
+
+## Resource framework
+# TODO: move this lower when this is a proper lib
+add_library(
+    sloume
+    SHARED
 )
 
 set (
@@ -195,6 +136,79 @@ foreach(RESOURCE_FILE ${RESOURCE_FILES})
         ${CMAKE_BINARY_DIR}/${RESOURCE_FILE}.c
     )
 endforeach()
+
+## Main library with all functional code, except entrypoint
+target_compile_features(sloume PRIVATE cxx_std_20)
+
+set(
+    FSLOUME_CXX_WARNINGS
+    -Wall
+    -Wextra
+    -Werror
+    -pedantic
+    -Wshadow
+    -Wunreachable-code
+)
+
+set (
+    FSLOUME_C_WARNINGS
+    -Wall
+    -Wextra
+    -Werror
+    -pedantic
+    -Wshadow
+    -Wpointer-arith
+    -Wcast-qual
+    -Wstrict-prototypes
+    -Wmissing-prototypes
+    -Wfloat-equal
+    -Wundef
+    -Wpointer-arith
+    -Wcast-align
+)
+
+target_compile_options(
+    sloume
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
+)
+
+target_sources(
+    sloume
+    PRIVATE
+    game/entities/ball.cpp
+    game/entities/cloudzone.cpp
+    game/entities/dangerpt.cpp
+    game/entities/eye.cpp
+    game/entities/net.cpp
+    game/entities/particlegenerator.cpp
+    game/entities/path.cpp
+    game/entities/shockwave.cpp
+    game/entities/slime.cpp
+    game/tools/ia.cpp
+    game/tools/input.cpp
+    game/tools/unique_drawable.cpp
+    game/tools/utils.cpp
+    game/ui/background.cpp
+    game/ui/button.cpp
+    game/ui/counter.cpp
+    game/ui/menu.cpp
+    game/ui/target.cpp
+    game/board.cpp
+    game/rc_manager.cpp
+    game/rc_manager.inc
+    game/render_board.cpp
+    game/sloume_application.cpp
+    game/sloume_game.cpp
+    game/rc.h # TODO: remove, somehow
+)
+
+target_link_libraries(
+    sloume
+    PUBLIC
+    SFML::Graphics
+    sloume-config
+)
 
 # Ensure that build/rc folder is created at config time
 # TODO: surely there's a better way to handle this...

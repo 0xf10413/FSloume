@@ -1,6 +1,6 @@
+#include "config.h"
 #include "ball.h"
 #include "rc_manager.h"
-#include "tools/utils.h"
 
 Ball::Ball()
     : MovingEntity(), m_clamp(), m_path(CG::BALL_ANTICIPATION, sf::Color::Red) {
