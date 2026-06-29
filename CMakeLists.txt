@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.28)
 
 project(fsloume)
 
+# Enable clang completion data
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 ## Ensure SFML will be available
 include(FetchContent)
 FetchContent_Declare(SFML
@@ -22,6 +25,9 @@ FetchContent_Declare(Catch2
     EXCLUDE_FROM_ALL
     SYSTEM)
 FetchContent_MakeAvailable(Catch2)
+
+# Add headers folder to all targets
+include_directories(game)
 
 # Main library with all functional code, except entrypoint
 add_library(
@@ -93,13 +99,6 @@ target_sources(
     game/sloume_application.cpp
     game/sloume_game.cpp
     game/rc.h # TODO: remove, somehow
-)
-
-# TODO: add game/ in all includes, and remove this
-target_include_directories(
-    sloume
-    PRIVATE
-    game
 )
 
 target_link_libraries(
@@ -211,12 +210,6 @@ target_sources(
     PRIVATE
     main.cpp
 )
-# TODO: add game/ in all includes, and remove this
-target_include_directories(
-    fsloume
-    PRIVATE
-    game
-)
 target_link_libraries(
     fsloume
     PRIVATE
@@ -258,9 +251,6 @@ target_link_libraries(
     sloume
     SFML::Graphics SFML::Main
 )
-
-# TODO: add game/ in all includes, and remove this
-target_include_directories(sloume-android PRIVATE game/)
 endif()
 
 # TODO: clang-format target?
