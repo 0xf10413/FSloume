@@ -5,7 +5,15 @@ Yet another slime volleyball clone.
 
 ## Getting started
 
-Ensure you have gcc, boost-python and SFML3 installed.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then the build dependencies. On Debian/Ubuntu:
+```bash
+sudo apt install \
+  cmake g++ git make \
+  libfreetype-dev libgl-dev libharfbuzz-dev libudev-dev \
+  libxcursor-dev libxi-dev libxrandr-dev
+```
+
+SFML itself is downloaded and built by CMake.
 
 Then run:
 ```bash
