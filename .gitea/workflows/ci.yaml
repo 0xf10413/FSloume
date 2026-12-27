@@ -1,4 +1,4 @@
-name: Check format
+name: Check format, build and test
 on:
   pull_request: {}
   push:
@@ -32,3 +32,65 @@ jobs:
         run: |
           uv tool install "clang-format==${CLANG_FORMAT_VERSION}"
           git ls-files -z '*.cpp' '*.h' | xargs -0 "$(uv tool dir --bin)/clang-format" --dry-run --Werror --verbose
+
+  build_test:
+    runs-on: ubuntu-24.04
+    container:
+      image: gitea/runner-images:ubuntu-24.04
+    env:
+      CCACHE_DIR: ${{ gitea.workspace }}/.ccache
+      CCACHE_MAXSIZE: 200M
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      # Generates the config and the resources during the build
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # renovate: datasource=github-releases depName=astral-sh/uv
+          version: "0.13.13"
+
+      # SFML itself is fetched and built by CMake
+      - name: Install SFML's dependencies
+        run: |
+          apt-get update -q
+          apt-get install -qy --no-install-recommends \
+            ccache cmake g++ make \
+            libfreetype-dev libgl-dev libharfbuzz-dev libudev-dev \
+            libxcursor-dev libxi-dev libxrandr-dev
+
+      # Mostly for SFML and Catch2, which rarely change
+      - name: Restore ccache
+        uses: actions/cache/restore@v6
+        with:
+          path: .ccache
+          key: ccache-${{ gitea.repository }}-${{ gitea.run_id }}
+          restore-keys: ccache-${{ gitea.repository }}-
+
+      - name: Configure
+        run: cmake -B build
+
+      - name: Build
+        run: |
+          ccache --zero-stats
+          cmake --build build -j "$(nproc)"
+          ccache --show-stats
+
+      - name: Run tests
+        run: ./build/test
+
+      # Not on PRs, to save cache space
+      - name: Save ccache
+        if: gitea.ref == format('refs/heads/{0}', gitea.event.repository.default_branch)
+        uses: actions/cache/save@v6
+        with:
+          path: .ccache
+          key: ccache-${{ gitea.repository }}-${{ gitea.run_id }}
+
+  tools:
+    uses: home/reusable-workflows/.gitea/workflows/python.yaml@v0.4.1
+    with:
+      working-directory: tools

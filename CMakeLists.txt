@@ -53,6 +53,9 @@ set (
 
 ## Ensure SFML will be available
 include(FetchContent)
+# The game uses neither the audio nor the network modules
+set(SFML_BUILD_AUDIO OFF)
+set(SFML_BUILD_NETWORK OFF)
 FetchContent_Declare(SFML
     GIT_REPOSITORY https://github.com/SFML/SFML.git
     GIT_TAG 3.1.0
