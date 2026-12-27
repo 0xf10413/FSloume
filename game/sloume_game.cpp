@@ -215,8 +215,8 @@ int SloumeGame::mainLoop() {
           // m_dangerpt);
           // IA(IA::Difficulty::TOO_EASY).interact(m_rSlime, m_ball,
           // m_dangerpt);
-          m_bSlime.move(eps, m_ball, true);
-          m_rSlime.move(eps, m_ball, true);
+          m_bSlime.move(eps, true);
+          m_rSlime.move(eps, true);
         } else {
           m_dangerpt = m_ball.getPosition();
         }
@@ -241,8 +241,8 @@ int SloumeGame::mainLoop() {
       collide(eps);
 
       m_ball.move(eps);
-      m_bSlime.move(eps, m_ball);
-      m_rSlime.move(eps, m_ball);
+      m_bSlime.move(eps);
+      m_rSlime.move(eps);
       if (m_bSlime.fetchShockwave())
         m_shockwaves[0].setPosition(m_bSlime.getPosition().x,
                                     m_bSlime.getPosition().y);
@@ -297,8 +297,8 @@ int SloumeGame::mainLoop() {
     renderTexture.clear();
 
     m_background.draw(renderTexture);
-    m_bSlime.draw(renderTexture);
-    m_rSlime.draw(renderTexture);
+    m_renderer.draw(renderTexture, m_bSlime, m_ball.getPosition());
+    m_renderer.draw(renderTexture, m_rSlime, m_ball.getPosition());
     m_renderer.draw(renderTexture, m_net);
     m_renderer.draw(renderTexture, m_ball);
     m_renderer.draw(renderTexture, m_shockwaves[0]);

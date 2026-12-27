@@ -1,5 +1,6 @@
 #pragma once
 
+#include "entities/ball.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
 

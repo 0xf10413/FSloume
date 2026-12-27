@@ -7,7 +7,45 @@ WorldRenderer::WorldRenderer()
       m_netTexture(ResourceManager::getTexture("net")),
       m_dangerPointTexture(ResourceManager::getTexture("danger_pt")),
       m_leftShockwaveTexture(ResourceManager::getTexture("rShockwave")),
-      m_rightShockwaveTexture(ResourceManager::getTexture("bShockwave")) {}
+      m_rightShockwaveTexture(ResourceManager::getTexture("bShockwave")),
+      m_leftSlimeTexture(ResourceManager::getTexture("bSlime")),
+      m_rightSlimeTexture(ResourceManager::getTexture("rSlime")),
+      m_leftPupilTexture(ResourceManager::getTexture("bEye")),
+      m_rightPupilTexture(ResourceManager::getTexture("rEye")) {}
+
+void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
+                         sf::Vector2f lookAt) const {
+  sf::Sprite sprite(slime.isLeft() ? *m_leftSlimeTexture
+                                   : *m_rightSlimeTexture);
+  sprite.setOrigin(sf::Vector2f(CG::SLIME_WIDTH / 2, CG::SLIME_HEIGHT / 2));
+  sprite.setPosition(slime.getPosition() -
+                     sf::Vector2f(0, CG::SLIME_HEIGHT / 2));
+  sprite.setRotation(slime.getTheta());
+  w.draw(sprite);
+
+  drawPupil(w, slime, lookAt);
+}
+
+void WorldRenderer::drawPupil(sf::RenderTexture &w, const Slime &slime,
+                              sf::Vector2f lookAt) const {
+  // L'œil est décalé vers le filet, et tourne avec le slime
+  const float offset =
+      slime.isLeft() ? CG::SLIME_WIDTH / 4 : -CG::SLIME_WIDTH / 4;
+  const sf::Vector2f eye = slime.getPosition() -
+                           sf::Vector2f(0, CG::SLIME_HEIGHT / 2) +
+                           sf::Vector2f(offset, 0).rotatedBy(slime.getTheta());
+
+  // La pupille touche le bord de l'œil, dans la direction du point regardé
+  const float radius = CG::PUPIL_RADIUS;
+  const sf::Vector2f direction = lookAt - eye;
+  const sf::Vector2f pupil =
+      eye + direction * ((CG::EYE_RADIUS - radius) / direction.length());
+
+  sf::Sprite sprite(slime.isLeft() ? *m_leftPupilTexture
+                                   : *m_rightPupilTexture);
+  sprite.setPosition(pupil - sf::Vector2f(radius, radius));
+  w.draw(sprite);
+}
 
 void WorldRenderer::draw(sf::RenderTexture &w, const Net &net) const {
   sf::Sprite sprite(*m_netTexture);

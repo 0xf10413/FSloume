@@ -1,13 +1,10 @@
 #pragma once
 
-#include "ball.h"
+#include "body.h"
 #include "command.h"
-#include "config.h"
-#include "eye.h"
-#include "tools/unique_drawable.h"
-#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Rect.hpp>
 
-class Slime : public MovingEntity {
+class Slime : public Body {
 private:
   friend class IA;
   enum class MovingHStatus {
@@ -28,7 +25,6 @@ private:
   };
   enum Direction { LEFT, RIGHT, UP, DOWN, NONE };
 
-  Eye m_eye;
   bool m_alignLeft;
   bool m_lost;
   MovingHStatus
@@ -43,7 +39,6 @@ private:
   bool m_shockwave_ready; // une onde de choc en attente
   sf::FloatRect m_clamp;
 
-  virtual void updateSprite() override;
   bool jump();
   bool doubleJump();
   bool antijump();
@@ -59,7 +54,7 @@ public:
 
   void forceShock();
   void prepareMove(const Command &command); // Enregistre les vitesses demandées
-  void move(float dt, const Ball &b, bool fake = false);
+  void move(float dt, bool fake = false);
 
   bool fetchShockwave(); // récupérer l'onde de choc si elle est prête
   bool lockedRetreat();  // est-on sous le coup d'une onde de choc ?
@@ -68,8 +63,10 @@ public:
   void setX(float nx);
   void setY(float ny);
   void setTheta(sf::Angle theta);
-  sf::Vector2f getPosition();
-  sf::Vector2f getSpeed();
+  sf::Vector2f getPosition() const;
+  sf::Vector2f getSpeed() const;
+  sf::Angle getTheta() const;
+  bool isLeft() const;
 
   /* Contraintes */
   void clampTo(const sf::FloatRect &rect);
@@ -78,5 +75,4 @@ public:
   virtual void reinit() override;
   virtual void pushState() override;
   virtual void popState() override;
-  virtual void draw(sf::RenderTexture &) const override;
 };

@@ -79,8 +79,8 @@ Board::GameState Board::update(const Input &input, float dt) {
 
 void Board::internalUpdate(float dt, bool fakeUpdate) {
   collide(dt);
-  m_leftSlime.move(dt, m_ball, fakeUpdate);
-  m_rightSlime.move(dt, m_ball, fakeUpdate);
+  m_leftSlime.move(dt, fakeUpdate);
+  m_rightSlime.move(dt, fakeUpdate);
   m_ball.move(dt);
 }
 
@@ -147,8 +147,8 @@ void Board::collide(float dt) {
 void Board::render(sf::RenderTexture &renderTexture) {
   renderTexture.clear();
 
-  m_leftSlime.draw(renderTexture);
-  m_rightSlime.draw(renderTexture);
+  m_renderer.draw(renderTexture, m_leftSlime, m_ball.getPosition());
+  m_renderer.draw(renderTexture, m_rightSlime, m_ball.getPosition());
   m_renderer.draw(renderTexture, m_net);
   m_renderer.draw(renderTexture, m_ball);
   m_renderer.drawDangerPoint(renderTexture, m_dangerPt);

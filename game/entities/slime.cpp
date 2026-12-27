@@ -1,21 +1,12 @@
 #include "entities/slime.h"
-#include "rc_manager.h"
-#include "tools/utils.h"
+#include "config.h"
+#include <algorithm>
 
 Slime::Slime(bool alignLeft)
-    : MovingEntity(), m_eye(alignLeft), m_alignLeft(alignLeft), m_lost(false),
+    : m_alignLeft(alignLeft), m_lost(false),
       m_movingh_status{MovingHStatus::STOPPED, MovingHStatus::STOPPED},
       m_movingv_status(), m_prev_movingv_status(), m_apec(0), m_moving_timer{},
-      m_victories(0), m_shockwave_ready(false), m_clamp() {
-  m_texture = ResourceManager::getTexture(m_alignLeft ? "bSlime" : "rSlime");
-  m_sprite.setTexture(*m_texture, true);
-  m_sprite.setOrigin(sf::Vector2f(CG::SLIME_WIDTH / 2, CG::SLIME_HEIGHT / 2));
-
-  if (m_alignLeft)
-    m_eye.setPosition(m_x + CG::SLIME_WIDTH / 4, m_y);
-  else
-    m_eye.setPosition(m_x - CG::SLIME_WIDTH / 4, m_y);
-}
+      m_victories(0), m_shockwave_ready(false), m_clamp() {}
 
 bool Slime::jump() {
   if (m_movingv_status != MovingVStatus::STOPPED)
@@ -214,7 +205,7 @@ void Slime::prepareMove(const Command &command) {
   m_vx = dir_f * CG::SLIME_HORIZONTAL_SPEED;
 }
 
-void Slime::move(float dt, const Ball &b, bool fake) {
+void Slime::move(float dt, bool fake) {
   /* Les pas simulés (prédiction) ne font pas avancer le temps */
   if (!fake)
     for (float &timer : m_moving_timer)
@@ -246,19 +237,6 @@ void Slime::move(float dt, const Ball &b, bool fake) {
       m_movingh_status[0] = m_movingh_status[1] = MovingHStatus::STOPPED;
     m_movingv_status = MovingVStatus::STOPPED;
   }
-
-  /* Déplacement de la pupille vers la balle */
-  sf::Vector2f dPupilCenter;
-  if (m_alignLeft)
-    dPupilCenter = sf::Vector2f(CG::SLIME_WIDTH / 4, 0).rotatedBy(m_theta);
-  else
-    dPupilCenter = sf::Vector2f(-CG::SLIME_WIDTH / 4, 0).rotatedBy(m_theta);
-  m_eye.setPosition(m_x + dPupilCenter.x,
-                    m_y - CG::SLIME_HEIGHT / 2 + dPupilCenter.y);
-  m_eye.lookAt(b.getPosition());
-
-  /* Mise à jour finale du sprite */
-  updateSprite();
 }
 
 bool Slime::lockedRetreat() {
@@ -277,39 +255,27 @@ bool Slime::doubleJump() {
 }
 
 void Slime::pushState() {
-  MovingEntity::pushState();
+  Body::pushState();
   m_prev_movingv_status = m_movingv_status;
 }
 
 void Slime::popState() {
-  MovingEntity::popState();
+  Body::popState();
   m_movingv_status = m_prev_movingv_status;
 }
 
 void Slime::clampTo(const sf::FloatRect &rect) { m_clamp = rect; }
 
-void Slime::setX(float x) {
-  m_x = x;
-  updateSprite();
-}
+void Slime::setX(float x) { m_x = x; }
 
-void Slime::setTheta(sf::Angle theta) {
-  m_theta = theta;
-  updateSprite();
-}
+void Slime::setTheta(sf::Angle theta) { m_theta = theta; }
 
-void Slime::setY(float y) {
-  m_y = y;
-  updateSprite();
-}
+void Slime::setY(float y) { m_y = y; }
 
-sf::Vector2f Slime::getPosition() { return {m_x, m_y}; }
-sf::Vector2f Slime::getSpeed() { return {m_vx, m_vy}; }
-
-void Slime::updateSprite() {
-  m_sprite.setPosition(sf::Vector2f(m_x, m_y - CG::SLIME_HEIGHT / 2));
-  m_sprite.setRotation(m_theta);
-}
+sf::Vector2f Slime::getPosition() const { return {m_x, m_y}; }
+sf::Vector2f Slime::getSpeed() const { return {m_vx, m_vy}; }
+sf::Angle Slime::getTheta() const { return m_theta; }
+bool Slime::isLeft() const { return m_alignLeft; }
 
 void Slime::reinit() {
   m_movingh_status[0] = MovingHStatus::STOPPED;
@@ -317,12 +283,7 @@ void Slime::reinit() {
   m_movingv_status = MovingVStatus::STOPPED;
   for (float &timer : m_moving_timer)
     timer = 0;
-  MovingEntity::reinit();
-}
-
-void Slime::draw(sf::RenderTexture &w) const {
-  w.draw(m_sprite);
-  m_eye.draw(w);
+  Body::reinit();
 }
 
 void Slime::stopX() { m_vx = 0; }
