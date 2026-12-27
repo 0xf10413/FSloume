@@ -272,6 +272,8 @@ target_link_libraries(
 add_executable(
     test
     tests/all_tests.cpp
+    tests/headless.cpp
+    tests/replay.cpp
     tests/utils/collideCircleWithPoint.cpp
     tests/utils/collideTwoCircles.cpp
     tests/utils/collideTwoSegments.cpp
