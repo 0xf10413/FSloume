@@ -1,6 +1,5 @@
 #include "tools/input.h"
-#include <cassert>
-#include <ranges>
+#include <algorithm>
 
 Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
   for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++) {
@@ -27,34 +26,6 @@ void Input::process(const sf::Event &e) {
   } else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>()) {
     touchPlaces[touchMoved->finger] =
         static_cast<sf::Vector2f>(touchMoved->position);
-  }
-}
-
-void Input::process(const std::string &s) {
-  // Reset all four keys
-  keyDowns[sf::Keyboard::Key::Z] = false;
-  keyDowns[sf::Keyboard::Key::Q] = false;
-  keyDowns[sf::Keyboard::Key::S] = false;
-  keyDowns[sf::Keyboard::Key::D] = false;
-
-  std::ranges::lazy_split_view view{s, ","};
-
-  for (const auto &token_view : view) {
-    std::string token{4};
-    std::ranges::copy(token_view, std::back_inserter(token));
-
-    if (token == "UP")
-      keyDowns[sf::Keyboard::Key::Z] = true;
-    else if (token == "DOWN")
-      keyDowns[sf::Keyboard::Key::S] = true;
-    else if (token == "LEFT")
-      keyDowns[sf::Keyboard::Key::Q] = true;
-    else if (token == "RIGHT")
-      keyDowns[sf::Keyboard::Key::D] = true;
-    else if (token == "") // Special case corresponding to a no-op
-      ;
-    else
-      throw std::runtime_error("Unrecognized key " + token);
   }
 }
 

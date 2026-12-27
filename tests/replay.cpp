@@ -1,20 +1,20 @@
-#include "board.h"
 #include "config.h"
+#include "sim/world.h"
 #include <catch2/catch_all.hpp>
 
 /* Safety net for the refactoring: plays a scripted point against the AI, and
  * checks that the ball still follows the same path. */
 TEST_CASE("Replay of a point", "[replay]") {
-  using Key = sf::Keyboard::Key;
-  struct KeyHold {
+  struct Hold {
     int from, to;
-    Key key;
+    bool Command::*direction;
   };
-  const std::vector<KeyHold> script{{5, 25, Key::A},    {40, 75, Key::D},
-                                    {45, 50, Key::W},   {90, 130, Key::A},
-                                    {110, 140, Key::W}, {150, 200, Key::D},
-                                    {160, 163, Key::W}, {165, 190, Key::W},
-                                    {230, 260, Key::A}, {240, 245, Key::W}};
+  const std::vector<Hold> script{
+      {5, 25, &Command::left},    {40, 75, &Command::right},
+      {45, 50, &Command::up},     {90, 130, &Command::left},
+      {110, 140, &Command::up},   {150, 200, &Command::right},
+      {160, 163, &Command::up},   {165, 190, &Command::up},
+      {230, 260, &Command::left}, {240, 245, &Command::up}};
 
   struct Expected {
     int frame;
@@ -28,23 +28,23 @@ TEST_CASE("Replay of a point", "[replay]") {
       {480, 84.19, 443.94},  {484, 54.03, 471.00}};
 
   Config();
-  Board board;
-  Input input;
+  World world;
+  World::State state = World::State::PLAYING;
   auto expected = path.begin();
   for (int frame = 0; frame <= path.back().frame; ++frame) {
-    for (const KeyHold &hold : script) {
-      if (hold.from == frame)
-        input.process(sf::Event::KeyPressed{.code = hold.key});
-      if (hold.to == frame)
-        input.process(sf::Event::KeyReleased{.code = hold.key});
-    }
-    const Board::GameState state = board.update(input, 1.f / 60);
+    Command command;
+    for (const Hold &hold : script)
+      if (hold.from <= frame && frame < hold.to)
+        command.*hold.direction = true;
+    state = world.update(command, 1.f / 60);
     if (frame == expected->frame) {
+      const sf::Vector2f ball = world.getBall().getPosition();
       CAPTURE(frame);
       // Rounding depends on the compiler, and bounces amplify it
-      CHECK(state.ballPosition.x == Catch::Approx(expected->x).margin(1));
-      CHECK(state.ballPosition.y == Catch::Approx(expected->y).margin(1));
+      CHECK(ball.x == Catch::Approx(expected->x).margin(1));
+      CHECK(ball.y == Catch::Approx(expected->y).margin(1));
       ++expected;
     }
   }
+  CHECK(state == World::State::LEFT_LOST);
 }

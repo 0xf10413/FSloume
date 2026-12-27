@@ -227,6 +227,7 @@ target_sources(
     game/entities/shockwave.cpp
     game/entities/slime.cpp
     game/render/world_renderer.cpp
+    game/sim/world.cpp
     game/tools/controls.cpp
     game/tools/ia.cpp
     game/tools/input.cpp
@@ -237,9 +238,7 @@ target_sources(
     game/ui/counter.cpp
     game/ui/menu.cpp
     game/ui/target.cpp
-    game/board.cpp
     game/rc_manager.cpp
-    game/render_board.cpp
     game/sloume_game.cpp
 )
 
@@ -274,7 +273,6 @@ target_link_libraries(
 add_executable(
     test
     tests/all_tests.cpp
-    tests/headless.cpp
     tests/replay.cpp
     tests/utils/collideCircleWithPoint.cpp
     tests/utils/collideTwoCircles.cpp
@@ -314,5 +312,5 @@ target_link_libraries(
 endif()
 
 # TODO: clang-format target?
-# TODO: python bindings?
+# TODO: python bindings, on top of World
 # TODO: valgrind/gcov/cgdb integration?

@@ -1,9 +1,9 @@
-#include "board.h"
-#include "tools/controls.h"
+#include "sim/world.h"
+#include "config.h"
 #include "tools/ia.h"
 #include "tools/utils.h"
 
-Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
+World::World() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
   m_leftSlime.reinit();
   m_leftSlime.setX(CG::WIDTH / 4);
   m_leftSlime.setY(CG::HEIGHT);
@@ -27,8 +27,8 @@ Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
   m_net.setPosition(CG::WIDTH / 2, CG::HEIGHT - CG::NET_HEIGHT / 2);
 }
 
-Board::GameState Board::update(const Input &input, float dt) {
-  m_leftSlime.prepareMove(readCommand(input, true, m_leftSlime.getPosition()));
+World::State World::update(const Command &left, float dt) {
+  m_leftSlime.prepareMove(left);
   IA(IA::Difficulty::NORMAL)
       .interact(m_rightSlime, m_ball, m_dangerPt, m_shockwave);
 
@@ -54,37 +54,22 @@ Board::GameState Board::update(const Input &input, float dt) {
 
   internalUpdate(dt, false);
 
-  GameState state;
-  state.ballPosition = m_ball.getPosition();
-  state.ballSpeed = m_ball.getSpeed();
-  state.leftSlimePosition = m_leftSlime.getPosition();
-  state.leftSlimeSpeed = m_leftSlime.getSpeed();
-  state.rightSlimePosition = m_rightSlime.getPosition();
-  state.rightSlimeSpeed = m_rightSlime.getSpeed();
-
-  if (m_ball.getOnGround()) {
-    if (m_ball.getPosition().x <= CG::WIDTH / 2) {
-      std::cout << "Player 1 lost!" << std::endl;
-      state.victoryState = GameVictoryState::PLAYER1_LOST;
-    } else {
-      std::cout << "Player 2 lost!" << std::endl;
-      state.victoryState = GameVictoryState::PLAYER2_LOST;
-    }
-  } else {
-    state.victoryState = GameVictoryState::PLAYING;
-  }
-
-  return state;
+  if (!m_ball.getOnGround())
+    return State::PLAYING;
+  return m_ball.getPosition().x <= CG::WIDTH / 2 ? State::LEFT_LOST
+                                                 : State::RIGHT_LOST;
 }
 
-void Board::internalUpdate(float dt, bool fakeUpdate) {
+const Ball &World::getBall() const { return m_ball; }
+
+void World::internalUpdate(float dt, bool fakeUpdate) {
   collide(dt);
   m_leftSlime.move(dt, fakeUpdate);
   m_rightSlime.move(dt, fakeUpdate);
   m_ball.move(dt);
 }
 
-void Board::collide(float dt) {
+void World::collide(float dt) {
   /* Left slime and ball */
   float t = collideTwoCircles(m_leftSlime.getPosition(), CG::SLIME_HEIGHT,
                               m_leftSlime.getSpeed(), m_ball.getPosition(),
@@ -142,16 +127,4 @@ void Board::collide(float dt) {
       speed.y = copysignf(speed.y, bounce.y);
     m_ball.setSpeed(speed);
   }
-}
-
-void Board::render(sf::RenderTexture &renderTexture) {
-  renderTexture.clear();
-
-  m_renderer.draw(renderTexture, m_leftSlime, m_ball.getPosition());
-  m_renderer.draw(renderTexture, m_rightSlime, m_ball.getPosition());
-  m_renderer.draw(renderTexture, m_net);
-  m_renderer.draw(renderTexture, m_ball);
-  m_renderer.drawDangerPoint(renderTexture, m_dangerPt);
-
-  renderTexture.display();
 }

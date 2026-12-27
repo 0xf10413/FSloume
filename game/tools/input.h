@@ -15,14 +15,6 @@ public:
 
   void process(const sf::Event &e);
 
-  /**
-   * @brief Update internal map from a string
-   * Given a string (like "UP,DOWN,LEFT"), update as if only these key were
-   * pressed.
-   * @param s Comma-separated list of keys
-   */
-  void process(const std::string &s);
-
   bool isKeyDown(sf::Keyboard::Key i) const;
   bool isTouchDown() const;
   std::vector<sf::Vector2f> whereAreTouch() const;
