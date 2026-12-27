@@ -24,7 +24,7 @@ bool Slime::jump() {
   m_onGround = false;
   m_vy -= CG::SLIME_JUMP_SPEED;
   m_movingv_status = MovingVStatus::JUMPING_WAIT;
-  m_moving_timer[2].restart();
+  m_moving_timer[2] = 0;
   return true;
 }
 
@@ -143,8 +143,7 @@ void Slime::prepareMove(const Input &input) {
       case MovingHStatus::MOVING:
         break;
       case MovingHStatus::MOVING_WAIT:
-        if (m_onGround && m_moving_timer[i].getElapsedTime().asSeconds() <
-                              CG::SLIME_TIME_BOOST)
+        if (m_onGround && m_moving_timer[i] < CG::SLIME_TIME_BOOST)
           m_movingh_status[i] = MovingHStatus::MOVING_FAST;
         break;
       case MovingHStatus::MOVING_FAST:
@@ -158,11 +157,10 @@ void Slime::prepareMove(const Input &input) {
         break;
       case MovingHStatus::MOVING:
         m_movingh_status[i] = MovingHStatus::MOVING_WAIT;
-        m_moving_timer[i].restart();
+        m_moving_timer[i] = 0;
         break;
       case MovingHStatus::MOVING_WAIT:
-        if (m_moving_timer[i].getElapsedTime().asSeconds() >=
-            CG::SLIME_TIME_BOOST)
+        if (m_moving_timer[i] >= CG::SLIME_TIME_BOOST)
           m_movingh_status[i] = MovingHStatus::STOPPED;
         break;
       case MovingHStatus::MOVING_FAST:
@@ -269,6 +267,11 @@ void Slime::prepareMove(const Input &input) {
 }
 
 void Slime::move(float dt, const Ball &b, bool fake) {
+  /* Les pas simulés (prédiction) ne font pas avancer le temps */
+  if (!fake)
+    for (float &timer : m_moving_timer)
+      timer += dt;
+
   /* Déplacement avec la vitesse */
   m_x += dt * m_vx;
   m_y += dt * m_vy;
@@ -316,8 +319,7 @@ bool Slime::lockedRetreat() {
 }
 
 bool Slime::doubleJump() {
-  if (m_moving_timer[2].getElapsedTime().asSeconds() >
-          CG::SLIME_DOUBLE_JUMP_TIME &&
+  if (m_moving_timer[2] > CG::SLIME_DOUBLE_JUMP_TIME &&
       m_movingv_status == MovingVStatus::JUMPING_WAIT) {
     m_vy -= CG::SLIME_JUMP_SPEED;
     m_movingv_status = MovingVStatus::DOUBLE_JUMPING;
@@ -365,6 +367,8 @@ void Slime::reinit() {
   m_movingh_status[0] = MovingHStatus::STOPPED;
   m_movingh_status[1] = MovingHStatus::STOPPED;
   m_movingv_status = MovingVStatus::STOPPED;
+  for (float &timer : m_moving_timer)
+    timer = 0;
   MovingEntity::reinit();
 }
 

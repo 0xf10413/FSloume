@@ -37,7 +37,9 @@ private:
   MovingVStatus m_movingv_status,
       m_prev_movingv_status; // Statut du déplacement vertical
   float m_apec;              // Plus haute altitude lors du dernier saut
-  sf::Clock m_moving_timer[3];
+  // Simulated seconds since each timer was last reset: left key released, right
+  // key released, last jump. Advanced by move(), never by predicted steps.
+  float m_moving_timer[3];
   int m_victories;
   bool m_shockwave_ready; // une onde de choc en attente
   sf::FloatRect m_clamp;

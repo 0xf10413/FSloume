@@ -20,3 +20,6 @@ compile_commands.json
 
 # Python stuff
 *.pyc
+
+# graphify output
+graphify-out/
