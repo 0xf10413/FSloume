@@ -1,5 +1,6 @@
 #include "sloume_game.h"
 #include "config.h"
+#include "tools/controls.h"
 #include "tools/ia.h"
 #include "tools/utils.h"
 #include <cassert>
@@ -34,9 +35,6 @@ SloumeGame::SloumeGame()
   m_pause_menu = std::make_unique<Menu>(*m_font, CG::MENU_BG_COLOR);
   sf::Vector2f margins{(float)CG::WIDTH / 20, (float)CG::HEIGHT / 20};
   sf::Vector2f paddings{(float)CG::WIDTH / 40, (float)CG::HEIGHT / 40};
-
-  m_rSlime.setMainCharacter(false);
-  m_bSlime.setMainCharacter(true);
 
   m_lScore.setFont(m_font.get());
   m_rScore.setFont(m_font.get());
@@ -192,8 +190,10 @@ int SloumeGame::mainLoop() {
       // GameMode::ONE_PLAYER
       //   || m_game_mode == GameMode::TEST)
       {
-        m_bSlime.prepareMove(m_input);
-        m_rSlime.prepareMove(m_input);
+        m_bSlime.prepareMove(
+            readCommand(m_input, true, m_bSlime.getPosition()));
+        m_rSlime.prepareMove(
+            readCommand(m_input, false, m_rSlime.getPosition()));
       }
 
       m_bSlime.pushState();

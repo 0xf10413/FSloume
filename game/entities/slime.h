@@ -1,9 +1,9 @@
 #pragma once
 
 #include "ball.h"
+#include "command.h"
 #include "config.h"
 #include "eye.h"
-#include "tools/input.h"
 #include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>
 
@@ -31,7 +31,6 @@ private:
   Eye m_eye;
   bool m_alignLeft;
   bool m_lost;
-  bool m_main_character; // Qui a les contrôles en 1j sur android ?
   MovingHStatus
       m_movingh_status[2]; // Statut du déplacement à gauche et à droite
   MovingVStatus m_movingv_status,
@@ -59,15 +58,11 @@ public:
   Slime(bool isLeft);
 
   void forceShock();
-  void prepareMove(const Input &input); // Enregistre les vitesses demandées
+  void prepareMove(const Command &command); // Enregistre les vitesses demandées
   void move(float dt, const Ball &b, bool fake = false);
 
   bool fetchShockwave(); // récupérer l'onde de choc si elle est prête
   bool lockedRetreat();  // est-on sous le coup d'une onde de choc ?
-
-  bool touched(float x, float y); // A-t-on posé le doigt dessus ?
-  void setMainCharacter(bool main_character);
-  void toggleMainCharacter();
 
   /* Positionnement du centre d'inertie */
   void setX(float nx);

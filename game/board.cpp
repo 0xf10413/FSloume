@@ -1,11 +1,9 @@
 #include "board.h"
+#include "tools/controls.h"
 #include "tools/ia.h"
 #include "tools/utils.h"
 
 Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
-  m_leftSlime.setMainCharacter(true);
-  m_rightSlime.setMainCharacter(false);
-
   m_leftSlime.reinit();
   m_leftSlime.setX(CG::WIDTH / 4);
   m_leftSlime.setY(CG::HEIGHT);
@@ -31,10 +29,9 @@ Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
 }
 
 Board::GameState Board::update(const Input &input, float dt) {
-  m_leftSlime.prepareMove(input);
+  m_leftSlime.prepareMove(readCommand(input, true, m_leftSlime.getPosition()));
   IA(IA::Difficulty::NORMAL)
       .interact(m_rightSlime, m_ball, m_dangerPt.getPosition(), m_shockwave);
-  // m_rightSlime.prepareMove(input);
 
   m_leftSlime.pushState();
   m_rightSlime.pushState();

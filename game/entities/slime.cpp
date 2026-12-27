@@ -4,7 +4,6 @@
 
 Slime::Slime(bool alignLeft)
     : MovingEntity(), m_eye(alignLeft), m_alignLeft(alignLeft), m_lost(false),
-      m_main_character(false),
       m_movingh_status{MovingHStatus::STOPPED, MovingHStatus::STOPPED},
       m_movingv_status(), m_prev_movingv_status(), m_apec(0), m_moving_timer{},
       m_victories(0), m_shockwave_ready(false), m_clamp() {
@@ -74,64 +73,13 @@ bool Slime::groundPound() {
   return true;
 }
 
-void Slime::prepareMove(const Input &input) {
-  /* Mise à jour des vitesses en fonction de l'input */
+void Slime::prepareMove(const Command &command) {
   Direction dirh = Direction::NONE;
   Direction dirv = Direction::NONE;
-#ifndef F_CONFIG_ANDROID
-  if (!m_alignLeft) {
-    if (input.isKeyDown(sf::Keyboard::Key::Up) &&
-        !input.isKeyDown(sf::Keyboard::Key::Down))
-      dirv = UP;
-    if (input.isKeyDown(sf::Keyboard::Key::Down) &&
-        !input.isKeyDown(sf::Keyboard::Key::Up))
-      dirv = DOWN;
-    if (input.isKeyDown(sf::Keyboard::Key::Left) &&
-        !input.isKeyDown(sf::Keyboard::Key::Right))
-      dirh = LEFT;
-    else if (input.isKeyDown(sf::Keyboard::Key::Right) &&
-             !input.isKeyDown(sf::Keyboard::Key::Left))
-      dirh = RIGHT;
-  } else {
-    if (input.isKeyDown(sf::Keyboard::Key::W) &&
-        !input.isKeyDown(sf::Keyboard::Key::S))
-      dirv = UP;
-    else if (input.isKeyDown(sf::Keyboard::Key::S) &&
-             !input.isKeyDown(sf::Keyboard::Key::W))
-      dirv = DOWN;
-    if (input.isKeyDown(sf::Keyboard::Key::A) &&
-        !input.isKeyDown(sf::Keyboard::Key::D))
-      dirh = LEFT;
-    else if (input.isKeyDown(sf::Keyboard::Key::D) &&
-             !input.isKeyDown(sf::Keyboard::Key::A))
-      dirh = RIGHT;
-  }
-#else
-  /* Version android */
-  if (m_main_character && input.isTouchDown()) {
-    std::vector<sf::Vector2f> touchDowns = input.whereAreTouch();
-    for (const auto &v : touchDowns) {
-      if (std::abs(v.x - m_x) >= 2.) // évite les vibrations
-      {
-        if (v.y * 2 > CG::HEIGHT) {
-          if (v.x < CG::WIDTH / 2)
-            dirh = LEFT;
-          else if (v.x > CG::WIDTH / 2)
-            dirh = RIGHT;
-        } else
-          dirv = UP;
-      }
-    }
-    /* Si aucun saut n'a été demandé, on regarde si une annulation est demandée
-     */
-    if (dirv != UP)
-      for (const auto &v : touchDowns)
-        if (std::abs(v.x - m_x) <= CG::SLIME_WIDTH / 2 && v.y >= m_y) {
-          dirv = DOWN;
-          dirh = NONE;
-        }
-  }
-#endif
+  if (command.left != command.right)
+    dirh = command.left ? LEFT : RIGHT;
+  if (command.up != command.down)
+    dirv = command.up ? UP : DOWN;
 
   /* Màj de la machine à états horizontale */
   for (int i = 0; i < 2; ++i) {
@@ -375,17 +323,6 @@ void Slime::reinit() {
 void Slime::draw(sf::RenderTexture &w) const {
   w.draw(m_sprite);
   m_eye.draw(w);
-}
-
-void Slime::setMainCharacter(bool main_character) {
-  m_main_character = main_character;
-}
-
-void Slime::toggleMainCharacter() { m_main_character = !m_main_character; }
-
-bool Slime::touched(float x, float y) {
-  return std::abs(m_x - x) <= CG::SLIME_WIDTH / 2. && m_y >= y &&
-         m_y - CG::SLIME_HEIGHT <= y;
 }
 
 void Slime::stopX() { m_vx = 0; }

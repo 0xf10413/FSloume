@@ -225,6 +225,7 @@ target_sources(
     game/entities/path.cpp
     game/entities/shockwave.cpp
     game/entities/slime.cpp
+    game/tools/controls.cpp
     game/tools/ia.cpp
     game/tools/input.cpp
     game/tools/unique_drawable.cpp
