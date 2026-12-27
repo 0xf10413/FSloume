@@ -1,0 +1,34 @@
+name: Check format
+on:
+  pull_request: {}
+  push:
+    branches:
+    - 'master'
+
+concurrency:
+  group: ${{ gitea.workflow }}-${{ gitea.ref }}
+  cancel-in-progress: false
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    container:
+      image: gitea/runner-images:ubuntu-24.04
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # renovate: datasource=github-releases depName=astral-sh/uv
+          version: "0.13.13"
+
+      # Pinned, as the output changes between major versions
+      - name: Check format
+        env:
+          # renovate: datasource=pypi depName=clang-format
+          CLANG_FORMAT_VERSION: "19.1.7"
+        run: |
+          uv tool install "clang-format==${CLANG_FORMAT_VERSION}"
+          git ls-files -z '*.cpp' '*.h' | xargs -0 "$(uv tool dir --bin)/clang-format" --dry-run --Werror --verbose

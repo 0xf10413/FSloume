@@ -1,5 +1,5 @@
-#include "config.h"
 #include "ball.h"
+#include "config.h"
 #include "rc_manager.h"
 
 Ball::Ball()

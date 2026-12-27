@@ -21,12 +21,10 @@ Tests are also built at the same time, you can run them via:
 
 ## Formatting code
 
-Keep the code formatted! Here's how to trigger it manually.
+Keep the code formatted! The CI checks it. Here's how to trigger it manually.
 
 ```bash
-for file in game/{**/*,*}{.cpp,.h} tests/{**/*,*}.cpp; do
-  clang-format -i $file
-done
+git ls-files '*.cpp' '*.h' | xargs clang-format -i
 ```
 
 ## Clang completion
