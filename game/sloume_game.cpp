@@ -85,7 +85,6 @@ void SloumeGame::rebuildGame() {
   m_ball.clampTo(
       sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
 
-  m_net.reinit();
   m_net.setPosition(CG::WIDTH / 2, CG::HEIGHT - CG::NET_HEIGHT / 2);
 
   m_lScore.setPosition(0, 0);
@@ -206,8 +205,9 @@ int SloumeGame::mainLoop() {
       }
 
       m_dangerpt.setPosition({-100, -100});
+      m_ball.clearPath();
       for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
-        m_ball.updatePath(i);
+        m_ball.extendPath();
         if (!m_ball.getOnGround() || m_game_mode == GameMode::TEST) {
           collide(eps, true);
           m_ball.move(eps);
@@ -302,8 +302,8 @@ int SloumeGame::mainLoop() {
     m_background.draw(renderTexture);
     m_bSlime.draw(renderTexture);
     m_rSlime.draw(renderTexture);
-    m_net.draw(renderTexture);
-    m_ball.draw(renderTexture);
+    m_renderer.draw(renderTexture, m_net);
+    m_renderer.draw(renderTexture, m_ball);
     m_shockwaves[0].draw(renderTexture);
     m_shockwaves[1].draw(renderTexture);
     draw(m_pgenerator);

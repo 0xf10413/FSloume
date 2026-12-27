@@ -1,18 +1,12 @@
 #pragma once
 
-#include "config.h"
-#include "tools/unique_drawable.h"
-#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/Rect.hpp>
 
-class Net : public MovingEntity {
+class Net {
 private:
-  virtual void updateSprite() override;
+  sf::Vector2f m_position; // Centre du filet
 
 public:
-  Net();
-  void setX(float x);
-  void setY(float y);
   void setPosition(float x, float y);
   sf::FloatRect getBox() const;
-  sf::Vector2f getPosition() const;
 };

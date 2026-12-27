@@ -220,14 +220,15 @@ target_sources(
     sloume
     PRIVATE
     game/entities/ball.cpp
+    game/entities/body.cpp
     game/entities/cloudzone.cpp
     game/entities/dangerpt.cpp
     game/entities/eye.cpp
     game/entities/net.cpp
     game/entities/particlegenerator.cpp
-    game/entities/path.cpp
     game/entities/shockwave.cpp
     game/entities/slime.cpp
+    game/render/world_renderer.cpp
     game/tools/controls.cpp
     game/tools/ia.cpp
     game/tools/input.cpp

@@ -1,22 +1,10 @@
 #include "ball.h"
 #include "config.h"
-#include "rc_manager.h"
+#include <algorithm>
 
-Ball::Ball()
-    : MovingEntity(), m_clamp(), m_path(CG::BALL_ANTICIPATION, sf::Color::Red) {
-  m_texture = ResourceManager::getTexture("ball");
-  m_sprite.setTexture(*m_texture.get(), true);
-}
+void Ball::setX(float x) { m_x = x; }
 
-void Ball::setX(float x) {
-  m_x = x;
-  updateSprite();
-}
-
-void Ball::setY(float y) {
-  m_y = y;
-  updateSprite();
-}
+void Ball::setY(float y) { m_y = y; }
 
 void Ball::clampTo(const sf::FloatRect &clamp) { m_clamp = clamp; }
 
@@ -53,13 +41,6 @@ void Ball::move(float dt) {
     m_vy = -m_vy * CG::BALL_ELASTICITY;
     m_onGround = true;
   }
-
-  updateSprite();
-}
-
-void Ball::updateSprite() {
-  m_sprite.setPosition(
-      sf::Vector2f(m_x - (float)CG::BALL_RADIUS, m_y - (float)CG::BALL_RADIUS));
 }
 
 sf::Vector2f Ball::getPosition() const { return {m_x, m_y}; }
@@ -71,9 +52,18 @@ void Ball::setSpeed(const sf::Vector2f &v) {
   m_vy = v.y;
 }
 
-void Ball::draw(sf::RenderTexture &w) const {
-  m_path.draw(w);
-  w.draw(m_sprite);
-}
+void Ball::clearPath() { m_path.clear(); }
 
-void Ball::updatePath(int i) { m_path.setPosition(i, m_x, m_y); }
+void Ball::extendPath() { m_path.push_back(getPosition()); }
+
+const std::vector<sf::Vector2f> &Ball::getPath() const { return m_path; }
+
+bool Ball::traverseGame() const {
+  if (m_path.empty())
+    return false;
+  const float middle = CG::WIDTH / 2;
+  const bool at_left = m_path.front().x <= middle;
+  return std::any_of(m_path.begin(), m_path.end(), [=](sf::Vector2f p) {
+    return at_left ? p.x > middle : p.x < middle;
+  });
+}

@@ -7,6 +7,7 @@
 #include "entities/net.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
+#include "render/world_renderer.h"
 
 #include "tools/input.h"
 
@@ -49,6 +50,8 @@ private:
 
   // A shockwave. Currently mostly unused.
   ShockWave m_shockwave;
+
+  WorldRenderer m_renderer;
 
   /**
    * @brief Performs an update of all the states after a collision.

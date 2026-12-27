@@ -24,7 +24,6 @@ Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
   m_ball.clampTo(
       sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
 
-  m_net.reinit();
   m_net.setPosition(CG::WIDTH / 2, CG::HEIGHT - CG::NET_HEIGHT / 2);
 }
 
@@ -39,9 +38,10 @@ Board::GameState Board::update(const Input &input, float dt) {
 
   // Run the simulation and update the dangerpoint
   m_dangerPt.setPosition({-100, -100});
+  m_ball.clearPath();
   for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
     internalUpdate(dt, true);
-    m_ball.updatePath(i);
+    m_ball.extendPath();
     if (m_ball.getOnGround()) {
       m_dangerPt.setPosition(m_ball.getPosition());
       break;
@@ -149,8 +149,8 @@ void Board::render(sf::RenderTexture &renderTexture) {
 
   m_leftSlime.draw(renderTexture);
   m_rightSlime.draw(renderTexture);
-  m_net.draw(renderTexture);
-  m_ball.draw(renderTexture);
+  m_renderer.draw(renderTexture, m_net);
+  m_renderer.draw(renderTexture, m_ball);
   m_dangerPt.draw(renderTexture);
 
   renderTexture.display();

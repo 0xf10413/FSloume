@@ -8,6 +8,7 @@
 #include "entities/net.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
+#include "render/world_renderer.h"
 #include "tools/input.h"
 #include "ui/background.h"
 #include "ui/counter.h"
@@ -44,6 +45,7 @@ private:
   DangerPoint m_dangerpt;
   ShockWave m_shockwaves[2];
   ParticleGenerator m_pgenerator;
+  WorldRenderer m_renderer;
 
   void collide(float dt,
                bool fake = false); // Calcul des collisions et des vitesses
