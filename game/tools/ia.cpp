@@ -1,10 +1,3 @@
-/*
- * ia.cpp
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
 #include "tools/ia.h"
 #include "config.h"
 

@@ -1,10 +1,3 @@
-/*
- * particlegenerator.cpp
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
 #include "entities/particlegenerator.h"
 #include "config.h"
 #include "rc_manager.h"

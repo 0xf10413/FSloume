@@ -1,10 +1,3 @@
-/*
- * cloud.cpp
- * Copyright (C) 2017 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
 #include "entities/cloudzone.h"
 #include "config.h"
 #include <random>

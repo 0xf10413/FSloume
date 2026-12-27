@@ -1,10 +1,3 @@
-/*
- * shockwave.cpp
- * Copyright (C) 2018 flo <flo@knightknight>
- *
- * Distributed under terms of the MIT license.
- */
-
 #include "entities/shockwave.h"
 #include "config.h"
 #include "rc_manager.h"

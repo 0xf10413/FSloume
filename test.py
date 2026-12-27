@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Copyright flo <flo@knightknight>
-# Distributed under terms of the MIT license.
 import libsloume_game as sloume
 import itertools as it
 import random
