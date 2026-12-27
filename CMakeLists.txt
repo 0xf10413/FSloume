@@ -240,7 +240,6 @@ target_sources(
     game/board.cpp
     game/rc_manager.cpp
     game/render_board.cpp
-    game/sloume_application.cpp
     game/sloume_game.cpp
 )
 
