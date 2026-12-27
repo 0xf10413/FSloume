@@ -30,20 +30,20 @@ Board::Board() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
 Board::GameState Board::update(const Input &input, float dt) {
   m_leftSlime.prepareMove(readCommand(input, true, m_leftSlime.getPosition()));
   IA(IA::Difficulty::NORMAL)
-      .interact(m_rightSlime, m_ball, m_dangerPt.getPosition(), m_shockwave);
+      .interact(m_rightSlime, m_ball, m_dangerPt, m_shockwave);
 
   m_leftSlime.pushState();
   m_rightSlime.pushState();
   m_ball.pushState();
 
   // Run the simulation and update the dangerpoint
-  m_dangerPt.setPosition({-100, -100});
+  m_dangerPt = {-100, -100};
   m_ball.clearPath();
   for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
     internalUpdate(dt, true);
     m_ball.extendPath();
     if (m_ball.getOnGround()) {
-      m_dangerPt.setPosition(m_ball.getPosition());
+      m_dangerPt = m_ball.getPosition();
       break;
     }
   }
@@ -151,7 +151,7 @@ void Board::render(sf::RenderTexture &renderTexture) {
   m_rightSlime.draw(renderTexture);
   m_renderer.draw(renderTexture, m_net);
   m_renderer.draw(renderTexture, m_ball);
-  m_dangerPt.draw(renderTexture);
+  m_renderer.drawDangerPoint(renderTexture, m_dangerPt);
 
   renderTexture.display();
 }

@@ -4,8 +4,8 @@
 #include <array>
 
 #include "entities/ball.h"
-#include "entities/dangerpt.h"
 #include "entities/net.h"
+#include "entities/particlegenerator.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
 #include "render/world_renderer.h"
@@ -42,7 +42,7 @@ private:
   std::unique_ptr<sf::Text> m_gameOverText;
   std::array<Target, 10> m_targets;
 
-  DangerPoint m_dangerpt;
+  sf::Vector2f m_dangerpt;
   ShockWave m_shockwaves[2];
   ParticleGenerator m_pgenerator;
   WorldRenderer m_renderer;

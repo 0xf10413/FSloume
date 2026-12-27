@@ -3,7 +3,6 @@
 #include <SFML/Graphics/RenderTexture.hpp>
 
 #include "entities/ball.h"
-#include "entities/dangerpt.h"
 #include "entities/net.h"
 #include "entities/shockwave.h"
 #include "entities/slime.h"
@@ -46,7 +45,7 @@ private:
   Net m_net;
 
   // A danger point when the ball is about to reach the ground
-  DangerPoint m_dangerPt;
+  sf::Vector2f m_dangerPt;
 
   // A shockwave. Currently mostly unused.
   ShockWave m_shockwave;

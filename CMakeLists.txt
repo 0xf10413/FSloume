@@ -222,7 +222,6 @@ target_sources(
     game/entities/ball.cpp
     game/entities/body.cpp
     game/entities/cloudzone.cpp
-    game/entities/dangerpt.cpp
     game/entities/eye.cpp
     game/entities/net.cpp
     game/entities/particlegenerator.cpp

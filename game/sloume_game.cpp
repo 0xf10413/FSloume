@@ -204,7 +204,7 @@ int SloumeGame::mainLoop() {
         m_rSlime.stopX();
       }
 
-      m_dangerpt.setPosition({-100, -100});
+      m_dangerpt = {-100, -100};
       m_ball.clearPath();
       for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
         m_ball.extendPath();
@@ -212,13 +212,13 @@ int SloumeGame::mainLoop() {
           collide(eps, true);
           m_ball.move(eps);
           // IA(IA::Difficulty::TOO_EASY).interact(m_bSlime, m_ball,
-          // m_dangerpt.getPosition());
+          // m_dangerpt);
           // IA(IA::Difficulty::TOO_EASY).interact(m_rSlime, m_ball,
-          // m_dangerpt.getPosition());
+          // m_dangerpt);
           m_bSlime.move(eps, m_ball, true);
           m_rSlime.move(eps, m_ball, true);
         } else {
-          m_dangerpt.setPosition(m_ball.getPosition());
+          m_dangerpt = m_ball.getPosition();
         }
       }
 
@@ -229,16 +229,13 @@ int SloumeGame::mainLoop() {
       /* Action IA */
       if (m_game_mode == GameMode::TITLE) {
         IA(IA::Difficulty::NORMAL)
-            .interact(m_bSlime, m_ball, m_dangerpt.getPosition(),
-                      m_shockwaves[1]);
+            .interact(m_bSlime, m_ball, m_dangerpt, m_shockwaves[1]);
         IA(IA::Difficulty::HARD)
-            .interact(m_rSlime, m_ball, m_dangerpt.getPosition(),
-                      m_shockwaves[0]);
+            .interact(m_rSlime, m_ball, m_dangerpt, m_shockwaves[0]);
       }
       if (m_game_mode == GameMode::ONE_PLAYER) {
         IA(IA::Difficulty::EASY)
-            .interact(m_rSlime, m_ball, m_dangerpt.getPosition(),
-                      m_shockwaves[0]);
+            .interact(m_rSlime, m_ball, m_dangerpt, m_shockwaves[0]);
       }
 
       collide(eps);
@@ -304,8 +301,8 @@ int SloumeGame::mainLoop() {
     m_rSlime.draw(renderTexture);
     m_renderer.draw(renderTexture, m_net);
     m_renderer.draw(renderTexture, m_ball);
-    m_shockwaves[0].draw(renderTexture);
-    m_shockwaves[1].draw(renderTexture);
+    m_renderer.draw(renderTexture, m_shockwaves[0]);
+    m_renderer.draw(renderTexture, m_shockwaves[1]);
     draw(m_pgenerator);
 
     if (m_branch_mode != BranchMode::PLAYING)
@@ -326,7 +323,7 @@ int SloumeGame::mainLoop() {
     for (auto &target : m_targets)
       target.draw(renderTexture);
     // if (m_game_mode != GameMode::TEST)
-    m_dangerpt.draw(renderTexture);
+    m_renderer.drawDangerPoint(renderTexture, m_dangerpt);
 
     draw(sf::Sprite(renderTexture.getTexture()));
     renderTexture.display();

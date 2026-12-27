@@ -4,7 +4,10 @@
 
 WorldRenderer::WorldRenderer()
     : m_ballTexture(ResourceManager::getTexture("ball")),
-      m_netTexture(ResourceManager::getTexture("net")) {}
+      m_netTexture(ResourceManager::getTexture("net")),
+      m_dangerPointTexture(ResourceManager::getTexture("danger_pt")),
+      m_leftShockwaveTexture(ResourceManager::getTexture("rShockwave")),
+      m_rightShockwaveTexture(ResourceManager::getTexture("bShockwave")) {}
 
 void WorldRenderer::draw(sf::RenderTexture &w, const Net &net) const {
   sf::Sprite sprite(*m_netTexture);
@@ -18,6 +21,23 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Ball &ball) const {
   const float radius = CG::BALL_RADIUS;
   sf::Sprite sprite(*m_ballTexture);
   sprite.setPosition(ball.getPosition() - sf::Vector2f(radius, radius));
+  w.draw(sprite);
+}
+
+void WorldRenderer::draw(sf::RenderTexture &w,
+                         const ShockWave &shockwave) const {
+  sf::Sprite sprite(shockwave.isGoingRight() ? *m_rightShockwaveTexture
+                                             : *m_leftShockwaveTexture);
+  sprite.setPosition(
+      shockwave.getPosition() -
+      sf::Vector2f(CG::SHOCKWAVE_WIDTH / 2, CG::SHOCKWAVE_HEIGHT));
+  w.draw(sprite);
+}
+
+void WorldRenderer::drawDangerPoint(sf::RenderTexture &w,
+                                    sf::Vector2f position) const {
+  sf::Sprite sprite(*m_dangerPointTexture);
+  sprite.setPosition(position - sf::Vector2f(CG::BALL_RADIUS, CG::BALL_RADIUS));
   w.draw(sprite);
 }
 
