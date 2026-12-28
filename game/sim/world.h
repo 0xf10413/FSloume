@@ -1,8 +1,8 @@
 #pragma once
 
+#include "sim/ai.h"
 #include "sim/ball.h"
 #include "sim/command.h"
-#include "sim/ia.h"
 #include "sim/net.h"
 #include "sim/shockwave.h"
 #include "sim/slime.h"
@@ -20,7 +20,7 @@ public:
   /// Who plays the point, and whether it can end
   struct Settings {
     // DISABLED leaves the slime to a human
-    IA::Difficulty leftAI = IA::DISABLED, rightAI = IA::DISABLED;
+    AI::Difficulty leftAI = AI::DISABLED, rightAI = AI::DISABLED;
     // The ball may touch the ground, nobody ever loses
     bool endless = false;
   };

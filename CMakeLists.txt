@@ -217,7 +217,7 @@ target_sources(
     game/sim/ball.cpp
     game/sim/body.cpp
     game/sim/geometry.cpp
-    game/sim/ia.cpp
+    game/sim/ai.cpp
     game/sim/net.cpp
     game/sim/shockwave.cpp
     game/sim/slime.cpp
@@ -299,7 +299,7 @@ add_executable(
     tests/utils/collideCircleWithPoint.cpp
     tests/utils/collideTwoCircles.cpp
     tests/utils/collideTwoSegments.cpp
-    tests/utils/isTriangleDirect.cpp
+    tests/utils/isTrianglePositive.cpp
     tests/utils/sf_vector2f_extension.cpp
 )
 target_compile_options(

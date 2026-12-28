@@ -56,11 +56,11 @@ void SloumeGame::rebuildGame() {
   World::Settings settings;
   switch (m_game_mode) {
   case GameMode::TITLE:
-    settings.leftAI = IA::NORMAL;
-    settings.rightAI = IA::HARD;
+    settings.leftAI = AI::NORMAL;
+    settings.rightAI = AI::HARD;
     break;
   case GameMode::ONE_PLAYER:
-    settings.rightAI = IA::EASY;
+    settings.rightAI = AI::EASY;
     break;
   case GameMode::TWO_PLAYERS:
     break;

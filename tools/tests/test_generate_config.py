@@ -84,8 +84,8 @@ constinit float Config::SOME_DEPEND_VARIABLE;
 
 def test_generate_config(tmp_path: pathlib.Path) -> None:
     ini_config_path = tmp_path / "config.toml"
-    output_header_path = tmp_path / "ouptut.h"
-    output_source_path = tmp_path / "ouptut.cpp"
+    output_header_path = tmp_path / "output.h"
+    output_source_path = tmp_path / "output.cpp"
 
     with open(ini_config_path, "w") as f:
         f.write(BASIC_TOML_CONFIG_FILE)

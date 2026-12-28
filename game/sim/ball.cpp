@@ -58,7 +58,7 @@ void Ball::extendPath() { m_path.push_back(getPosition()); }
 
 const std::vector<sf::Vector2f> &Ball::getPath() const { return m_path; }
 
-bool Ball::traverseGame() const {
+bool Ball::changesSide() const {
   if (m_path.empty())
     return false;
   const float middle = CG::WIDTH / 2;

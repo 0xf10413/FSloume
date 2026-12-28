@@ -20,11 +20,11 @@ from typing import TextIO
 MAX_BYTES_PER_ARRAY = 4000
 
 # How many bytes per line in the C array.
-# This is purely aestetic.
+# This is purely aesthetic.
 MAX_BYTES_PER_LINE = 5
 
 # Indentation level for the C arrays and lines.
-# This is purely aestetic.
+# This is purely aesthetic.
 INDENT = " " * 4
 
 ### End of hardcoded settings ###
@@ -125,7 +125,7 @@ def cppify(rc_folder: str, output_folder: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Transform ressource files into C arrays"
+        description="Transform resource files into C arrays"
     )
     parser.add_argument("input_folder")
     parser.add_argument("output_folder")

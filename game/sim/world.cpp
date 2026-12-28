@@ -31,15 +31,15 @@ World::State World::update(const Command &left, const Command &right,
                            float dt) {
   m_hits.clear();
 
-  m_leftSlime.prepareMove(m_settings.leftAI == IA::DISABLED ? left : Command{});
-  m_rightSlime.prepareMove(m_settings.rightAI == IA::DISABLED ? right
+  m_leftSlime.prepareMove(m_settings.leftAI == AI::DISABLED ? left : Command{});
+  m_rightSlime.prepareMove(m_settings.rightAI == AI::DISABLED ? right
                                                               : Command{});
 
   predict(dt);
 
-  IA(m_settings.leftAI)
+  AI(m_settings.leftAI)
       .interact(m_leftSlime, m_ball, m_dangerPt, m_rightShockwave);
-  IA(m_settings.rightAI)
+  AI(m_settings.rightAI)
       .interact(m_rightSlime, m_ball, m_dangerPt, m_leftShockwave);
 
   collide(dt, false);
@@ -77,7 +77,7 @@ void World::predict(float dt) {
   m_ball.pushState();
 
   // Between two AIs, predict as if the slimes stood still
-  if (m_settings.leftAI != IA::DISABLED && m_settings.rightAI != IA::DISABLED) {
+  if (m_settings.leftAI != AI::DISABLED && m_settings.rightAI != AI::DISABLED) {
     m_leftSlime.stopX();
     m_rightSlime.stopX();
   }
@@ -118,8 +118,8 @@ void World::collide(float dt, bool fake) {
 
   /* Net and ball */
   sf::Vector2f bounce =
-      collideWithFixRectangle(m_net.getBox(), m_ball.getPosition(),
-                              CG::BALL_RADIUS, m_ball.getSpeed(), dt);
+      collideWithFixedRectangle(m_net.getBox(), m_ball.getPosition(),
+                                CG::BALL_RADIUS, m_ball.getSpeed(), dt);
 
   if (bounce.lengthSquared() != 0.) {
     auto speed = m_ball.getSpeed();

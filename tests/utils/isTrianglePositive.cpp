@@ -5,7 +5,7 @@
 typedef sf::Vector2f Pt;
 typedef sf::Vector2f Triangle[3];
 
-TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
+TEST_CASE("Positively/negatively oriented triangles", "[isTrianglePositive]") {
   Pt A, B, C;
   SECTION("Ordinary triangles") {
     SECTION("Simple right triangles") {
@@ -23,13 +23,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
         INFO("B : " << B.x << ", " << B.y);
         INFO("C : " << C.x << ", " << C.y);
 
-        CHECK(isTriangleDirect(A, B, C));
-        CHECK(isTriangleDirect(B, C, A));
-        CHECK(isTriangleDirect(C, A, B));
+        CHECK(isTrianglePositive(A, B, C));
+        CHECK(isTrianglePositive(B, C, A));
+        CHECK(isTrianglePositive(C, A, B));
 
-        CHECK_FALSE(isTriangleDirect(A, C, B));
-        CHECK_FALSE(isTriangleDirect(C, B, A));
-        CHECK_FALSE(isTriangleDirect(B, A, C));
+        CHECK_FALSE(isTrianglePositive(A, C, B));
+        CHECK_FALSE(isTrianglePositive(C, B, A));
+        CHECK_FALSE(isTrianglePositive(B, A, C));
       }
     }
 
@@ -48,13 +48,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
         INFO("B : " << B.x << ", " << B.y);
         INFO("C : " << C.x << ", " << C.y);
 
-        CHECK(isTriangleDirect(A, B, C));
-        CHECK(isTriangleDirect(B, C, A));
-        CHECK(isTriangleDirect(C, A, B));
+        CHECK(isTrianglePositive(A, B, C));
+        CHECK(isTrianglePositive(B, C, A));
+        CHECK(isTrianglePositive(C, A, B));
 
-        CHECK_FALSE(isTriangleDirect(A, C, B));
-        CHECK_FALSE(isTriangleDirect(C, B, A));
-        CHECK_FALSE(isTriangleDirect(B, A, C));
+        CHECK_FALSE(isTrianglePositive(A, C, B));
+        CHECK_FALSE(isTrianglePositive(C, B, A));
+        CHECK_FALSE(isTrianglePositive(B, A, C));
       }
     }
 
@@ -73,13 +73,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
         INFO("B : " << B.x << ", " << B.y);
         INFO("C : " << C.x << ", " << C.y);
 
-        CHECK(isTriangleDirect(A, B, C));
-        CHECK(isTriangleDirect(B, C, A));
-        CHECK(isTriangleDirect(C, A, B));
+        CHECK(isTrianglePositive(A, B, C));
+        CHECK(isTrianglePositive(B, C, A));
+        CHECK(isTrianglePositive(C, A, B));
 
-        CHECK_FALSE(isTriangleDirect(A, C, B));
-        CHECK_FALSE(isTriangleDirect(C, B, A));
-        CHECK_FALSE(isTriangleDirect(B, A, C));
+        CHECK_FALSE(isTrianglePositive(A, C, B));
+        CHECK_FALSE(isTrianglePositive(C, B, A));
+        CHECK_FALSE(isTrianglePositive(B, A, C));
       }
     }
   }
@@ -100,13 +100,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
         INFO("B : " << B.x << ", " << B.y);
         INFO("C : " << C.x << ", " << C.y);
 
-        CHECK(isTriangleDirect(A, B, C));
-        CHECK(isTriangleDirect(B, C, A));
-        CHECK(isTriangleDirect(C, A, B));
+        CHECK(isTrianglePositive(A, B, C));
+        CHECK(isTrianglePositive(B, C, A));
+        CHECK(isTrianglePositive(C, A, B));
 
-        CHECK_FALSE(isTriangleDirect(A, C, B));
-        CHECK_FALSE(isTriangleDirect(C, B, A));
-        CHECK_FALSE(isTriangleDirect(B, A, C));
+        CHECK_FALSE(isTrianglePositive(A, C, B));
+        CHECK_FALSE(isTrianglePositive(C, B, A));
+        CHECK_FALSE(isTrianglePositive(B, A, C));
       }
     }
   }
@@ -121,13 +121,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      // CHECK( isTriangleDirect(A, B, C) );
-      // CHECK( isTriangleDirect(B, C, A) );
-      // CHECK( isTriangleDirect(C, A, B) );
+      // CHECK( isTrianglePositive(A, B, C) );
+      // CHECK( isTrianglePositive(B, C, A) );
+      // CHECK( isTrianglePositive(C, A, B) );
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
 
     SECTION("Triangle with two infinite vertices") {
@@ -138,13 +138,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      // CHECK( isTriangleDirect(A, B, C) );
-      // CHECK( isTriangleDirect(B, C, A) );
-      // CHECK( isTriangleDirect(C, A, B) );
+      // CHECK( isTrianglePositive(A, B, C) );
+      // CHECK( isTrianglePositive(B, C, A) );
+      // CHECK( isTrianglePositive(C, A, B) );
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
 
     SECTION("Triangle with three infinite vertices") {
@@ -155,13 +155,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      // CHECK( isTriangleDirect(A, B, C) );
-      // CHECK( isTriangleDirect(B, C, A) );
-      // CHECK( isTriangleDirect(C, A, B) );
+      // CHECK( isTrianglePositive(A, B, C) );
+      // CHECK( isTrianglePositive(B, C, A) );
+      // CHECK( isTrianglePositive(C, A, B) );
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
   }
 
@@ -175,13 +175,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      CHECK_FALSE(isTriangleDirect(A, B, C));
-      CHECK_FALSE(isTriangleDirect(B, C, A));
-      CHECK_FALSE(isTriangleDirect(C, A, B));
+      CHECK_FALSE(isTrianglePositive(A, B, C));
+      CHECK_FALSE(isTrianglePositive(B, C, A));
+      CHECK_FALSE(isTrianglePositive(C, A, B));
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
 
     SECTION("Triangle with two undefined vertices") {
@@ -192,13 +192,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      CHECK_FALSE(isTriangleDirect(A, B, C));
-      CHECK_FALSE(isTriangleDirect(B, C, A));
-      CHECK_FALSE(isTriangleDirect(C, A, B));
+      CHECK_FALSE(isTrianglePositive(A, B, C));
+      CHECK_FALSE(isTrianglePositive(B, C, A));
+      CHECK_FALSE(isTrianglePositive(C, A, B));
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
 
     SECTION("Triangle with three undefined vertices") {
@@ -209,13 +209,13 @@ TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
       INFO("B : " << B.x << ", " << B.y);
       INFO("C : " << C.x << ", " << C.y);
 
-      CHECK_FALSE(isTriangleDirect(A, B, C));
-      CHECK_FALSE(isTriangleDirect(B, C, A));
-      CHECK_FALSE(isTriangleDirect(C, A, B));
+      CHECK_FALSE(isTrianglePositive(A, B, C));
+      CHECK_FALSE(isTrianglePositive(B, C, A));
+      CHECK_FALSE(isTrianglePositive(C, A, B));
 
-      CHECK_FALSE(isTriangleDirect(A, C, B));
-      CHECK_FALSE(isTriangleDirect(C, B, A));
-      CHECK_FALSE(isTriangleDirect(B, A, C));
+      CHECK_FALSE(isTrianglePositive(A, C, B));
+      CHECK_FALSE(isTrianglePositive(C, B, A));
+      CHECK_FALSE(isTrianglePositive(B, A, C));
     }
   }
 }

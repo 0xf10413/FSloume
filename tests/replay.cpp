@@ -27,7 +27,7 @@ TEST_CASE("Replay of a point", "[replay]") {
 
   Config::init();
   World::Settings settings;
-  settings.rightAI = IA::EASY;
+  settings.rightAI = AI::EASY;
   World world(settings);
   World::State state = World::State::PLAYING;
   bool shocked = false; // the ground pound hit the AI

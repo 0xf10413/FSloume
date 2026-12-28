@@ -1,10 +1,10 @@
-#include "sim/ia.h"
+#include "sim/ai.h"
 #include "config.h"
 #include <cmath>
 
-IA::IA(Difficulty d) : m_difficulty(d) {}
+AI::AI(Difficulty d) : m_difficulty(d) {}
 
-void IA::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
+void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
                   const ShockWave &sw) {
   if (m_difficulty == DISABLED)
     return;
@@ -64,7 +64,7 @@ void IA::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     }
 
     /* begin a ground pound */
-    if (m_difficulty >= HARD && !b.traverseGame() &&
+    if (m_difficulty >= HARD && !b.changesSide() &&
         (s.m_alignLeft ? b.getPosition().x > CG::WIDTH / 2
                        : b.getPosition().x < CG::WIDTH / 2)) {
       switch (s.m_movingv_status) {
@@ -77,12 +77,12 @@ void IA::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
         s.doubleJump();
         break;
       case Slime::MovingVStatus::DOUBLE_JUMPING:
-        s.m_apec = s.m_y;
+        s.m_groundPoundY = s.m_y;
         if (s.canGroundPound(true))
           s.antijump();
         break;
       case Slime::MovingVStatus::FAST_LAND:
-        s.m_apec = s.m_y;
+        s.m_groundPoundY = s.m_y;
         s.groundPound();
         break;
       case Slime::MovingVStatus::GROUND_POUND:
@@ -94,15 +94,15 @@ void IA::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
   }
 
   if (s.m_movingv_status == Slime::MovingVStatus::GROUND_POUND) {
-    float mid_height = .33 * CG::HEIGHT + .66 * s.m_apec;
-    if (s.m_y < s.m_apec)
-      s.setTheta(
-          sf::degrees(180 * (s.m_y - s.m_apec) / (CG::HEIGHT - s.m_apec) *
-                      (s.m_alignLeft ? 1 : -1)));
+    float mid_height = .33 * CG::HEIGHT + .66 * s.m_groundPoundY;
+    if (s.m_y < s.m_groundPoundY)
+      s.setTheta(sf::degrees(180 * (s.m_y - s.m_groundPoundY) /
+                             (CG::HEIGHT - s.m_groundPoundY) *
+                             (s.m_alignLeft ? 1 : -1)));
     else if (s.m_y < mid_height)
-      s.setTheta(
-          sf::degrees(360 * (s.m_y - mid_height) / (mid_height - s.m_apec) *
-                      (s.m_alignLeft ? 1 : -1)));
+      s.setTheta(sf::degrees(360 * (s.m_y - mid_height) /
+                             (mid_height - s.m_groundPoundY) *
+                             (s.m_alignLeft ? 1 : -1)));
     else {
       s.setTheta(sf::degrees(0));
       s.antijump();

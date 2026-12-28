@@ -6,7 +6,7 @@
 
 class Slime : public Body {
 private:
-  friend class IA;
+  friend class AI;
   enum class MovingHStatus {
     STOPPED,
     MOVING,
@@ -31,7 +31,7 @@ private:
       m_prev_movingv_status; // Vertical movement status
   // Value of m_y (smaller is higher) recorded to decide whether a ground pound
   // is allowed, and to animate it
-  float m_apec;
+  float m_groundPoundY;
   // Simulated seconds since each timer was last reset: left key released, right
   // key released, last jump. Advanced by move(), never by predicted steps.
   float m_moving_timer[3];

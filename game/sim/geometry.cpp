@@ -50,7 +50,7 @@ bool isinf(sf::Vector2f A) { return std::isinf(A.x) || std::isinf(A.y); }
 bool isNaN(sf::Vector2f A) { return std::isnan(A.x) || std::isnan(A.y); }
 
 /* Returns true iff ABC is positively oriented */
-bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
+bool isTrianglePositive(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
   /* If one of the points is undefined, so is the triangle.
    * It is therefore not positively oriented (nor negatively oriented)
    */
@@ -82,8 +82,8 @@ bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
  */
 bool collideTwoSegments(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C,
                         sf::Vector2f D) {
-  return (isTriangleDirect(A, B, C) == isTriangleDirect(A, D, B)) &&
-         (isTriangleDirect(D, B, C) == isTriangleDirect(A, D, C));
+  return (isTrianglePositive(A, B, C) == isTrianglePositive(A, D, B)) &&
+         (isTrianglePositive(D, B, C) == isTrianglePositive(A, D, C));
 }
 
 /* Checks whether a moving circle passes through a point.
@@ -122,8 +122,8 @@ bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
  * the rectangle: {0, -1} is the top side, {1, 1} the bottom right corner.
  * Returns {0, 0} if there is no collision
  **/
-sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
-                                     float Rp, sf::Vector2f Vp, float dt) {
+sf::Vector2f collideWithFixedRectangle(sf::FloatRect rect, sf::Vector2f Mp,
+                                       float Rp, sf::Vector2f Vp, float dt) {
   /* Notable points of the disc */
   /*   B
    *  / \

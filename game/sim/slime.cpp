@@ -5,8 +5,8 @@
 Slime::Slime(bool alignLeft)
     : m_alignLeft(alignLeft),
       m_movingh_status{MovingHStatus::STOPPED, MovingHStatus::STOPPED},
-      m_movingv_status(), m_prev_movingv_status(), m_apec(0), m_moving_timer{},
-      m_shockwave_ready(false), m_clamp() {}
+      m_movingv_status(), m_prev_movingv_status(), m_groundPoundY(0),
+      m_moving_timer{}, m_shockwave_ready(false), m_clamp() {}
 
 bool Slime::jump() {
   if (m_movingv_status != MovingVStatus::STOPPED)
@@ -20,8 +20,8 @@ bool Slime::jump() {
 
 bool Slime::canGroundPound(bool tolerant) {
   if (!tolerant)
-    return m_apec < CG::SLIME_HEIGHT_GROUND_POUND;
-  return m_apec < CG::SLIME_HEIGHT_GROUND_POUND * .9;
+    return m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND;
+  return m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND * .9;
 }
 
 /* Starts to cancel a jump */
@@ -126,7 +126,7 @@ void Slime::prepareMove(const Command &command) {
     case MovingVStatus::FORCE_JUMPING:
       break;
     case MovingVStatus::FAST_LAND:
-      m_apec = m_y;
+      m_groundPoundY = m_y;
       groundPound();
       break;
     case MovingVStatus::GROUND_POUND:
@@ -140,7 +140,7 @@ void Slime::prepareMove(const Command &command) {
     case MovingVStatus::DOUBLE_JUMPING:
     case MovingVStatus::JUMPING:
       m_movingv_status = MovingVStatus::FAST_LAND;
-      m_apec = m_y;
+      m_groundPoundY = m_y;
       antijump();
       break;
     case MovingVStatus::FORCE_JUMPING:
@@ -170,14 +170,16 @@ void Slime::prepareMove(const Command &command) {
     }
   /* Animation for a ground pound */
   if (m_movingv_status == MovingVStatus::GROUND_POUND &&
-      m_apec < CG::SLIME_HEIGHT_GROUND_POUND) {
-    float mid_height = .33 * CG::HEIGHT + .66 * m_apec;
-    if (m_y < m_apec)
-      setTheta(sf::degrees(180 * (m_y - m_apec) / (CG::HEIGHT - m_apec) *
+      m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND) {
+    float mid_height = .33 * CG::HEIGHT + .66 * m_groundPoundY;
+    if (m_y < m_groundPoundY)
+      setTheta(sf::degrees(180 * (m_y - m_groundPoundY) /
+                           (CG::HEIGHT - m_groundPoundY) *
                            (m_alignLeft ? 1 : -1)));
     else if (m_y < mid_height) {
-      setTheta(sf::degrees(360 * (m_y - mid_height) / (mid_height - m_apec) *
-                           (m_alignLeft ? 1 : -1)));
+      setTheta(
+          sf::degrees(360 * (m_y - mid_height) / (mid_height - m_groundPoundY) *
+                      (m_alignLeft ? 1 : -1)));
       dirh = Direction::NONE;
     } else {
       setTheta(sf::radians(0));

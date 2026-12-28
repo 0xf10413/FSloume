@@ -5,7 +5,7 @@ from tools import objectify
 
 
 def test_headerify_basic(rc_output_folders: tuple[Path, Path]) -> None:
-    # Create a dummy resource folder with somme dummy resources
+    # Create a dummy resource folder with some dummy resources
     resource_folder, output_folder = rc_output_folders
 
     (resource_folder / "file1.txt").write_bytes(b"\xde\xad\xbe\xef")

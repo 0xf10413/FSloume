@@ -84,7 +84,7 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 ## TODO
 
 * Real collision against slime
-* Unit test collideWithFixRectangle
+* Unit test collideWithFixedRectangle
 * Convert float dt to sf::Time
 * Add energy bar for special actions
 * Add a max score and finish a round, and reset counters

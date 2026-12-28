@@ -5,7 +5,7 @@
 #include "sim/slime.h"
 
 /* An AI to attach to a slime */
-class IA {
+class AI {
 public:
   enum Difficulty {
     DISABLED, // does nothing
@@ -20,7 +20,7 @@ private:
   Difficulty m_difficulty;
 
 public:
-  IA(Difficulty d);
+  AI(Difficulty d);
   void interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
                 const ShockWave &sw);
 };
