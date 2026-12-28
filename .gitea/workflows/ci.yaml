@@ -34,6 +34,10 @@ jobs:
           git ls-files -z '*.cpp' '*.h' | xargs -0 "$(uv tool dir --bin)/clang-format" --dry-run --Werror --verbose
 
   build_test:
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [debug, release]
     runs-on: ubuntu-24.04
     container:
       image: gitea/runner-images:ubuntu-24.04
@@ -67,20 +71,20 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ccache-${{ gitea.repository }}-${{ gitea.run_id }}
-          restore-keys: ccache-${{ gitea.repository }}-
+          key: ccache-${{ gitea.repository }}-${{ matrix.preset }}-${{ gitea.run_id }}
+          restore-keys: ccache-${{ gitea.repository }}-${{ matrix.preset }}-
 
       - name: Configure
-        run: cmake -B build
+        run: cmake --preset ${{ matrix.preset }}
 
       - name: Build
         run: |
           ccache --zero-stats
-          cmake --build build -j "$(nproc)"
+          cmake --build --preset ${{ matrix.preset }} -j "$(nproc)"
           ccache --show-stats
 
       - name: Run tests
-        run: ./build/test
+        run: ./build/${{ matrix.preset }}/test
 
       # Not on PRs, to save cache space
       - name: Save ccache
@@ -88,7 +92,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .ccache
-          key: ccache-${{ gitea.repository }}-${{ gitea.run_id }}
+          key: ccache-${{ gitea.repository }}-${{ matrix.preset }}-${{ gitea.run_id }}
 
   tools:
     uses: home/reusable-workflows/.gitea/workflows/python.yaml@v0.4.1
