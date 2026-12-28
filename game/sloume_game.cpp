@@ -7,14 +7,14 @@
 SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
                        "FSloume"),
-      m_clock(), m_font(), m_input(), m_reinit(false), m_full_reinit(false),
-      m_paused(false), m_defer_unlock_pause(false), m_background(), m_world({}),
+      m_clock(), m_font(ResourceManager::getFont("8bitoperator")), m_input(),
+      m_reinit(false), m_full_reinit(false), m_paused(false),
+      m_defer_unlock_pause(false), m_background(), m_world({}),
       m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
       m_state(World::State::PLAYING), m_game_over_countdown(),
-      m_lScore(0, true), m_rScore(0, false), m_gameOverText(), m_targets{},
-      m_pgenerator(30, "star") {
+      m_lScore(*m_font, 0, true), m_rScore(*m_font, 0, false), m_gameOverText(),
+      m_targets{}, m_pgenerator(30, "star") {
   setFramerateLimit(60);
-  m_font = ResourceManager::getFont("8bitoperator");
 
   m_game_mode = GameMode::TITLE; // Start on the main menu
   m_gameOverText = std::make_unique<sf::Text>(*m_font);
@@ -31,9 +31,6 @@ SloumeGame::SloumeGame()
   m_pause_menu = std::make_unique<Menu>(*m_font, Colors::MENU_BACKGROUND);
   sf::Vector2f margins{(float)CG::WIDTH / 20, (float)CG::HEIGHT / 20};
   sf::Vector2f paddings{(float)CG::WIDTH / 40, (float)CG::HEIGHT / 40};
-
-  m_lScore.setFont(m_font.get());
-  m_rScore.setFont(m_font.get());
 
   sf::Color button_color = sf::Color::Green;
   button_color.a = 127;

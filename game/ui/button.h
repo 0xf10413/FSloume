@@ -1,26 +1,21 @@
 #pragma once
 
-#include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>
 #include <string>
 
-class Button : public HeavyMovingEntity {
+class Button {
 private:
-  const sf::Font &m_font;
+  sf::RectangleShape m_background;
   sf::Text m_text;
-  sf::Color m_color;
 
   sf::Vector2f m_textSize;
   sf::Vector2f m_margin;  // No distinction between left/right and bottom/top
   sf::Vector2f m_padding; // No distinction between left/right and bottom/top
 
-  void updateSprite();
-
 public:
   Button(const sf::Font &font, const std::string &text, sf::Color color,
          sf::Vector2f margin = {}, sf::Vector2f padding = {});
-  virtual ~Button() = default;
-  virtual void draw(sf::RenderTexture &) const override;
+  void draw(sf::RenderTexture &) const;
 
   void setPosition(float x, float y);
   std::string getTextString() const;

@@ -1,16 +1,17 @@
 #pragma once
 
 #include "render/cloudzone.h"
-#include "render/particlegenerator.h"
-#include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>
+#include <memory>
 
-class Background : public UniqueDrawable {
+class Background {
 private:
+  std::shared_ptr<sf::Texture> m_texture;
+  sf::Sprite m_sprite;
   CloudZone m_clouds;
 
 public:
   Background();
   void animate(float dt);
-  virtual void draw(sf::RenderTexture &w) const override;
+  void draw(sf::RenderTexture &w) const;
 };

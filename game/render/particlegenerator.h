@@ -1,7 +1,9 @@
 #pragma once
 
-#include "tools/unique_drawable.h"
+#include <SFML/Graphics.hpp>
+#include <memory>
 #include <random>
+#include <vector>
 
 struct Particle {
   sf::Vector2f m_speed;

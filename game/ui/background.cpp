@@ -3,13 +3,12 @@
 #include "rc_manager.h"
 
 Background::Background()
-    : m_clouds(sf::FloatRect({0, static_cast<float>(CG::HEIGHT / 5)},
+    : m_texture(ResourceManager::getTexture("background")),
+      m_sprite(*m_texture),
+      m_clouds(sf::FloatRect({0, static_cast<float>(CG::HEIGHT / 5)},
                              {static_cast<float>(CG::WIDTH),
                               static_cast<float>(CG::HEIGHT / 5)}),
-               CG::NB_MAX_CLOUDS) {
-  m_texture = ResourceManager::getTexture("background");
-  m_sprite.setTexture(*m_texture, true);
-}
+               CG::NB_MAX_CLOUDS) {}
 
 void Background::animate(float dt) { m_clouds.animate(dt); }
 

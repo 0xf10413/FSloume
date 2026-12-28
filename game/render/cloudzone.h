@@ -2,10 +2,15 @@
 
 #include "rc_manager.h"
 #include "render/particlegenerator.h"
-#include "tools/unique_drawable.h"
+#include <SFML/Graphics.hpp>
+#include <memory>
+#include <vector>
 
-class Cloud : public MovingEntity {
+class Cloud {
 private:
+  std::shared_ptr<sf::Texture> m_texture;
+  sf::Sprite m_sprite;
+  float m_x, m_y;
   float m_vx, m_vy;
 
   void updateSprite();
@@ -16,7 +21,7 @@ private:
 public:
   Cloud(const std::string &tex_name);
   void setPosition(float x, float y);
-  virtual void draw(sf::RenderTexture &) const override;
+  void draw(sf::RenderTexture &) const;
   void animate(float dt);
   void addSnow();
   void addRain();

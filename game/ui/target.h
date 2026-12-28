@@ -1,18 +1,18 @@
 #pragma once
 
-#include "tools/unique_drawable.h"
+#include <SFML/Graphics.hpp>
+#include <memory>
 
 /* A target to help debugging on Android */
-class Target : public MovingEntity {
+class Target {
 private:
+  std::shared_ptr<sf::Texture> m_texture;
+  sf::Sprite m_sprite;
   bool m_visible;
-
-  void updateSprite();
 
 public:
   Target();
-  virtual ~Target() = default;
-  virtual void draw(sf::RenderTexture &w) const override;
+  void draw(sf::RenderTexture &w) const;
   void hide();
   void setPosition(float x, float y);
 };

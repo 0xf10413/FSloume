@@ -255,7 +255,6 @@ target_sources(
     game/render/world_renderer.cpp
     game/tools/controls.cpp
     game/tools/input.cpp
-    game/tools/unique_drawable.cpp
     game/ui/background.cpp
     game/ui/button.cpp
     game/ui/counter.cpp

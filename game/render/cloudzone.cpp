@@ -4,9 +4,8 @@
 #include <sstream>
 
 Cloud::Cloud(const std::string &tex_name)
-    : m_vx(0), m_vy(0), m_snow(nullptr), m_rain(nullptr) {
-  m_texture = ResourceManager::getTexture(tex_name);
-  m_sprite.setTexture(*m_texture, true);
+    : m_texture(ResourceManager::getTexture(tex_name)), m_sprite(*m_texture),
+      m_x(0), m_y(0), m_vx(0), m_vy(0), m_snow(nullptr), m_rain(nullptr) {
   m_sprite.setScale(
       sf::Vector2f((float)CG::CLOUD_WIDTH / (*m_texture).getSize().x,
                    (float)CG::CLOUD_HEIGHT / (*m_texture).getSize().y));

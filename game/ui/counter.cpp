@@ -2,13 +2,14 @@
 #include "config.h"
 #include <sstream>
 
-Counter::Counter(size_t init, bool alignLeft)
-    : m_count(init), m_alignLeft(alignLeft), m_font(nullptr), m_text(*m_font) {
+Counter::Counter(const sf::Font &font, size_t init, bool alignLeft)
+    : m_count(init), m_alignLeft(alignLeft), m_text(font), m_x(0), m_y(0) {
   m_text.setCharacterSize(CG::FONT_BASE_SIZE_PX);
   if (m_alignLeft)
     m_text.setFillColor(sf::Color::Cyan);
   else
     m_text.setFillColor(sf::Color::Red);
+  updateSprite();
 }
 
 Counter &Counter::operator++() {
@@ -41,12 +42,6 @@ void Counter::updateSprite() {
     m_text.setPosition(
         {m_x - shape.position.x - shape.size.x, m_y - shape.position.y});
   }
-}
-
-void Counter::setFont(const sf::Font *font) {
-  m_font = font;
-  m_text.setFont(*font);
-  updateSprite();
 }
 
 void Counter::draw(sf::RenderTexture &w) const { w.draw(m_text); }

@@ -1,7 +1,8 @@
 #pragma once
 
 #include "button.h"
-#include "tools/unique_drawable.h"
+#include <SFML/Graphics.hpp>
+#include <string>
 #include <vector>
 
 /* TODO:
@@ -9,16 +10,18 @@
  * add border-radius
  */
 
-class Menu : public HeavyMovingEntity {
+class Menu {
 private:
+  sf::RectangleShape m_background;
+  float m_x, m_y;
   const sf::Font &m_font;
   std::vector<Button *> m_buttons;
   sf::Vector2f m_size;
   std::vector<sf::Vector2f> m_sizes;
-  sf::Color m_bg_color;
 
-  void updateSprite();
-  void rebuildMenu(); // Rebuild the graphics data after adding a button
+  void updatePositions();
+  void updateSizes();
+
 public:
   Menu(const sf::Font &font, sf::Color bg_color);
   ~Menu();
@@ -26,6 +29,6 @@ public:
                  sf::Vector2f margin = {}, sf::Vector2f padding = {});
   void setPosition(float x, float y);
 
-  virtual void draw(sf::RenderTexture &) const override;
+  void draw(sf::RenderTexture &) const;
   std::string wasIClicked(const sf::Event &event) const;
 };

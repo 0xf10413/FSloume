@@ -2,27 +2,19 @@
 #include "config.h"
 #include "rc_manager.h"
 
-Target::Target() : m_visible(false) {
-  m_texture = ResourceManager::getTexture("target");
-  m_sprite.setTexture(*m_texture, true);
-}
-
-void Target::updateSprite() {
-  m_visible = true;
-  m_sprite.setPosition(
-      {m_x - (float)CG::TARGET_WIDTH / 2, m_y - (float)CG::TARGET_HEIGHT / 2});
-}
+Target::Target()
+    : m_texture(ResourceManager::getTexture("target")), m_sprite(*m_texture),
+      m_visible(false) {}
 
 void Target::hide() { m_visible = false; }
 
 void Target::setPosition(float x, float y) {
-  m_x = x;
-  m_y = y;
-  updateSprite();
+  m_visible = true;
+  m_sprite.setPosition(
+      {x - (float)CG::TARGET_WIDTH / 2, y - (float)CG::TARGET_HEIGHT / 2});
 }
 
 void Target::draw(sf::RenderTexture &w) const {
-  if (!m_visible)
-    return;
-  UniqueDrawable::draw(w);
+  if (m_visible)
+    w.draw(m_sprite);
 }
