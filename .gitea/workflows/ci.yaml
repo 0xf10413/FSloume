@@ -75,7 +75,7 @@ jobs:
           restore-keys: ccache-${{ gitea.repository }}-${{ matrix.preset }}-
 
       - name: Configure
-        run: cmake --preset ${{ matrix.preset }}
+        run: cmake --preset ${{ matrix.preset }} -DFSLOUME_PYTHON=ON
 
       - name: Build
         run: |
@@ -85,6 +85,12 @@ jobs:
 
       - name: Run tests
         run: ./build/${{ matrix.preset }}/test
+
+      - name: Run the tests of the Python module
+        env:
+          # renovate: datasource=pypi depName=pytest
+          PYTEST_VERSION: "9.1.1"
+        run: PYTHONPATH=build/${{ matrix.preset }} uv run --no-project --python 3.14 --with "pytest==${PYTEST_VERSION}" pytest bot
 
       # Not on PRs, to save cache space
       - name: Save ccache

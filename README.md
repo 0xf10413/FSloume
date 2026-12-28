@@ -29,6 +29,29 @@ Tests are also built at the same time, you can run them via:
 ./build/debug/test
 ```
 
+## Python module
+
+The simulation can be used from Python, without any window, for instance to train a bot. It is built for Python 3.14, which uv installs if needed.
+
+```bash
+cmake --preset release -DFSLOUME_PYTHON=ON
+cmake --build --preset release -j 8
+PYTHONPATH=build/release uv run --no-project --python 3.14 python
+```
+
+```python
+import sloume_sim as sim
+
+world = sim.World(right_ai=sim.Difficulty.EASY)
+while world.update(sim.Command(right=True), sim.Command(), dt=1/60) == sim.State.PLAYING:
+    print(world.ball.position)
+```
+
+To run its tests:
+```bash
+PYTHONPATH=build/release uv run --no-project --python 3.14 --with pytest pytest bot
+```
+
 ## Vocabulary
 
 The terms used in the game, the code and the documentation are defined in [GLOSSARY.md](GLOSSARY.md). Stick to them when naming things, and update the glossary when a term is added or changes.
@@ -53,6 +76,7 @@ ln -sv build/debug/compile_commands.json
 ```
 .
 ├── android  # Everything related to android builds
+├── bot  # Python module of the simulation, to write bots
 ├── build  # Temporary build folders
 ├── CMakePresets.json  # The debug and release builds
 ├── config.toml  # Some high-level configuration, made static at build time

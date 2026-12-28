@@ -314,6 +314,62 @@ target_link_libraries(
     Catch2::Catch2WithMain
 )
 
+###################
+## Python module ##
+###################
+
+option(FSLOUME_PYTHON "Build the Python module of the simulation" OFF)
+
+if (FSLOUME_PYTHON)
+
+# Provided by uv, as the system often has an older version
+set(FSLOUME_PYTHON_VERSION 3.14)
+execute_process(
+    COMMAND uv python install --no-bin ${FSLOUME_PYTHON_VERSION}
+    COMMAND_ERROR_IS_FATAL ANY
+)
+execute_process(
+    COMMAND uv python find --no-project --managed-python ${FSLOUME_PYTHON_VERSION}
+    OUTPUT_VARIABLE Python_EXECUTABLE
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    COMMAND_ERROR_IS_FATAL ANY
+)
+find_package(
+    Python ${FSLOUME_PYTHON_VERSION}
+    COMPONENTS Interpreter Development.Module Development.SABIModule
+    REQUIRED
+)
+
+FetchContent_Declare(nanobind
+    GIT_REPOSITORY https://github.com/wjakob/nanobind.git
+    GIT_TAG v3.1.0
+    GIT_SHALLOW ON
+    EXCLUDE_FROM_ALL
+    SYSTEM)
+FetchContent_MakeAvailable(nanobind)
+
+nanobind_add_module(
+    sloume_sim
+    STABLE_ABI
+    NB_STATIC
+    NB_SUPPRESS_WARNINGS
+    bot/binding.cpp
+)
+
+target_compile_options(
+    sloume_sim
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
+)
+
+target_link_libraries(
+    sloume_sim
+    PRIVATE
+    sloume-sim
+)
+
+endif()
+
 #########################
 ## Special android lib ##
 #########################
@@ -334,5 +390,4 @@ target_link_libraries(
 endif()
 
 # TODO: clang-format target?
-# TODO: python bindings, on top of World
 # TODO: valgrind/gcov/cgdb integration?
