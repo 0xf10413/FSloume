@@ -52,6 +52,28 @@ To run its tests:
 PYTHONPATH=build/release uv run --no-project --python 3.14 --with pytest pytest bot
 ```
 
+### Training a bot
+
+A small neural network learns to play the left slime, by playing against an AI (reinforcement learning). Build the Python module as above, then:
+
+```bash
+cd bot
+export PYTHONPATH=../build/release
+uv run train.py bot.zip --opponent easy
+```
+
+This takes about 15 minutes. Press Ctrl+C to stop earlier: the bot is saved anyway. The script then plays 100 points against each AI, and prints how many the bot won.
+
+To train a bot further, possibly against another AI:
+```bash
+uv run train.py better.zip --resume bot.zip --opponent normal
+```
+
+To only measure a bot, without saving anything:
+```bash
+uv run train.py unused.zip --resume bot.zip --actions 0
+```
+
 ## Vocabulary
 
 The terms used in the game, the code and the documentation are defined in [GLOSSARY.md](GLOSSARY.md). Stick to them when naming things, and update the glossary when a term is added or changes.
@@ -76,7 +98,7 @@ ln -sv build/debug/compile_commands.json
 ```
 .
 ├── android  # Everything related to android builds
-├── bot  # Python module of the simulation, to write bots
+├── bot  # Python module of the simulation, and a bot trained with it
 ├── build  # Temporary build folders
 ├── CMakePresets.json  # The debug and release builds
 ├── config.toml  # Some high-level configuration, made static at build time

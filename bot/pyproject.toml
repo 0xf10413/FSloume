@@ -1,0 +1,23 @@
+[project]
+name = "bot"
+version = "0.1.0"
+description = "A bot that learns to play FSloume"
+requires-python = ">=3.14"
+dependencies = [
+    "gymnasium>=1.4.0",
+    "numpy>=2.6.0",
+    "stable-baselines3>=2.9.2",
+    "torch>=2.16.0",
+]
+
+[tool.uv]
+package = false
+
+# The network is small: a GPU would not help, and its libraries weigh gigabytes
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

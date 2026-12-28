@@ -21,5 +21,8 @@ compile_commands.json
 # Python stuff
 *.pyc
 
+# Trained bots
+bot/*.zip
+
 # graphify output
 graphify-out/
