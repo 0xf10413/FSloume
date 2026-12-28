@@ -16,6 +16,5 @@ public:
   void process(const sf::Event &e);
 
   bool isKeyDown(sf::Keyboard::Key i) const;
-  bool isTouchDown() const;
   std::vector<sf::Vector2f> whereAreTouch() const;
 };

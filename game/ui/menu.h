@@ -17,7 +17,7 @@ private:
   std::vector<sf::Vector2f> m_sizes;
   sf::Color m_bg_color;
 
-  virtual void updateSprite() override;
+  void updateSprite();
   void
   rebuildMenu(); // Refaire les données graphiques, suite à l'ajout d'un bouton
 public:

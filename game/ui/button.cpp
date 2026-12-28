@@ -48,8 +48,6 @@ bool Button::wasIClicked(const sf::Event &event) const {
   throw std::runtime_error("Called with wrong event type");
 }
 
-sf::Vector2f Button::getSize() const { return m_textSize; }
-
 std::string Button::getTextString() const {
   return m_text.getString().toAnsiString();
 }

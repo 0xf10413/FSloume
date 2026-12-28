@@ -13,10 +13,6 @@ Background::Background()
 
 void Background::animate(float dt) { m_clouds.animate(dt); }
 
-void Background::updateSprite() {
-  m_sprite.setPosition({m_x - (float)CG::WIDTH, m_y - (float)CG::HEIGHT});
-}
-
 void Background::draw(sf::RenderTexture &w) const {
   w.draw(m_sprite);
   m_clouds.draw(w);

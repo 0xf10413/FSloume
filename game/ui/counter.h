@@ -9,7 +9,7 @@ private:
   const sf::Font *m_font;
   sf::Text m_text;
 
-  virtual void updateSprite() override;
+  void updateSprite();
 
 public:
   Counter(size_t init, bool alignLeft);
@@ -18,13 +18,8 @@ public:
 
   void setFont(const sf::Font *font);
 
-  void setValue(size_t value);
-
-  void setX(float x);
-  void setY(float y);
   void setPosition(float x, float y);
   Counter &operator++();
-  Counter &operator--();
   virtual void draw(sf::RenderTexture &w) const override;
-  virtual void reinit() override;
+  void reinit();
 };

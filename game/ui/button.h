@@ -14,7 +14,7 @@ private:
   sf::Vector2f m_margin;  // Pas de différence entre left/right et bot/top
   sf::Vector2f m_padding; // Pas de différence entre left/right et bot/top
 
-  virtual void updateSprite() override;
+  void updateSprite();
 
 public:
   Button(const sf::Font &font, const std::string &text, sf::Color color,
@@ -25,6 +25,5 @@ public:
   void setPosition(float x, float y);
   std::string getTextString() const;
   bool wasIClicked(const sf::Event &event) const;
-  sf::Vector2f getSize() const; // Donne la taille hors-margin
   sf::Vector2f getTotalSize() const;
 };

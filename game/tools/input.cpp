@@ -1,5 +1,4 @@
 #include "tools/input.h"
-#include <algorithm>
 
 Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
   for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++) {
@@ -30,11 +29,6 @@ void Input::process(const sf::Event &e) {
 }
 
 bool Input::isKeyDown(sf::Keyboard::Key i) const { return keyDowns.at(i); }
-
-bool Input::isTouchDown() const {
-  return std::find(std::begin(touchDowns), std::end(touchDowns), true) !=
-         std::end(touchDowns);
-}
 
 std::vector<sf::Vector2f> Input::whereAreTouch() const {
   size_t i;

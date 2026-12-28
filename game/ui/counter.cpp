@@ -17,27 +17,6 @@ Counter &Counter::operator++() {
   return *this;
 }
 
-Counter &Counter::operator--() {
-  m_count--;
-  updateSprite();
-  return *this;
-}
-
-void Counter::setX(float x) {
-  m_x = x;
-  updateSprite();
-}
-
-void Counter::setY(float y) {
-  m_y = y;
-  updateSprite();
-}
-
-void Counter::setValue(size_t value) {
-  m_count = value;
-  updateSprite();
-}
-
 void Counter::setPosition(float x, float y) {
   m_x = x;
   m_y = y;

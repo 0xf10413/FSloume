@@ -26,7 +26,6 @@ private:
   enum Direction { LEFT, RIGHT, UP, DOWN, NONE };
 
   bool m_alignLeft;
-  bool m_lost;
   MovingHStatus
       m_movingh_status[2]; // Statut du déplacement à gauche et à droite
   MovingVStatus m_movingv_status,
@@ -35,7 +34,6 @@ private:
   // Simulated seconds since each timer was last reset: left key released, right
   // key released, last jump. Advanced by move(), never by predicted steps.
   float m_moving_timer[3];
-  int m_victories;
   bool m_shockwave_ready; // une onde de choc en attente
   sf::FloatRect m_clamp;
 

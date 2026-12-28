@@ -3,10 +3,10 @@
 #include <algorithm>
 
 Slime::Slime(bool alignLeft)
-    : m_alignLeft(alignLeft), m_lost(false),
+    : m_alignLeft(alignLeft),
       m_movingh_status{MovingHStatus::STOPPED, MovingHStatus::STOPPED},
       m_movingv_status(), m_prev_movingv_status(), m_apec(0), m_moving_timer{},
-      m_victories(0), m_shockwave_ready(false), m_clamp() {}
+      m_shockwave_ready(false), m_clamp() {}
 
 bool Slime::jump() {
   if (m_movingv_status != MovingVStatus::STOPPED)

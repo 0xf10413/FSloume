@@ -200,31 +200,6 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
   return {0, 0};
 }
 
-float clamp(float value, float min, float max) {
-  if (value <= min)
-    return min;
-  if (value >= max)
-    return max;
-  return value;
-}
-
-// TODO: référencer, unit-tester
-// Source :
-// https://stackoverflow.com/questions/401847/circle-rectangle-collision-detection-intersection
-bool isInsideRectangle(sf::Vector2f M, float R, sf::FloatRect rect) {
-  // Find the closest point to the circle within the rectangle
-  float closestX = clamp(M.x, rect.position.x, rect.position.x + rect.size.x);
-  float closestY = clamp(M.x, rect.position.y, rect.position.y + rect.size.y);
-
-  // Calculate the distance between the circle's center and this closest point
-  float distanceX = M.x - closestX;
-  float distanceY = M.y - closestY;
-
-  // If the distance is less than the circle's radius, an intersection occurs
-  float distanceSquared = (distanceX * distanceX) + (distanceY * distanceY);
-  return distanceSquared < (R * R);
-}
-
 /* Débloque un cercle s'il se retrouve dans un cercle et / ou un rectangle */
 // TODO: unit tester
 sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,

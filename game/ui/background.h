@@ -5,13 +5,12 @@
 #include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>
 
-class Background : public MovingEntity {
+class Background : public UniqueDrawable {
 private:
   CloudZone m_clouds;
 
 public:
   Background();
   void animate(float dt);
-  virtual void updateSprite() override;
   virtual void draw(sf::RenderTexture &w) const override;
 };

@@ -6,7 +6,9 @@
 
 class Cloud : public MovingEntity {
 private:
-  virtual void updateSprite() override;
+  float m_vx, m_vy;
+
+  void updateSprite();
   friend class CloudZone;
   void setSpeed(float vx, float vy);
   std::unique_ptr<ParticleGenerator> m_snow, m_rain;
@@ -22,14 +24,13 @@ public:
   void rmRain();
 };
 
-class CloudZone : public MovingEntity {
+class CloudZone {
 private:
   sf::FloatRect m_zone;
   std::vector<Cloud> m_clouds;
 
 public:
   CloudZone(sf::FloatRect zone, size_t how_many);
-  virtual void updateSprite() override;
   void animate(float dt);
-  virtual void draw(sf::RenderTexture &w) const override;
+  void draw(sf::RenderTexture &w) const;
 };

@@ -3,7 +3,8 @@
 #include <random>
 #include <sstream>
 
-Cloud::Cloud(const std::string &tex_name) : m_snow(nullptr), m_rain(nullptr) {
+Cloud::Cloud(const std::string &tex_name)
+    : m_vx(0), m_vy(0), m_snow(nullptr), m_rain(nullptr) {
   m_texture = ResourceManager::getTexture(tex_name);
   m_sprite.setTexture(*m_texture, true);
   m_sprite.setScale(
@@ -123,8 +124,6 @@ void CloudZone::animate(float dt) {
     c.animate(dt);
   }
 }
-
-void CloudZone::updateSprite() {}
 
 void CloudZone::draw(sf::RenderTexture &w) const {
   for (const Cloud &c : m_clouds)
