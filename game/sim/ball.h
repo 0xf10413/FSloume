@@ -7,7 +7,7 @@
 class Ball : public Body {
 private:
   sf::FloatRect m_clamp;
-  std::vector<sf::Vector2f> m_path; // Trajectoire prédite
+  std::vector<sf::Vector2f> m_path; // Predicted path
 
 public:
   void setX(float x);
@@ -21,7 +21,7 @@ public:
   void forceBounce();
 
   void clearPath();
-  void extendPath(); // Ajoute la position actuelle à la trajectoire
+  void extendPath(); // Add the current position to the path
   const std::vector<sf::Vector2f> &getPath() const;
-  bool traverseGame() const; // La trajectoire change-t-elle de côté ?
+  bool traverseGame() const; // Does the path change sides?
 };

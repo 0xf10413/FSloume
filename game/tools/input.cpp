@@ -11,7 +11,7 @@ Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
 }
 
 void Input::process(const sf::Event &e) {
-  // TODO : ignorer les finger > nb_max_finger
+  // TODO: ignore fingers > nb_max_finger
   if (const auto *keyPressed = e.getIf<sf::Event::KeyPressed>()) {
     keyDowns[keyPressed->code] = true;
   } else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>()) {

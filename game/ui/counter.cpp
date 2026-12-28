@@ -33,10 +33,10 @@ void Counter::updateSprite() {
   oss << m_count;
   m_text.setString(oss.str());
   auto shape = m_text.getLocalBounds();
-  if (m_alignLeft) // Position = coin supérieur gauche
+  if (m_alignLeft) // Position = top left corner
   {
     m_text.setPosition({m_x, m_y - shape.position.y});
-  } else // Position = coin supérieur gauche
+  } else // Position = top right corner
   {
     m_text.setPosition(
         {m_x - shape.position.x - shape.size.x, m_y - shape.position.y});

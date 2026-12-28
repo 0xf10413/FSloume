@@ -4,7 +4,7 @@
 #include <SFML/System/Vector2.hpp>
 #include <ostream>
 
-/* Fonctions de collisions */
+/* Collision functions */
 
 float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
                         sf::Vector2f Mp, float Rp, sf::Vector2f Vp, float dt);
@@ -24,7 +24,7 @@ sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
 
 bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C);
 
-/* Utilitaires sur les sf::Vector2f */
+/* sf::Vector2f utilities */
 std::ostream &operator<<(std::ostream &out, const sf::Vector2f &v);
 
 /* Misc utils */

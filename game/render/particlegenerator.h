@@ -31,6 +31,6 @@ public:
 
   void start();
   void pulse(sf::Vector2f dir,
-             sf::Color); // générer une salve de particules dans une direction
-  void stop(bool full_stop = false); // stoper brutalement ou progressivement ?
+             sf::Color); // Generate a burst of particles in one direction
+  void stop(bool full_stop = false); // Stop abruptly or gradually?
 };

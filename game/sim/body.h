@@ -9,20 +9,18 @@ private:
   std::array<float, 6> m_saved_state;
 
 protected:
-  /* Positions et vitesses du centre d'inertie */
+  /* Position and speed of the center of mass */
   float m_x, m_y;
   float m_vx, m_vy;
   sf::Angle m_theta;
 
-  bool m_onGround; // Est au sol ?
+  bool m_onGround; // Is on the ground?
 
 public:
   Body();
   virtual ~Body() = default;
   bool getOnGround() const;
 
-  virtual void
-  pushState(); // Sauvegarde l'état actuelle de la position et de la vitesse
-  virtual void
-  popState(); // Restore l'état précédent de la position et de la vitesse
+  virtual void pushState(); // Save the current position and speed
+  virtual void popState();  // Restore the previous position and speed
 };

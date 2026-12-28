@@ -8,13 +8,12 @@
 #include <sstream>
 #include <stdexcept>
 
-// Rend invisible les pixels à l'extérieur d'un disque aussi gros
-// que possible dans l'image rectangulaire, et colorie éventuellement
-// une bordure supplémentaire
+// Makes the pixels outside of the largest disc fitting in the rectangular
+// image invisible, and optionally colors an extra border
 static void makeADisk(sf::Image &img, int outline = 0,
                       sf::Color outline_color = sf::Color(0, 0, 0, 127)) {
-  int R = img.getSize().x / 2; // Rayon grand disque
-  int r = R - outline;         // Rayon interne de la couronne
+  int R = img.getSize().x / 2; // Radius of the large disc
+  int r = R - outline;         // Inner radius of the ring
   for (int i = 0; i < 2 * R; i++)
     for (int j = 0; j < 2 * R; j++) {
       int ii = i - R;
@@ -26,8 +25,8 @@ static void makeADisk(sf::Image &img, int outline = 0,
     }
 }
 
-// a est-elle un préfixe de b ?
-// Source :
+// Is `a` a prefix of `b`?
+// Source:
 // https://stackoverflow.com/questions/7913835/check-if-one-string-is-a-prefix-of-another
 static bool isPrefix(const std::string &a, const std::string &b) {
   auto res = std::mismatch(a.begin(), a.end(), b.begin());
@@ -67,13 +66,13 @@ ResourceManager::getTexture(const std::string &name) {
   if (iter != m_cache.end())
     return iter->second;
 
-  /* Pas encore en cache */
+  /* Not cached yet */
   sf::Image buffer;
   if (name == "rSlime" || name == "bSlime") {
     bool m_alignLeft = name == "bSlime";
-    // Dessin de la forme hémi-circulaire caractéristique
-    // Calcul : tout pixel distant du point au milieu (horizontalement)
-    // en bas (verticalement) de plus de width/2 est transparent.
+    // Draw the characteristic semicircular shape
+    // Any pixel farther than width/2 from the bottom center point is
+    // transparent.
     buffer = sf::Image(sf::Vector2u(CG::SLIME_WIDTH, CG::SLIME_HEIGHT),
                        m_alignLeft ? sf::Color::Blue : sf::Color::Red);
     for (int i = 0; i < CG::SLIME_WIDTH; i++)
@@ -87,7 +86,7 @@ ResourceManager::getTexture(const std::string &name) {
                  ((CG::SLIME_WIDTH - 5) * (CG::SLIME_WIDTH - 5) / 4))
           buffer.setPixel(sf::Vector2u(i, j), sf::Color::Black);
     if (m_alignLeft) {
-      // Dessin du globe oculaire (coordonnées locales du centre : (3*w/4, h/2))
+      // Draw the eyeball (local coordinates of the center: (3*w/4, h/2))
       for (int i = 0; i < CG::SLIME_WIDTH; i++)
         for (int j = 0; j < CG::SLIME_HEIGHT; j++)
           if ((i - 3 * CG::SLIME_WIDTH / 4) * (i - 3 * CG::SLIME_WIDTH / 4) +
@@ -95,7 +94,7 @@ ResourceManager::getTexture(const std::string &name) {
               CG::EYE_RADIUS_SQUARED)
             buffer.setPixel(sf::Vector2u(i, j), sf::Color::White);
     } else
-      // Dessin du globe oculaire (coordonnées locales du centre : (w/4, h/2))
+      // Draw the eyeball (local coordinates of the center: (w/4, h/2))
       for (int i = 0; i < CG::SLIME_WIDTH; i++)
         for (int j = 0; j < CG::SLIME_HEIGHT; j++)
           if ((i - CG::SLIME_WIDTH / 4) * (i - CG::SLIME_WIDTH / 4) +

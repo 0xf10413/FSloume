@@ -5,10 +5,10 @@
 typedef sf::Vector2f Pt;
 typedef sf::Vector2f Triangle[3];
 
-TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
+TEST_CASE("Positively/negatively oriented triangles", "[isTriangleDirect]") {
   Pt A, B, C;
-  SECTION("Triangles ordinaires") {
-    SECTION("Triangles rectangles simples") {
+  SECTION("Ordinary triangles") {
+    SECTION("Simple right triangles") {
       Triangle triangles[] = {
           {{0, 0}, {1, 0}, {1, 1}},
           {{0, 0}, {1, 1}, {0, 1}},
@@ -33,7 +33,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       }
     }
 
-    SECTION("Triangles allongés") {
+    SECTION("Elongated triangles") {
       Triangle triangles[] = {
           {{0, 0}, {1, 0}, {2, 1}},
           {{0, 0}, {5, -1}, {10, 5}},
@@ -58,7 +58,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       }
     }
 
-    SECTION("Triangles isocèles") {
+    SECTION("Isosceles triangles") {
       Triangle triangles[] = {
           {{0, 0}, {1, 0}, {.5, .5}},
           {{-10, 0}, {10, 0}, {0, 5}},
@@ -84,8 +84,8 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
     }
   }
 
-  SECTION("Triangles spéciaux") {
-    SECTION("Triangles aplatis") {
+  SECTION("Special triangles") {
+    SECTION("Flat triangles") {
       Triangle triangles[] = {
           {{0, 0}, {1, 0}, {2, 0}},
           {{0, 0}, {1, 1}, {2, 2}},
@@ -111,9 +111,9 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
     }
   }
 
-  SECTION("Triangles infinis") {
+  SECTION("Infinite triangles") {
     float inf = std::numeric_limits<float>::infinity();
-    SECTION("Triangle avec un sommet infini") {
+    SECTION("Triangle with one infinite vertex") {
       A = Pt(0, 0);
       B = Pt(1, 0);
       C = Pt(0, +inf);
@@ -130,7 +130,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       CHECK_FALSE(isTriangleDirect(B, A, C));
     }
 
-    SECTION("Triangle avec deux sommets infinis") {
+    SECTION("Triangle with two infinite vertices") {
       A = Pt(0, 0);
       B = Pt(1, -inf);
       C = Pt(1, +inf);
@@ -147,7 +147,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       CHECK_FALSE(isTriangleDirect(B, A, C));
     }
 
-    SECTION("Triangle avec trois sommets infinis") {
+    SECTION("Triangle with three infinite vertices") {
       A = Pt(-inf, -inf);
       B = Pt(+inf, -inf);
       C = Pt(+inf, +inf);
@@ -165,9 +165,9 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
     }
   }
 
-  SECTION("Triangles avec bords indéfinis") {
+  SECTION("Triangles with undefined edges") {
     float nan = std::numeric_limits<float>::quiet_NaN();
-    SECTION("Triangle avec un sommet indéfini") {
+    SECTION("Triangle with one undefined vertex") {
       A = Pt(0, nan);
       B = Pt(1, 0);
       C = Pt(1, 1);
@@ -184,7 +184,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       CHECK_FALSE(isTriangleDirect(B, A, C));
     }
 
-    SECTION("Triangle avec deux sommets indéfinis") {
+    SECTION("Triangle with two undefined vertices") {
       A = Pt(0, nan);
       B = Pt(1, nan);
       C = Pt(1, 1);
@@ -201,7 +201,7 @@ TEST_CASE("Triangles directs/indirects", "[isTriangleDirect]") {
       CHECK_FALSE(isTriangleDirect(B, A, C));
     }
 
-    SECTION("Triangle avec trois sommets indéfinis") {
+    SECTION("Triangle with three undefined vertices") {
       A = Pt(0, nan);
       B = Pt(1, nan);
       C = Pt(1, nan);

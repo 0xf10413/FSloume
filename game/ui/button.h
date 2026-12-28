@@ -11,8 +11,8 @@ private:
   sf::Color m_color;
 
   sf::Vector2f m_textSize;
-  sf::Vector2f m_margin;  // Pas de différence entre left/right et bot/top
-  sf::Vector2f m_padding; // Pas de différence entre left/right et bot/top
+  sf::Vector2f m_margin;  // No distinction between left/right and bottom/top
+  sf::Vector2f m_padding; // No distinction between left/right and bottom/top
 
   void updateSprite();
 

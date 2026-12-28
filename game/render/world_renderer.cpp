@@ -28,14 +28,14 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
 
 void WorldRenderer::drawPupil(sf::RenderTexture &w, const Slime &slime,
                               sf::Vector2f lookAt) const {
-  // L'œil est décalé vers le filet, et tourne avec le slime
+  // The eye is shifted toward the net, and rotates with the slime
   const float offset =
       slime.isLeft() ? CG::SLIME_WIDTH / 4 : -CG::SLIME_WIDTH / 4;
   const sf::Vector2f eye = slime.getPosition() -
                            sf::Vector2f(0, CG::SLIME_HEIGHT / 2) +
                            sf::Vector2f(offset, 0).rotatedBy(slime.getTheta());
 
-  // La pupille touche le bord de l'œil, dans la direction du point regardé
+  // The pupil touches the edge of the eye, toward the point being looked at
   const float radius = CG::PUPIL_RADIUS;
   const sf::Vector2f direction = lookAt - eye;
   const sf::Vector2f pupil =
@@ -83,7 +83,7 @@ void WorldRenderer::drawPath(sf::RenderTexture &w, const Ball &ball) const {
   const std::vector<sf::Vector2f> &path = ball.getPath();
   sf::VertexArray line(sf::PrimitiveType::LineStrip, path.size());
   for (size_t i = 0; i < path.size(); ++i) {
-    // La couleur indique le côté du terrain, et s'estompe avec le temps
+    // The color tells the side of the court, and fades over time
     const float x = path[i].x;
     line[i].position = path[i];
     line[i].color =

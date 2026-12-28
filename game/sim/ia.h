@@ -4,7 +4,7 @@
 #include "sim/shockwave.h"
 #include "sim/slime.h"
 
-/* Une IA à lier à un slime */
+/* An AI to attach to a slime */
 class IA {
 public:
   enum Difficulty {

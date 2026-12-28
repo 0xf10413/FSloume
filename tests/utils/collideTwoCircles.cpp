@@ -9,7 +9,7 @@ typedef sf::Vector2f Sp; // Speed
 /* M, V, R, M', R', V', dt, t expected */
 typedef std::tuple<Pt, float, Sp, Pt, float, Sp, float, float> TestData;
 
-TEST_CASE("Test de collision entre cercles mouvants", "[collideTwoCircles]") {
+TEST_CASE("Collision between moving circles", "[collideTwoCircles]") {
   Pt M, Mp;
   float R, Rp;
   Sp V, Vp;
@@ -25,13 +25,13 @@ TEST_CASE("Test de collision entre cercles mouvants", "[collideTwoCircles]") {
   dt = std::get<6>(s);                                                         \
   t_expect = std::get<7>(s);
 
-  SECTION("Vitesses parallèles, pas d'intersection") {
+  SECTION("Parallel speeds, no intersection") {
     TestData testData[] = {
         {Pt(0, 0), 1, Sp(1, 0), Pt(3, 0), 1, Sp(1, 0), 100, -1}, // Normal
         {Pt(0, 0), 0, Sp(1, 0), Pt(3, 0), .5, Sp(1, 0), 100,
-         -1}, // Un rayon nul
+         -1}, // One zero radius
         {Pt(0, 0), 0, Sp(1, 0), Pt(3, 0), 0, Sp(1, 0), 100,
-         -1}, // Deux rayons nuls
+         -1}, // Two zero radii
     };
 
     for (const TestData &d : testData) {
@@ -50,13 +50,13 @@ TEST_CASE("Test de collision entre cercles mouvants", "[collideTwoCircles]") {
     }
   }
 
-  SECTION("Vitesses parallèles, intersection") {
+  SECTION("Parallel speeds, intersection") {
     TestData testData[] = {
         {Pt(0, 0), 1, Sp(1, 0), Pt(10, 0), 1, Sp(-1, 0), 100, 4}, // Normal
         {Pt(0, 0), 0, Sp(1, 0), Pt(10, 0), 1, Sp(-1, 0), 100,
-         4.5}, // Un rayon nul
+         4.5}, // One zero radius
         {Pt(0, 0), 0, Sp(1, 0), Pt(10, 0), 0, Sp(-1, 0), 100,
-         5}, // Deux rayons nuls
+         5}, // Two zero radii
     };
 
     for (const TestData &d : testData) {
@@ -75,7 +75,7 @@ TEST_CASE("Test de collision entre cercles mouvants", "[collideTwoCircles]") {
     }
   }
 
-  SECTION("Vitesses quelconques, pas d'intersection") {
+  SECTION("Arbitrary speeds, no intersection") {
     TestData testData[] = {
         {Pt(0, 0), 1, Sp(.2, .3), Pt(10, 0), 1, Sp(.2, -.1), 100, -1},
         {Pt(0, 0), 1, Sp(.2, .3), Pt(10, 0), 1, Sp(.2, .1), 100, -1},
@@ -97,7 +97,7 @@ TEST_CASE("Test de collision entre cercles mouvants", "[collideTwoCircles]") {
     }
   }
 
-  SECTION("Vitesses quelconques, intersection") {
+  SECTION("Arbitrary speeds, intersection") {
     TestData testData[] = {
         {Pt(0, 0), 1, Sp(1, .2), Pt(5, 0), 1, Sp(0, .2), 3, 3},
     };

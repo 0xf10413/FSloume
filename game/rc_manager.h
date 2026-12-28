@@ -10,11 +10,11 @@
 
 class ResourceStream : public sf::InputStream {
 private:
-  std::vector<const char *> m_resource; // Tableau des tableaux
-  std::vector<size_t> m_resource_sizes; // Tableau des tailles de tableaux
+  std::vector<const char *> m_resource; // Array of arrays
+  std::vector<size_t> m_resource_sizes; // Array of array sizes
   std::optional<std::size_t>
-      m_cur_byte; // Indice de l'octet du tableau actuel (pas encore lu)
-  std::optional<std::size_t> m_total_size; // Taille totale de la ressource
+      m_cur_byte; // Index of the next unread byte in the current array
+  std::optional<std::size_t> m_total_size; // Total size of the resource
 
 public:
   ResourceStream(const char *resource[], size_t resourceSizes);

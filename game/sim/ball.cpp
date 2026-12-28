@@ -11,14 +11,14 @@ void Ball::clampTo(const sf::FloatRect &clamp) { m_clamp = clamp; }
 void Ball::forceBounce() { m_vy = -3 * CG::SLIME_JUMP_SPEED; }
 
 void Ball::move(float dt) {
-  /* Déplacement avec la vitesse */
+  /* Move according to speed */
   m_x += dt * m_vx;
   m_y += dt * m_vy;
 
-  /* Perte de vitesse avec la gravité */
+  /* Apply gravity to speed */
   m_vy += CG::GRAVITY * dt;
 
-  /* Contact sur les murs */
+  /* Contact with the walls */
   if (m_x < m_clamp.position.x + (float)CG::BALL_RADIUS) {
     m_x = m_clamp.position.x + (float)CG::BALL_RADIUS;
     m_vx = -m_vx * CG::BALL_ELASTICITY;
@@ -35,7 +35,7 @@ void Ball::move(float dt) {
   }
 
   if (m_y > m_clamp.position.y + m_clamp.size.y -
-                (float)CG::BALL_RADIUS) // Cas spécial : contact au sol
+                (float)CG::BALL_RADIUS) // Special case: contact with the ground
   {
     m_y = m_clamp.position.x + m_clamp.size.y - (float)CG::BALL_RADIUS;
     m_vy = -m_vy * CG::BALL_ELASTICITY;

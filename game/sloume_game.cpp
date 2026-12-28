@@ -16,7 +16,7 @@ SloumeGame::SloumeGame()
   setFramerateLimit(60);
   m_font = ResourceManager::getFont("8bitoperator");
 
-  m_game_mode = GameMode::TITLE; // Changer à TITLE pour afficher le menu
+  m_game_mode = GameMode::TITLE; // Change to TITLE to show the menu
   m_gameOverText = std::make_unique<sf::Text>(*m_font);
   m_gameOverText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
   m_gameOverText->setString("YOU failed!");
@@ -38,23 +38,23 @@ SloumeGame::SloumeGame()
   sf::Color button_color = sf::Color::Green;
   button_color.a = 127;
 #ifndef F_CONFIG_ANDROID
-  m_main_menu->addButton("Mode deux joueurs", button_color, margins, paddings);
+  m_main_menu->addButton("Two players", button_color, margins, paddings);
 #endif
-  m_main_menu->addButton("Mode un joueur", button_color, margins, paddings);
+  m_main_menu->addButton("One player", button_color, margins, paddings);
   m_main_menu->addButton("Test", button_color, margins, paddings);
-  // m_menu->addButton ("[Mode deux joueurs online]", sf::Color::Green,
-  // margins); m_menu->addButton ("[Histoire]", sf::Color::Green, margins);
+  // m_menu->addButton ("[Two players online]", sf::Color::Green,
+  // margins); m_menu->addButton ("[Story]", sf::Color::Green, margins);
   m_main_menu->setPosition(CG::WIDTH / 2, CG::HEIGHT / 2);
 
-  m_pause_menu->addButton("Reprendre", button_color, margins, paddings);
-  m_pause_menu->addButton("Recommencer", button_color, margins, paddings);
-  m_pause_menu->addButton("Menu principal", button_color, margins, paddings);
+  m_pause_menu->addButton("Resume", button_color, margins, paddings);
+  m_pause_menu->addButton("Restart", button_color, margins, paddings);
+  m_pause_menu->addButton("Main menu", button_color, margins, paddings);
   m_pause_menu->setPosition(CG::WIDTH / 2, CG::HEIGHT / 2);
 
   rebuildGame();
 }
 
-/* Replace tous les éléments à leurs positions initiales */
+/* Move all elements back to their initial positions */
 void SloumeGame::rebuildGame() {
   World::Settings settings;
   switch (m_game_mode) {
@@ -88,14 +88,14 @@ void SloumeGame::rebuildGame() {
 }
 
 int SloumeGame::mainLoop() {
-  /* Réinitialiser l'horloge pour éviter de compter le temps de démarrage */
+  /* Reset the clock so that startup time is not counted */
   m_clock.restart();
 
   // Render texture
   // TODO: remove, along with this class
   sf::RenderTexture renderTexture(getSize());
 
-  // Boucle principale
+  // Main loop
   while (isOpen()) {
     float eps = m_clock.restart().asSeconds();
 
@@ -126,11 +126,11 @@ int SloumeGame::mainLoop() {
            event->is<sf::Event::TouchEnded>()) &&
           m_game_mode == GameMode::TITLE) {
         std::string click = m_main_menu->wasIClicked(*event);
-        if (click == "Mode deux joueurs") {
+        if (click == "Two players") {
           m_game_mode = GameMode::TWO_PLAYERS;
           m_reinit = m_full_reinit = true;
         }
-        if (click == "Mode un joueur") {
+        if (click == "One player") {
           m_game_mode = GameMode::ONE_PLAYER;
           m_reinit = m_full_reinit = true;
         }
@@ -143,17 +143,17 @@ int SloumeGame::mainLoop() {
            event->is<sf::Event::TouchEnded>()) &&
           m_paused) {
         std::string click = m_pause_menu->wasIClicked(*event);
-        if (click == "Reprendre") {
+        if (click == "Resume") {
           m_paused = false;
         }
-        if (click == "Recommencer") {
+        if (click == "Restart") {
           m_paused = false;
           m_reinit = true;
           m_state = World::State::PLAYING; // The left slime serves
           m_lScore.reinit();
           m_rScore.reinit();
         }
-        if (click == "Menu principal") {
+        if (click == "Main menu") {
           m_paused = false;
           m_game_mode = GameMode::TITLE;
           m_reinit = m_full_reinit = true;
@@ -166,7 +166,7 @@ int SloumeGame::mainLoop() {
       continue;
     }
 
-    /* Branche principale de jeu */
+    /* Main game branch */
     if (m_state == World::State::PLAYING && !m_paused) {
       m_state = m_world.update(
           readCommand(m_input, true, m_world.getLeftSlime().getPosition()),
@@ -178,7 +178,7 @@ int SloumeGame::mainLoop() {
         m_pgenerator.pulse(hit.speed / 200 * hit.offset, sf::Color::White);
       }
 
-      if (m_state != World::State::PLAYING) // Game over ! Mais pour qui ?
+      if (m_state != World::State::PLAYING) // Game over! But for whom?
       {
         const bool right_lost = m_state == World::State::RIGHT_LOST;
         m_gameOverText->setFillColor(right_lost ? sf::Color::Red
@@ -189,20 +189,20 @@ int SloumeGame::mainLoop() {
       }
     }
 
-    /* Branche de Game Over */
+    /* Game over branch */
     if (m_state != World::State::PLAYING) {
       m_game_over_countdown -= sf::seconds(eps);
       if (m_game_over_countdown <= sf::Time::Zero)
         m_reinit = true;
     }
 
-    /* Animation des éléments hors pause */
+    /* Animate elements when not paused */
     if (!m_paused) {
       m_background.animate(eps);
       m_pgenerator.animate(eps);
     }
 
-    /* Placement des mires */
+    /* Place the targets */
     const std::vector<sf::Vector2f> touches = m_input.whereAreTouch();
     assert(touches.size() <= m_targets.size());
     for (size_t i = 0; i < touches.size(); ++i)
@@ -210,7 +210,7 @@ int SloumeGame::mainLoop() {
     for (size_t i = touches.size(); i < m_targets.size(); ++i)
       m_targets[i].hide();
 
-    // Affichage
+    // Rendering
     clear();
     renderTexture.clear();
 

@@ -3,16 +3,16 @@
 #include <algorithm>
 #include <cmath>
 
-/* Intersection entre deux cercles mouvants. Nomenclature :
- * Premier cercle : centre M, rayon R, vitesse V
- * Second cercle : centre M' (noté Mp), rayon R' (noté Rp), vitesse V' (Vp)
- * pour un temps allant de 0 à dt
- * Renvoie le temps de collision s'il existe, -1 sinon
+/* Intersection between two moving circles. Naming:
+ * First circle: center M, radius R, speed V
+ * Second circle: center M' (written Mp), radius R' (written Rp), speed V' (Vp)
+ * for a time from 0 to dt
+ * Returns the collision time if it exists, -1 otherwise
  **/
 float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
                         sf::Vector2f Mp, float Rp, sf::Vector2f Vp, float dt) {
-  /* On montre que l'existence d'un temps d'intersection équivaut à
-   * trouver la plus petite racine d'un trinôme */
+  /* It can be shown that finding an intersection time amounts to
+   * finding the smallest root of a quadratic */
   sf::Vector2f delta_v = Vp - V;
   float RppR2 = pow2(R + Rp);
   sf::Vector2f MpM = Mp - M;
@@ -20,23 +20,23 @@ float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
   float b = 2 * MpM.dot(delta_v);
   float c = MpM.lengthSquared() - RppR2;
 
-  if (a == 0.) // Pas de trinôme
+  if (a == 0.) // Not a quadratic
   {
-    if (b == 0.) // Pas de solution
+    if (b == 0.) // No solution
       return -1;
     float t = -c / b;
-    if (t < 0. || t > dt) // Hors de l'intervalle considéré
+    if (t < 0. || t > dt) // Outside the considered interval
       return -1;
     return -c / b;
   }
 
   float delta = b * b - 4 * a * c;
-  if (delta < 0) // Pas de solution
+  if (delta < 0) // No solution
     return -1.;
 
   float t_min = (-b - std::sqrt(delta)) / (2 * a);
   float t_max = (-b + std::sqrt(delta)) / (2 * a);
-  if (t_min > dt || t_max < 0.) // Hors de l'intervalle considéré
+  if (t_min > dt || t_max < 0.) // Outside the considered interval
     return -1;
   return std::max(0.f, t_min);
 }
@@ -49,22 +49,22 @@ bool isinf(sf::Vector2f A) { return std::isinf(A.x) || std::isinf(A.y); }
 
 bool isNaN(sf::Vector2f A) { return std::isnan(A.x) || std::isnan(A.y); }
 
-/* Renvoie true ssi ABC est un triangle direct */
+/* Returns true iff ABC is positively oriented */
 bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
-  /* Si un des points est indéfini, le triangle l'est aussi
-   * Le triangle n'est donc pas direct (mais pas indirect non plus)
+  /* If one of the points is undefined, so is the triangle.
+   * It is therefore not positively oriented (nor negatively oriented)
    */
   if (isNaN(A) || isNaN(B) || isNaN(C))
     return false;
 
-  /* Pour les triangles infinis, c'est délicat
-   * Pour l'instant, on fait pareil qu'avec les triangles indéfinis */
+  /* Infinite triangles are tricky.
+   * For now, treat them like undefined triangles */
   if (isinf(A) || isinf(B) || isinf(C))
     return false;
 
-  /* ABC non plat est direct ssi l'angle orienté AB,AC est positif */
-  /* s'il est plat, il est direct ssi les points sont rangés
-   * dans le même ordre */
+  /* A non-flat ABC is positively oriented iff the oriented angle AB,AC is
+   * positive */
+  /* If flat, it is positively oriented iff the points are in the same order */
   float AB_AC = (B - A).cross(C - A);
 
   if (AB_AC > 0)
@@ -76,9 +76,9 @@ bool isTriangleDirect(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C) {
   return false;
 }
 
-/* Renvoie t tel que A + tAB soit le pt d'intersection des deux
- * segments [AB] et [CD] s'il existe et est unique, -1 sinon
- * … dans une version future. Pour l'instant, check juste l'intersection
+/* Returns t such that A + tAB is the intersection point of
+ * segments [AB] and [CD] if it exists and is unique, -1 otherwise
+ * ... in a future version. For now, only checks for intersection
  */
 bool collideTwoSegments(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C,
                         sf::Vector2f D) {
@@ -86,10 +86,10 @@ bool collideTwoSegments(sf::Vector2f A, sf::Vector2f B, sf::Vector2f C,
          (isTriangleDirect(D, B, C) == isTriangleDirect(A, D, C));
 }
 
-/* Check si un cercle mouvant passe par un point.
- * Nomenclature :
- * * Cercle mouvant de centre M, rayon R, vitesse V
- * * Point fixe de coordonées M' (noté Mp)
+/* Checks whether a moving circle passes through a point.
+ * Naming:
+ * * Moving circle with center M, radius R, speed V
+ * * Fixed point with coordinates M' (written Mp)
  */
 bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
                             sf::Vector2f Mp, float dt) {
@@ -113,16 +113,16 @@ bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
   return t_max >= 0 && t_min <= dt;
 }
 
-/* Intersection entre un rectangle fixe et un cercle mouvant.
- * Nomenclature :
- *  Rectangle : décrit par un sf::FloatRect
- *  Cercle : centre M' (noté Mp), rayon R' (noté Rp), vitesse V (Vp)
- * pour un temps allant de 0 à dt
- * Renvoie le temps de collision s'il existe, -1 sinon
+/* Intersection between a fixed rectangle and a moving circle.
+ * Naming:
+ *  Rectangle: described by an sf::FloatRect
+ *  Circle: center M' (written Mp), radius R' (written Rp), speed V (Vp)
+ * for a time from 0 to dt
+ * Returns the collision time if it exists, -1 otherwise
  **/
 sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
                                      float R, sf::Vector2f Vp, float dt) {
-  /* Points remarquables du disque */
+  /* Notable points of the disc */
   /*   B
    *  / \
    * A   C
@@ -130,15 +130,15 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
    *   D
    */
   sf::Vector2f Ap = Mp;
-  Ap.x -= R; // gauche
+  Ap.x -= R; // left
   sf::Vector2f Bp = Mp;
-  Bp.y -= R; // haut
+  Bp.y -= R; // top
   sf::Vector2f Cp = Mp;
-  Cp.x += R; // droite
+  Cp.x += R; // right
   sf::Vector2f Dp = Mp;
-  Dp.y += R; // bas
+  Dp.y += R; // bottom
 
-  sf::Vector2f Mp_tf = Mp + dt * Vp; // Mp final
+  sf::Vector2f Mp_tf = Mp + dt * Vp; // Final Mp
   sf::Vector2f Ap_tf = Mp_tf;
   Ap_tf.x -= R;
   sf::Vector2f Bp_tf = Mp_tf;
@@ -148,7 +148,7 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
   sf::Vector2f Dp_tf = Mp_tf;
   Dp_tf.y += R;
 
-  /* Bords de la boîte */
+  /* Edges of the box */
   /* A--B
    * |  |
    * D--C
@@ -158,54 +158,54 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
   sf::Vector2f C(rect.position.x + rect.size.x, rect.position.y + rect.size.y);
   sf::Vector2f D(rect.position.x, rect.position.y + rect.size.y);
 
-  /* Deux parties : collision avec un sommet ou une arête */
-  /* Quatres sous-parties à chaque fois */
+  /* Two parts: collision with a corner or an edge */
+  /* Four sub-parts each */
 
-  /* Collision arête haut */
-  /* test sur le point bas du disque */
+  /* Top edge collision */
+  /* Test the bottom point of the disc */
   if (collideTwoSegments(A, B, Dp, Dp_tf))
     return {0, -1};
 
-  /* Collision arête droite */
-  /* test sur le point gauche du disque */
+  /* Right edge collision */
+  /* Test the left point of the disc */
   if (collideTwoSegments(B, C, Ap, Ap_tf))
     return {1, 0};
 
-  /* Collision arête bas */
-  /* test sur le point haut du disque */
+  /* Bottom edge collision */
+  /* Test the top point of the disc */
   if (collideTwoSegments(C, D, Bp, Bp_tf))
     return {0, 1};
 
-  /* Collision arête gauche */
-  /* test sur le point droit du disque */
+  /* Left edge collision */
+  /* Test the right point of the disc */
   if (collideTwoSegments(D, A, Cp, Cp_tf))
     return {-1, 0};
 
-  /* Collision sommet haut gauche */
+  /* Top left corner collision */
   if (collideCircleWithPoint(Mp, R, Vp, A, dt))
     return {-1, -1};
 
-  /* Collision sommet haut droite */
+  /* Top right corner collision */
   if (collideCircleWithPoint(Mp, R, Vp, B, dt))
     return {1, -1};
 
-  /* Collision sommet bas droite */
+  /* Bottom right corner collision */
   if (collideCircleWithPoint(Mp, R, Vp, C, dt))
     return {1, 1};
 
-  /* Collision sommet bas gauche */
+  /* Bottom left corner collision */
   if (collideCircleWithPoint(Mp, R, Vp, D, dt))
     return {-1, 1};
 
   return {0, 0};
 }
 
-/* Débloque un cercle s'il se retrouve dans un cercle et / ou un rectangle */
-// TODO: unit tester
+/* Frees a circle stuck inside a circle and/or a rectangle */
+// TODO: unit test
 sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
                                            sf::Vector2f Vp, sf::Vector2f Mp,
                                            float Rp) {
-  /* Première étape : sortir le cercle de l'autre */
+  /* First step: move the circle out of the other one */
   sf::Vector2f finalDir = Vp;
 
   if ((M - Mp).lengthSquared() < pow2(R + Rp)) {

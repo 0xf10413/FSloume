@@ -2,7 +2,7 @@
 
 #include "tools/unique_drawable.h"
 
-/* Une mire pour aider au debug sur android */
+/* A target to help debugging on Android */
 class Target : public MovingEntity {
 private:
   bool m_visible;

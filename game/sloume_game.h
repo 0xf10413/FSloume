@@ -17,7 +17,7 @@ private:
   sf::Clock m_clock;
   std::shared_ptr<sf::Font> m_font;
   Input m_input;
-  bool m_reinit, m_full_reinit; // Faut-il tout replacer ?
+  bool m_reinit, m_full_reinit; // Should everything be repositioned?
   bool m_paused, m_defer_unlock_pause;
 
   Background m_background;

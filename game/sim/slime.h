@@ -26,15 +26,14 @@ private:
   enum Direction { LEFT, RIGHT, UP, DOWN, NONE };
 
   bool m_alignLeft;
-  MovingHStatus
-      m_movingh_status[2]; // Statut du déplacement à gauche et à droite
+  MovingHStatus m_movingh_status[2]; // Left and right movement status
   MovingVStatus m_movingv_status,
-      m_prev_movingv_status; // Statut du déplacement vertical
-  float m_apec;              // Plus haute altitude lors du dernier saut
+      m_prev_movingv_status; // Vertical movement status
+  float m_apec;              // Highest altitude during the last jump
   // Simulated seconds since each timer was last reset: left key released, right
   // key released, last jump. Advanced by move(), never by predicted steps.
   float m_moving_timer[3];
-  bool m_shockwave_ready; // une onde de choc en attente
+  bool m_shockwave_ready; // A pending shockwave
   sf::FloatRect m_clamp;
 
   bool jump();
@@ -51,13 +50,13 @@ public:
   Slime(bool isLeft);
 
   void forceShock();
-  void prepareMove(const Command &command); // Enregistre les vitesses demandées
+  void prepareMove(const Command &command); // Store the requested speeds
   void move(float dt, bool fake = false);
 
-  bool fetchShockwave(); // récupérer l'onde de choc si elle est prête
-  bool lockedRetreat();  // est-on sous le coup d'une onde de choc ?
+  bool fetchShockwave(); // Fetch the shockwave if it is ready
+  bool lockedRetreat();  // Are we being pushed back by a shockwave?
 
-  /* Positionnement du centre d'inertie */
+  /* Position of the center of mass */
   void setX(float nx);
   void setY(float ny);
   void setTheta(sf::Angle theta);
@@ -66,7 +65,7 @@ public:
   sf::Angle getTheta() const;
   bool isLeft() const;
 
-  /* Contraintes */
+  /* Constraints */
   void clampTo(const sf::FloatRect &rect);
   void stopX();
 

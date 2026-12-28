@@ -30,8 +30,7 @@ ParticleGenerator::ParticleGenerator(size_t nb_part,
   }
 }
 
-/* Dessine le carré de coté length centré en at, en s'appuyant sur le
- * vertexarray v */
+/* Draw the square of side `length` centered on `at`, using vertex array `v` */
 static inline void drawSquareTriangle(sf::Vertex *v, sf::Vector2f at,
                                       int length) {
   v[0].position = at + sf::Vector2f(-length / 2, length / 2);

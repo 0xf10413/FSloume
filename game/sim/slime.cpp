@@ -72,7 +72,7 @@ void Slime::prepareMove(const Command &command) {
   if (command.up != command.down)
     dirv = command.up ? UP : DOWN;
 
-  /* Màj de la machine à états horizontale */
+  /* Update the horizontal state machine */
   for (int i = 0; i < 2; ++i) {
     if (dirh == i)
       switch (m_movingh_status[i]) {
@@ -110,7 +110,7 @@ void Slime::prepareMove(const Command &command) {
       }
   }
 
-  /* Màj de la machine à états verticale */
+  /* Update the vertical state machine */
   if (dirv == Direction::UP)
     switch (m_movingv_status) {
     case MovingVStatus::STOPPED:
@@ -168,7 +168,7 @@ void Slime::prepareMove(const Command &command) {
     case MovingVStatus::GROUND_POUND:
       break;
     }
-  /* Animation en cas de charge au sol */
+  /* Animation for a ground pound */
   if (m_movingv_status == MovingVStatus::GROUND_POUND &&
       m_apec < CG::SLIME_HEIGHT_GROUND_POUND) {
     float mid_height = .33 * CG::HEIGHT + .66 * m_apec;
@@ -186,14 +186,14 @@ void Slime::prepareMove(const Command &command) {
     }
   }
 
-  /* Animation en cas de retreat par shockwave */
+  /* Animation when pushed back by a shockwave */
   if (m_movingh_status[0] == MovingHStatus::FORCE_RETREAT ||
       m_movingh_status[1] == MovingHStatus::FORCE_RETREAT) {
     setTheta(
         sf::degrees(45 * m_y / CG::JUMP_MAX_HEIGHT * (m_alignLeft ? 1 : -1)));
   }
 
-  /* Finalisation du mouvement horizontal */
+  /* Finalize horizontal movement */
   if (lockedRetreat())
     return;
   float dir_f = 0;
@@ -206,16 +206,16 @@ void Slime::prepareMove(const Command &command) {
 }
 
 void Slime::move(float dt, bool fake) {
-  /* Les pas simulés (prédiction) ne font pas avancer le temps */
+  /* Simulated (prediction) steps do not advance time */
   if (!fake)
     for (float &timer : m_moving_timer)
       timer += dt;
 
-  /* Déplacement avec la vitesse */
+  /* Move according to speed */
   m_x += dt * m_vx;
   m_y += dt * m_vy;
 
-  /* Perte de vitesse avec la gravité */
+  /* Apply gravity to speed */
   if (!m_onGround)
     m_vy += CG::GRAVITY * dt;
 
@@ -226,7 +226,8 @@ void Slime::move(float dt, bool fake) {
   if (m_x - CG::SLIME_WIDTH / 2 < m_clamp.position.x)
     m_x = m_clamp.position.x + CG::SLIME_WIDTH / 2;
 
-  if (m_y > m_clamp.position.y + m_clamp.size.y) // plus collision avec le sol
+  if (m_y > m_clamp.position.y +
+                m_clamp.size.y) // Also handle contact with the ground
   {
     m_y = m_clamp.position.y + m_clamp.size.y;
     m_vy = 0;

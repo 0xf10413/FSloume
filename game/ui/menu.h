@@ -5,8 +5,8 @@
 #include <vector>
 
 /* TODO:
- * ajouter du border
- * ajouter du border-radius
+ * add border
+ * add border-radius
  */
 
 class Menu : public HeavyMovingEntity {
@@ -18,8 +18,7 @@ private:
   sf::Color m_bg_color;
 
   void updateSprite();
-  void
-  rebuildMenu(); // Refaire les données graphiques, suite à l'ajout d'un bouton
+  void rebuildMenu(); // Rebuild the graphics data after adding a button
 public:
   Menu(const sf::Font &font, sf::Color bg_color);
   ~Menu();

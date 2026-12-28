@@ -22,18 +22,18 @@ namespace {
   Command command;
   const std::vector<sf::Vector2f> touches = input.whereAreTouch();
   for (const auto &v : touches) {
-    if (std::abs(v.x - slime.x) < 2.) // évite les vibrations
+    if (std::abs(v.x - slime.x) < 2.) // avoids jitter
       continue;
     if (v.y * 2 <= CG::HEIGHT)
       command.up = true;
     else if (v.x != CG::WIDTH / 2) {
-      // Le dernier doigt l'emporte
+      // The last finger wins
       command.left = v.x < CG::WIDTH / 2;
       command.right = !command.left;
     }
   }
 
-  /* Si aucun saut n'a été demandé, on regarde si une annulation est demandée */
+  /* If no jump was requested, check whether a cancel is requested */
   if (!command.up)
     for (const auto &v : touches)
       if (std::abs(v.x - slime.x) <= CG::SLIME_WIDTH / 2 && v.y >= slime.y)

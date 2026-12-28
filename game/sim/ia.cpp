@@ -50,16 +50,16 @@ void IA::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     if (std::abs(s.m_x - b.getPosition().x) < CG::SLIME_WIDTH / 5)
       s.m_vx = (s.m_alignLeft ? -1 : 1) * CG::SLIME_HORIZONTAL_SPEED;
     if (!s.m_alignLeft &&
-        b.getPosition().x < CG::WIDTH / 2) // Replacement au centre
+        b.getPosition().x < CG::WIDTH / 2) // Move back to the center
     {
       if (s.m_x < 3 * CG::WIDTH / 4)
         s.m_vx = CG::SLIME_HORIZONTAL_SPEED;
-      else if (s.m_x - 3 * CG::WIDTH / 4 > 4) // Tremblements
+      else if (s.m_x - 3 * CG::WIDTH / 4 > 4) // Avoid jitter
         s.m_vx = -CG::SLIME_HORIZONTAL_SPEED;
     } else if (s.m_alignLeft && (b.getPosition().x > CG::WIDTH / 2)) {
       if (s.m_x < CG::WIDTH / 4)
         s.m_vx = CG::SLIME_HORIZONTAL_SPEED;
-      else if (s.m_x - CG::WIDTH / 4 > 4) // Tremblements
+      else if (s.m_x - CG::WIDTH / 4 > 4) // Avoid jitter
         s.m_vx = -CG::SLIME_HORIZONTAL_SPEED;
     }
 

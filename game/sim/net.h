@@ -4,7 +4,7 @@
 
 class Net {
 private:
-  sf::Vector2f m_position; // Centre du filet
+  sf::Vector2f m_position; // Center of the net
 
 public:
   void setPosition(float x, float y);
