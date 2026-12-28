@@ -1,7 +1,7 @@
 #pragma once
 
-#include "entities/particlegenerator.h"
 #include "rc_manager.h"
+#include "render/particlegenerator.h"
 #include "tools/unique_drawable.h"
 
 class Cloud : public MovingEntity {

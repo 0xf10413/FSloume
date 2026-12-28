@@ -1,4 +1,4 @@
-#include "../../game/tools/utils.h"
+#include "sim/geometry.h"
 #include <catch2/catch_all.hpp>
 
 typedef sf::Vector2f Pt;

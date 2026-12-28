@@ -124,13 +124,6 @@ target_include_directories(
     ${SLOUME_CONFIG_GENERATED_FOLDER}
 )
 
-# Config files use SFML headers and some structs...
-target_link_libraries(
-    sloume-config
-    PUBLIC
-    SFML::Graphics
-)
-
 ########################
 ## Resource framework ##
 ########################
@@ -219,20 +212,20 @@ target_compile_options(
 target_sources(
     sloume
     PRIVATE
-    game/entities/ball.cpp
-    game/entities/body.cpp
-    game/entities/cloudzone.cpp
-    game/entities/net.cpp
-    game/entities/particlegenerator.cpp
-    game/entities/shockwave.cpp
-    game/entities/slime.cpp
+    game/render/cloudzone.cpp
+    game/render/particlegenerator.cpp
     game/render/world_renderer.cpp
+    game/sim/ball.cpp
+    game/sim/body.cpp
+    game/sim/geometry.cpp
+    game/sim/ia.cpp
+    game/sim/net.cpp
+    game/sim/shockwave.cpp
+    game/sim/slime.cpp
     game/sim/world.cpp
     game/tools/controls.cpp
-    game/tools/ia.cpp
     game/tools/input.cpp
     game/tools/unique_drawable.cpp
-    game/tools/utils.cpp
     game/ui/background.cpp
     game/ui/button.cpp
     game/ui/counter.cpp

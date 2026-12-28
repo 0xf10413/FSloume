@@ -1,7 +1,7 @@
 #pragma once
 
-#include "entities/cloudzone.h"
-#include "entities/particlegenerator.h"
+#include "render/cloudzone.h"
+#include "render/particlegenerator.h"
 #include "tools/unique_drawable.h"
 #include <SFML/Graphics.hpp>
 

@@ -1,5 +1,6 @@
 #include "button.h"
 #include "config.h"
+#include "render/colors.h"
 #include <cassert>
 
 Button::Button(const sf::Font &font, const std::string &text, sf::Color color,
@@ -7,7 +8,7 @@ Button::Button(const sf::Font &font, const std::string &text, sf::Color color,
     : m_font(font), m_text(m_font, text), m_color(color), m_textSize(),
       m_margin(margin), m_padding(pad) {
   m_text.setCharacterSize(CG::FONT_BASE_SIZE_PX / 2);
-  m_text.setFillColor(CG::MENU_TEXT_COLOR);
+  m_text.setFillColor(Colors::MENU_TEXT);
   sf::FloatRect bounds = m_text.getGlobalBounds();
   m_textSize.x = bounds.position.x + bounds.size.x + bounds.position.x;
   m_textSize.y = bounds.position.y + bounds.size.y + bounds.position.y;

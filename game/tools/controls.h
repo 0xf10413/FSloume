@@ -1,6 +1,6 @@
 #pragma once
 
-#include "entities/command.h"
+#include "sim/command.h"
 #include "tools/input.h"
 
 /// Reads the command of a player.

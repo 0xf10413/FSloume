@@ -1,6 +1,6 @@
 #pragma once
 
-#include "entities/body.h"
+#include "sim/body.h"
 #include <SFML/Graphics.hpp>
 #include <array>
 #include <memory>

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "entities/ball.h"
-#include "entities/net.h"
-#include "entities/shockwave.h"
-#include "entities/slime.h"
+#include "sim/ball.h"
+#include "sim/net.h"
+#include "sim/shockwave.h"
+#include "sim/slime.h"
 #include <SFML/Graphics.hpp>
 #include <memory>
 

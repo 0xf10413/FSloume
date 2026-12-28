@@ -1,11 +1,11 @@
 #pragma once
 
-#include "entities/ball.h"
-#include "entities/command.h"
-#include "entities/net.h"
-#include "entities/shockwave.h"
-#include "entities/slime.h"
-#include "tools/ia.h"
+#include "sim/ball.h"
+#include "sim/command.h"
+#include "sim/ia.h"
+#include "sim/net.h"
+#include "sim/shockwave.h"
+#include "sim/slime.h"
 #include <vector>
 
 /// The rules of the game: plays one point, without drawing anything.

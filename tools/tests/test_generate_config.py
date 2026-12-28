@@ -11,7 +11,7 @@ value = "4"
 comment = "A very important constant"
 
 [[init]]
-# Init params may only depend on master params and previously declared init params
+# Init params may only depend on master params
 name = "some_init_constant"
 type = "float"
 value = "4."
@@ -35,18 +35,6 @@ name = "climits"
 [[source_include]]
 name = "cmath"
 comment = "For sqrt"
-
-[[override]]
-# For now, overrides may only apply to init params
-platform = "android"
-name = "some_init_constant"
-value = "sf::VideoMode::getDesktopMode().size.x"
-
-[[override]]
-# Overrides do not have to match an existing variable
-platform = "android"
-name = "this_override_has_no_effect"
-value = "42"
 """
 
 EXPECTED_HEADER_FILE = """
@@ -60,7 +48,7 @@ class Config
 private:
     void updateParams();
 public:
-    Config();
+    Config(float some_init_constant = 4.);
 
     // A very important constant
     static constexpr int SOME_MASTER_CONSTANT = 4;
@@ -80,13 +68,9 @@ EXPECTED_CPP_FILE = """
 #include "config.h"
 #include <cmath> // For sqrt
 
-Config::Config()
+Config::Config(float some_init_constant)
 {
-#if defined(F_CONFIG_ANDROID)
-    SOME_INIT_CONSTANT = sf::VideoMode::getDesktopMode().size.x;
-#else
-    SOME_INIT_CONSTANT = 4.;
-#endif
+    SOME_INIT_CONSTANT = some_init_constant;
 
     updateParams();
 }

@@ -1,7 +1,7 @@
-#include "tools/utils.h"
+#include "sim/geometry.h"
 #include "config.h"
+#include <algorithm>
 #include <cmath>
-#include <iostream>
 
 /* Intersection entre deux cercles mouvants. Nomenclature :
  * Premier cercle : centre M, rayon R, vitesse V

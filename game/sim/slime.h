@@ -1,7 +1,7 @@
 #pragma once
 
-#include "body.h"
-#include "command.h"
+#include "sim/body.h"
+#include "sim/command.h"
 #include <SFML/Graphics/Rect.hpp>
 
 class Slime : public Body {

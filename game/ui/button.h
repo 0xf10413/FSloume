@@ -1,7 +1,6 @@
 #pragma once
 
 #include "tools/unique_drawable.h"
-#include "tools/utils.h"
 #include <SFML/Graphics.hpp>
 #include <string>
 

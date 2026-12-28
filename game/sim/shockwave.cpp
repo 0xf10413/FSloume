@@ -1,4 +1,4 @@
-#include "entities/shockwave.h"
+#include "sim/shockwave.h"
 #include "config.h"
 
 ShockWave::ShockWave(bool goingRight) : m_going_right(goingRight) {}

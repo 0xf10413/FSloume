@@ -1,6 +1,6 @@
 #include "sim/world.h"
 #include "config.h"
-#include "tools/utils.h"
+#include "sim/geometry.h"
 #include <cmath>
 
 World::World(const Settings &settings, Serve serve)

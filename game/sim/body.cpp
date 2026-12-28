@@ -1,4 +1,4 @@
-#include "body.h"
+#include "sim/body.h"
 
 Body::Body()
     : m_saved_state{{0, 0, 0, 0, 0}}, m_x(0.), m_y(0.), m_vx(0.), m_vy(0.),

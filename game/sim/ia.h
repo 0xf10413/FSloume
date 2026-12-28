@@ -1,8 +1,8 @@
 #pragma once
 
-#include "entities/ball.h"
-#include "entities/shockwave.h"
-#include "entities/slime.h"
+#include "sim/ball.h"
+#include "sim/shockwave.h"
+#include "sim/slime.h"
 
 /* Une IA à lier à un slime */
 class IA {

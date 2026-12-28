@@ -1,4 +1,4 @@
-#include "net.h"
+#include "sim/net.h"
 #include "config.h"
 
 void Net::setPosition(float x, float y) { m_position = {x, y}; }

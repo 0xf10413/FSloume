@@ -10,7 +10,7 @@ type = "size_t"
 value = "30"
 comment = "Maximum number of clouds in the sky"
 
-## Screen ##
+## Screen (default size) ##
 [[init]]
 name = "width"
 type = "int"
@@ -93,12 +93,6 @@ type = "int"
 value = "2*ball_radius"
 comment = "Width of the danger point (px)"
 
-[[depends]]
-name = "dangerpt_color"
-type = "sf::Color"
-value = " {255,165,0}"
-comment = "Color of the danger point"
-
 
 ## Clouds ##
 [[depends]]
@@ -138,20 +132,6 @@ name = "target_height"
 type = "unsigned int"
 value = "width/8"
 comment = "Height of the finger target"
-
-
-## Menu ##
-[[depends]]
-name = "menu_bg_color"
-type = "sf::Color"
-value = "{255, 255, 255, 127}"
-comment = "Background color of the menu"
-
-[[depends]]
-name = "menu_text_color"
-type = "sf::Color"
-value = "{0, 0, 0}"
-comment = "Color of the text within the menu"
 
 
 ## Particle ##
@@ -291,26 +271,6 @@ comment = "Maximum vertical speed of a cloud"
 name = "cstddef"
 comment = "For size_t"
 
-[[headers_include]]
-name = "SFML/Graphics/Color.hpp"
-comment = "For sf::Color"
-
 [[source_include]]
 name = "cmath"
 comment = "For sqrt"
-
-[[source_include]]
-name = "SFML/Window/VideoMode.hpp"
-comment = "For sf::VideoMode"
-
-
-## Android overrides ##
-[[override]]
-platform = "android"
-name = "width"
-value = "sf::VideoMode::getDesktopMode().size.x"
-
-[[override]]
-platform = "android"
-name = "height"
-value = "sf::VideoMode::getDesktopMode().size.y"

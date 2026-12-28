@@ -1,6 +1,6 @@
 #pragma once
 
-#include "entities/body.h"
+#include "sim/body.h"
 #include <SFML/System/Vector2.hpp>
 
 class ShockWave : public Body {

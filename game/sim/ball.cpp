@@ -1,4 +1,4 @@
-#include "ball.h"
+#include "sim/ball.h"
 #include "config.h"
 #include <algorithm>
 

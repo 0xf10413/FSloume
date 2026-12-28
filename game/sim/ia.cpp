@@ -1,5 +1,6 @@
-#include "tools/ia.h"
+#include "sim/ia.h"
 #include "config.h"
+#include <cmath>
 
 IA::IA(Difficulty d) : m_difficulty(d) {}
 

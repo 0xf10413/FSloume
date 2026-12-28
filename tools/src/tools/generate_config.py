@@ -3,14 +3,12 @@
 Parses a .ini files that helps generate C++ parameters.
 Those parameters come in three flavors:
 - "Master" params are actual constant expressions
-- "Init" params are constant, but need to be computed at runtime once
+- "Init" params are chosen at runtime: they are the arguments of the constructor, and their values are the defaults
 - "Depends" are constant too, but are computed in a second phase, after init params.
 
-Apart from master params, params are allowed to be defined based upon the value of previously declared params.
+"Depends" params may be defined from any previously declared param, "init" params only from master ones.
 
 Additionally, extra #includes can be specified for the generated files (both header and source).
-
-Finally, configuration can be overriden depending on the actual compilation target via `#if defined`. Note that for now, only init params are overridable this way.
 """
 
 import argparse
@@ -46,19 +44,12 @@ class Config(BaseModel):
         name: str
         comment: Optional[str] = None
 
-    class Override(BaseModel):
-        platform: str
-        name: str
-        value: str
-
     master: list[Parameter] = Field(default_factory=list)
     init: list[Parameter] = Field(default_factory=list)
     depends: list[Parameter] = Field(default_factory=list)
 
     headers_include: list[Include] = Field(default_factory=list)
     source_include: list[Include] = Field(default_factory=list)
-
-    override: list[Override] = Field(default_factory=list)
 
 
 def variables_to_uppercase(expr: str) -> str:
@@ -80,6 +71,10 @@ def read_config_and_write_output(
     with open(toml_filename, "rb") as r:
         config = Config(**tomllib.load(r))
 
+    init_args = ", ".join(
+        f"{param.type} {param.name} = {param.VALUE}" for param in config.init
+    )
+
     # Write header file
     with open(header_filename, "w") as w:
         w.write("#pragma once\n\n")
@@ -97,7 +92,7 @@ def read_config_and_write_output(
         private:
         {INDENT}void updateParams();
         public:
-        {INDENT}Config();
+        {INDENT}Config({init_args});
 
         """)
         )
@@ -125,19 +120,10 @@ def read_config_and_write_output(
                 w.write(f" // {header.comment}")
             w.write("\n")
 
-        w.write("\nConfig::Config()\n{\n")
+        init_params = ", ".join(f"{param.type} {param.name}" for param in config.init)
+        w.write(f"\nConfig::Config({init_params})\n{{\n")
         for param in config.init:
-            # Not really efficient, but for now there's not a lot of iterations involved
-            for override in config.override:
-                if override.name == param.name:
-                    w.write(f"#if defined(F_CONFIG_{override.platform.upper()})\n")
-                    w.write(f"{INDENT}{param.NAME} = {override.value};\n")
-                    w.write("#else\n")
-                    w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
-                    w.write("#endif\n")
-                    break
-            else:
-                w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
+            w.write(f"{INDENT}{param.NAME} = {param.name};\n")
         w.write(f"\n{INDENT}updateParams();\n")
         w.write("}\n\n")
 

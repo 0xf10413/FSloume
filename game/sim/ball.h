@@ -1,6 +1,6 @@
 #pragma once
 
-#include "body.h"
+#include "sim/body.h"
 #include <SFML/Graphics/Rect.hpp>
 #include <vector>
 

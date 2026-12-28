@@ -1,4 +1,4 @@
-#include "entities/particlegenerator.h"
+#include "render/particlegenerator.h"
 #include "config.h"
 #include "rc_manager.h"
 #include <SFML/Graphics/CoordinateType.hpp>

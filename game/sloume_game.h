@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <array>
 
-#include "entities/particlegenerator.h"
+#include "render/particlegenerator.h"
 #include "render/world_renderer.h"
 #include "sim/world.h"
 #include "tools/input.h"

@@ -1,9 +1,38 @@
 #include "rc_manager.h"
 #include "config.h"
 #include "rc.h"
-#include "tools/utils.h"
+#include "render/colors.h"
+#include <SFML/Graphics/Image.hpp>
+#include <algorithm>
+#include <cassert>
 #include <sstream>
 #include <stdexcept>
+
+// Rend invisible les pixels à l'extérieur d'un disque aussi gros
+// que possible dans l'image rectangulaire, et colorie éventuellement
+// une bordure supplémentaire
+static void makeADisk(sf::Image &img, int outline = 0,
+                      sf::Color outline_color = sf::Color(0, 0, 0, 127)) {
+  int R = img.getSize().x / 2; // Rayon grand disque
+  int r = R - outline;         // Rayon interne de la couronne
+  for (int i = 0; i < 2 * R; i++)
+    for (int j = 0; j < 2 * R; j++) {
+      int ii = i - R;
+      int jj = j - R;
+      if (ii * ii + jj * jj > R * R)
+        img.setPixel(sf::Vector2u(i, j), sf::Color(0, 0, 0, 0));
+      else if (ii * ii + jj * jj > r * r)
+        img.setPixel(sf::Vector2u(i, j), outline_color);
+    }
+}
+
+// a est-elle un préfixe de b ?
+// Source :
+// https://stackoverflow.com/questions/7913835/check-if-one-string-is-a-prefix-of-another
+static bool isPrefix(const std::string &a, const std::string &b) {
+  auto res = std::mismatch(a.begin(), a.end(), b.begin());
+  return res.first == a.end();
+}
 
 ResourceStream::ResourceStream(const char *resource[], size_t resource_size)
     : m_resource(), m_resource_sizes(), m_cur_byte(0),
@@ -91,7 +120,7 @@ ResourceManager::getTexture(const std::string &name) {
     assert(buffer.loadFromStream(stream));
   } else if (name == "danger_pt") {
     buffer = sf::Image(sf::Vector2u(CG::DANGERPT_WIDTH, CG::DANGERPT_WIDTH),
-                       CG::DANGERPT_COLOR);
+                       Colors::DANGER_POINT);
     for (int i = CG::DANGERPT_WIDTH / 10; i < 7 * CG::DANGERPT_WIDTH / 10; ++i)
       for (int j = CG::DANGERPT_WIDTH / 2 - 1; j < CG::DANGERPT_WIDTH / 2 + 2;
            ++j)

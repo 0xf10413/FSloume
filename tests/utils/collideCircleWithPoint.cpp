@@ -1,4 +1,4 @@
-#include "../../game/tools/utils.h"
+#include "sim/geometry.h"
 #include <SFML/System/Vector3.hpp>
 #include <array>
 #include <catch2/catch_all.hpp>
