@@ -193,6 +193,44 @@ target_sources(
     resources/rc.c
 )
 
+################
+## Simulation ##
+################
+
+# The rules of the game. SFML::System is the only SFML module allowed here.
+add_library(
+    sloume-sim
+    SHARED
+)
+
+target_compile_features(sloume-sim PRIVATE cxx_std_20)
+
+target_compile_options(
+    sloume-sim
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
+)
+
+target_sources(
+    sloume-sim
+    PRIVATE
+    game/sim/ball.cpp
+    game/sim/body.cpp
+    game/sim/geometry.cpp
+    game/sim/ia.cpp
+    game/sim/net.cpp
+    game/sim/shockwave.cpp
+    game/sim/slime.cpp
+    game/sim/world.cpp
+)
+
+target_link_libraries(
+    sloume-sim
+    PUBLIC
+    SFML::System
+    sloume-config
+)
+
 ##################
 ## Main library ##
 ##################
@@ -215,14 +253,6 @@ target_sources(
     game/render/cloudzone.cpp
     game/render/particlegenerator.cpp
     game/render/world_renderer.cpp
-    game/sim/ball.cpp
-    game/sim/body.cpp
-    game/sim/geometry.cpp
-    game/sim/ia.cpp
-    game/sim/net.cpp
-    game/sim/shockwave.cpp
-    game/sim/slime.cpp
-    game/sim/world.cpp
     game/tools/controls.cpp
     game/tools/input.cpp
     game/tools/unique_drawable.cpp
@@ -239,7 +269,7 @@ target_link_libraries(
     sloume
     PUBLIC
     SFML::Graphics
-    sloume-config
+    sloume-sim
     sloume-resources
 )
 
@@ -281,7 +311,7 @@ target_compile_options(
 target_link_libraries(
     test
     PRIVATE
-    sloume
+    sloume-sim
     Catch2::Catch2WithMain
 )
 

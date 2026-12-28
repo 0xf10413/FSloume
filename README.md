@@ -48,11 +48,16 @@ ln -sv build/compile_commands.json
 .
 ├── android  # Everything related to android builds
 ├── build  # Temporary build folder
-├── config.ini  # Some high-level configuration, made static at build time
+├── config.toml  # Some high-level configuration, made static at build time
 ├── doc  # Advanced documentation
 ├── game  # Most of the source code
+│   ├── render  # Draws the simulation, the clouds and the particles
+│   ├── sim  # Rules, physics and AI: plays the game without any graphics
+│   ├── tools  # Keyboard and touch input, base classes for what is drawn
+│   ├── ui  # Menus, scores, background and touch targets
+│   ├── rc_manager.*  # Loads or generates the textures and fonts
+│   └── sloume_game.*  # The window and the main loop, puts everything together
 ├── main.cpp  # Entry point
-├── Makefile
 ├── rc  # Resources for the game
 ├── tests  # Some simple unit-tests
 └── tools  # Tools to package the resources statically

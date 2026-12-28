@@ -45,10 +45,11 @@ EXPECTED_HEADER_FILE = """
 
 class Config
 {
-private:
-    void updateParams();
 public:
-    Config(float some_init_constant = 4.);
+    Config() = delete;
+
+    // Must be called first, otherwise the constants are not initialized
+    static void init(float some_init_constant = 4.);
 
     // A very important constant
     static constexpr int SOME_MASTER_CONSTANT = 4;
@@ -68,15 +69,10 @@ EXPECTED_CPP_FILE = """
 #include "config.h"
 #include <cmath> // For sqrt
 
-Config::Config(float some_init_constant)
+void Config::init(float some_init_constant)
 {
     SOME_INIT_CONSTANT = some_init_constant;
 
-    updateParams();
-}
-
-void Config::updateParams()
-{
     SOME_DEPEND_VARIABLE = sqrt(SOME_INIT_CONSTANT + 1.);
 }
 

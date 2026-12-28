@@ -2,12 +2,12 @@
 #include "game/sloume_game.h"
 
 int main() {
-  // Force computation of all .ini-driven values
+  // Must be called first, otherwise the config constants are not initialized
 #ifdef F_CONFIG_ANDROID
   const sf::Vector2u screen = sf::VideoMode::getDesktopMode().size;
-  Config(screen.x, screen.y);
+  Config::init(screen.x, screen.y);
 #else
-  Config();
+  Config::init();
 #endif
   SloumeGame game;
   return game.mainLoop();

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Parses a .ini files that helps generate C++ parameters.
+Parses a .toml file that helps generate C++ parameters.
 Those parameters come in three flavors:
 - "Master" params are actual constant expressions
-- "Init" params are chosen at runtime: they are the arguments of the constructor, and their values are the defaults
+- "Init" params are chosen at runtime: they are the arguments of `Config::init()`, and their values are the defaults
 - "Depends" are constant too, but are computed in a second phase, after init params.
 
 "Depends" params may be defined from any previously declared param, "init" params only from master ones.
@@ -89,10 +89,11 @@ def read_config_and_write_output(
             dedent(f"""
         class Config
         {{
-        private:
-        {INDENT}void updateParams();
         public:
-        {INDENT}Config({init_args});
+        {INDENT}Config() = delete;
+
+        {INDENT}// Must be called first, otherwise the constants are not initialized
+        {INDENT}static void init({init_args});
 
         """)
         )
@@ -121,13 +122,10 @@ def read_config_and_write_output(
             w.write("\n")
 
         init_params = ", ".join(f"{param.type} {param.name}" for param in config.init)
-        w.write(f"\nConfig::Config({init_params})\n{{\n")
+        w.write(f"\nvoid Config::init({init_params})\n{{\n")
         for param in config.init:
             w.write(f"{INDENT}{param.NAME} = {param.name};\n")
-        w.write(f"\n{INDENT}updateParams();\n")
-        w.write("}\n\n")
-
-        w.write("void Config::updateParams()\n{\n")
+        w.write("\n")
         for param in config.depends:
             w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
         w.write("}\n\n")

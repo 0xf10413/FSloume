@@ -25,7 +25,7 @@ TEST_CASE("Replay of a point", "[replay]") {
                                    {160, 845.21, 179.03}, {200, 583.52, 126.47},
                                    {237, 628.72, 471.00}};
 
-  Config();
+  Config::init();
   World::Settings settings;
   settings.rightAI = IA::EASY;
   World world(settings);
