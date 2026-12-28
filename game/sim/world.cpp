@@ -30,6 +30,7 @@ World::World(const Settings &settings, Serve serve)
 World::State World::update(const Command &left, const Command &right,
                            float dt) {
   m_hits.clear();
+  m_groundPoundLandings.clear();
 
   m_leftSlime.prepareMove(m_settings.leftAI == AI::DISABLED ? left : Command{});
   m_rightSlime.prepareMove(m_settings.rightAI == AI::DISABLED ? right
@@ -47,13 +48,9 @@ World::State World::update(const Command &left, const Command &right,
   m_leftSlime.move(dt);
   m_rightSlime.move(dt);
 
-  if (m_leftSlime.fetchShockwave())
-    m_leftShockwave.setPosition(m_leftSlime.getPosition().x,
-                                m_leftSlime.getPosition().y);
+  sendShockwave(m_leftSlime, m_leftShockwave);
   m_leftShockwave.move(dt);
-  if (m_rightSlime.fetchShockwave())
-    m_rightShockwave.setPosition(m_rightSlime.getPosition().x,
-                                 m_rightSlime.getPosition().y);
+  sendShockwave(m_rightSlime, m_rightShockwave);
   m_rightShockwave.move(dt);
 
   if (!m_ball.getOnGround() || m_settings.endless)
@@ -70,6 +67,10 @@ const Shockwave &World::getLeftShockwave() const { return m_leftShockwave; }
 const Shockwave &World::getRightShockwave() const { return m_rightShockwave; }
 sf::Vector2f World::getDangerPoint() const { return m_dangerPt; }
 const std::vector<World::Hit> &World::getHits() const { return m_hits; }
+const std::vector<World::GroundPoundLanding> &
+World::getGroundPoundLandings() const {
+  return m_groundPoundLandings;
+}
 
 void World::predict(float dt) {
   m_leftSlime.pushState();
@@ -153,6 +154,14 @@ void World::collideWithSlime(const Slime &slime, float dt, bool predicted) {
 
   if (!predicted)
     m_hits.push_back({x2, deltaX, v2.length()});
+}
+
+void World::sendShockwave(Slime &slime, Shockwave &shockwave) {
+  if (!slime.fetchShockwave())
+    return;
+  const sf::Vector2f position = slime.getPosition();
+  shockwave.setPosition(position.x, position.y);
+  m_groundPoundLandings.push_back({position, slime.isLeft()});
 }
 
 void World::collideWithShockwaves() {

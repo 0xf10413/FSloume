@@ -121,6 +121,6 @@ _Rendering_ is drawing the world, the scenery, the scores and the menus on the s
 The _scenery_ has no effect on the simulation. It is made of:
 * the _background_
 * the _clouds_, which may bring _rain_ or _snow_
-* the _particles_: short-lived sprites, such as the stars that burst out of a hit.
+* the _particles_: short-lived sprites, such as the stars that burst out of a hit, or the _dust_ raised by a slime that lands from a ground pound.
 
 A _touch target_ shows where a finger touches the screen, on Android.

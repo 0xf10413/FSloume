@@ -141,6 +141,24 @@ type = "int"
 value = "width/100"
 comment = "Size of a particle (px)"
 
+[[depends]]
+name = "dust_length"
+type = "int"
+value = "width/225"
+comment = "Size of a dust particle (px)"
+
+[[depends]]
+name = "dust_reach"
+type = "int"
+value = ".9*slime_width"
+comment = "Distance from the position of a slime up to which it raises dust (px)"
+
+[[depends]]
+name = "dust_speed"
+type = "float"
+value = ".46*height"
+comment = "Minimum initial speed of a dust particle (px/s)"
+
 
 ## Shockwave ##
 [[depends]]

@@ -19,6 +19,7 @@ private:
   sf::VertexArray m_vertices;
   std::shared_ptr<sf::Texture> m_texture;
 
+  int m_length; // Size of a particle (px)
   sf::Vector2f m_emitpt;
   std::mt19937 m_mt;
 
@@ -27,12 +28,18 @@ private:
   virtual void draw(sf::RenderTarget &target, sf::RenderStates states) const;
 
 public:
+  /// The size of the particles is CG::PARTICLE_LENGTH by default.
   ParticleGenerator(size_t nb_part, const std::string &tex_name);
+  ParticleGenerator(size_t nb_part, const std::string &tex_name, int length);
   void setPosition(float x, float y);
   void animate(float dt);
 
   void start();
   void pulse(sf::Vector2f dir,
              sf::Color); // Generate a burst of particles in one direction
+  /// Generates a burst of particles, starting evenly spaced along the ground up
+  /// to `reach` on both sides of the position. They go straight up in the
+  /// middle, and lean outward more and more with the distance.
+  void splash(float reach, float speed, sf::Color color);
   void stop(bool full_stop = false); // Stop abruptly or gradually?
 };

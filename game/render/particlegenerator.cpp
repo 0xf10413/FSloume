@@ -10,9 +10,14 @@
 
 ParticleGenerator::ParticleGenerator(size_t nb_part,
                                      const std::string &tex_name)
+    : ParticleGenerator(nb_part, tex_name, CG::PARTICLE_LENGTH) {}
+
+ParticleGenerator::ParticleGenerator(size_t nb_part,
+                                     const std::string &tex_name, int length)
     : m_particles(nb_part),
       m_vertices(sf::PrimitiveType::Triangles, 6 * nb_part), m_texture(),
-      m_emitpt(), m_mt(std::random_device()()), m_status(Status::STOPPED) {
+      m_length(length), m_emitpt(), m_mt(std::random_device()()),
+      m_status(Status::STOPPED) {
   m_texture = ResourceManager::getTexture(tex_name);
   sf::Vector2u size = m_texture->getSize();
   for (size_t i = 0; i < nb_part; ++i) {
@@ -69,7 +74,7 @@ void ParticleGenerator::animate(float dt) {
         m_status == Status::STOPPED) {
       if (m_status == Status::STARTED || m_status == Status::PULSING) {
         m_particles[i].reset(m_mt);
-        drawSquareTriangle(&m_vertices[6 * i], m_emitpt, CG::PARTICLE_LENGTH);
+        drawSquareTriangle(&m_vertices[6 * i], m_emitpt, m_length);
         for (int j = 0; j < 6; ++j)
           m_vertices[6 * i + j].color.a = 127;
       } else
@@ -104,12 +109,32 @@ void ParticleGenerator::pulse(sf::Vector2f dir, sf::Color color) {
   for (size_t i = 0; i < m_particles.size(); ++i) {
     if (m_particles[i].m_lifetime <= sf::Time::Zero) {
       m_particles[i].reset(m_mt, dir);
-      drawSquareTriangle(&m_vertices[6 * i], m_emitpt, CG::PARTICLE_LENGTH);
+      drawSquareTriangle(&m_vertices[6 * i], m_emitpt, m_length);
       for (int j = 0; j < 6; ++j) {
         m_vertices[6 * i + j].color = color;
         m_vertices[6 * i + j].color.a = 100;
       }
     }
+  }
+  m_status = Status::STOPPING;
+}
+
+void ParticleGenerator::splash(float reach, float speed, sf::Color color) {
+  std::uniform_real_distribution<float> distr_v(1, 1.5);
+  std::uniform_real_distribution<float> distr_lifetime(.25, .5);
+  const sf::Angle max_lean = sf::degrees(75);
+
+  for (size_t i = 0; i < m_particles.size(); ++i) {
+    // From -1 (left end) to 1 (right end)
+    const float ratio = (2.f * i + 1) / m_particles.size() - 1;
+
+    m_particles[i].m_speed =
+        sf::Vector2f(0, -speed * distr_v(m_mt)).rotatedBy(ratio * max_lean);
+    m_particles[i].m_lifetime = sf::seconds(distr_lifetime(m_mt));
+    drawSquareTriangle(&m_vertices[6 * i],
+                       m_emitpt + sf::Vector2f(ratio * reach, 0), m_length);
+    for (int j = 0; j < 6; ++j)
+      m_vertices[6 * i + j].color = color;
   }
   m_status = Status::STOPPING;
 }

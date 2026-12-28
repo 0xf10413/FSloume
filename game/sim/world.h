@@ -32,6 +32,12 @@ public:
     float speed;           // of the ball, before the bounce
   };
 
+  /// A slime landing from a ground pound
+  struct GroundPoundLanding {
+    sf::Vector2f position; // of the slime
+    bool isLeft;           // Is it the left slime?
+  };
+
 private:
   Settings m_settings;
   Slime m_leftSlime, m_rightSlime;
@@ -46,6 +52,7 @@ private:
   sf::Vector2f m_dangerPt;
 
   std::vector<Hit> m_hits;
+  std::vector<GroundPoundLanding> m_groundPoundLandings;
 
   /// Predicts the path of the ball if the slimes keep their current
   /// horizontal speed.
@@ -61,6 +68,9 @@ private:
   void collide(float dt, bool predicted);
   void collideWithSlime(const Slime &slime, float dt, bool predicted);
   void collideWithShockwaves();
+
+  /// Starts the shockwave of a slime that just landed from a ground pound.
+  void sendShockwave(Slime &slime, Shockwave &shockwave);
 
 public:
   World(const Settings &settings, Serve serve = Serve::LEFT);
@@ -79,4 +89,7 @@ public:
 
   /// The hits of the last step.
   const std::vector<Hit> &getHits() const;
+
+  /// The landings from a ground pound of the last step.
+  const std::vector<GroundPoundLanding> &getGroundPoundLandings() const;
 };

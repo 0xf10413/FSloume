@@ -37,6 +37,7 @@ private:
   std::array<TouchTarget, 10> m_touchTargets;
 
   ParticleGenerator m_pgenerator;
+  ParticleGenerator m_leftDust, m_rightDust;
   WorldRenderer m_renderer;
 
   void startPoint();

@@ -13,7 +13,9 @@ SloumeGame::SloumeGame()
       m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
       m_state(World::State::PLAYING), m_next_point_countdown(),
       m_lScore(*m_font, 0, true), m_rScore(*m_font, 0, false), m_pointEndText(),
-      m_touchTargets{}, m_pgenerator(30, "star") {
+      m_touchTargets{}, m_pgenerator(30, "star"),
+      m_leftDust(50, "dust", CG::DUST_LENGTH),
+      m_rightDust(50, "dust", CG::DUST_LENGTH) {
   setFramerateLimit(60);
 
   m_game_mode = GameMode::TITLE; // Start on the main menu
@@ -173,6 +175,13 @@ int SloumeGame::mainLoop() {
         m_pgenerator.setPosition(hit.position.x, hit.position.y);
         m_pgenerator.pulse(hit.speed / 200 * hit.offset, sf::Color::White);
       }
+      for (const World::GroundPoundLanding &landing :
+           m_world.getGroundPoundLandings()) {
+        ParticleGenerator &dust = landing.isLeft ? m_leftDust : m_rightDust;
+        dust.setPosition(landing.position.x, landing.position.y);
+        dust.splash(CG::DUST_REACH, CG::DUST_SPEED,
+                    landing.isLeft ? sf::Color::Cyan : sf::Color::Magenta);
+      }
 
       if (m_state != World::State::PLAYING) // The point just ended
       {
@@ -196,6 +205,8 @@ int SloumeGame::mainLoop() {
     if (!m_paused) {
       m_background.animate(eps);
       m_pgenerator.animate(eps);
+      m_leftDust.animate(eps);
+      m_rightDust.animate(eps);
     }
 
     /* Place the touch targets */
@@ -219,6 +230,8 @@ int SloumeGame::mainLoop() {
     m_renderer.draw(renderTexture, m_world.getLeftShockwave());
     m_renderer.draw(renderTexture, m_world.getRightShockwave());
     renderTexture.draw(m_pgenerator);
+    renderTexture.draw(m_leftDust);
+    renderTexture.draw(m_rightDust);
 
     if (m_game_mode == GameMode::TITLE)
       m_main_menu->draw(renderTexture);

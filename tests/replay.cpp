@@ -31,6 +31,7 @@ TEST_CASE("Replay of a point", "[replay]") {
   World world(settings);
   World::State state = World::State::PLAYING;
   bool pushed_back = false; // the shockwave pushed the right slime back
+  std::vector<World::GroundPoundLanding> landings;
   auto expected = path.begin();
   for (int frame = 0; frame <= path.back().frame; ++frame) {
     Command command;
@@ -38,6 +39,8 @@ TEST_CASE("Replay of a point", "[replay]") {
       if (hold.from <= frame && frame < hold.to)
         command.*hold.direction = true;
     state = world.update(command, {}, 1.f / 60);
+    for (const auto &landing : world.getGroundPoundLandings())
+      landings.push_back(landing);
     pushed_back |= world.getRightSlime().getTheta() != sf::degrees(0);
     if (frame == expected->frame) {
       const sf::Vector2f ball = world.getBall().getPosition();
@@ -49,5 +52,8 @@ TEST_CASE("Replay of a point", "[replay]") {
     }
   }
   CHECK(pushed_back);
+  REQUIRE(landings.size() == 1);
+  CHECK(landings[0].isLeft);
+  CHECK(landings[0].position.y == CG::HEIGHT);
   CHECK(state == World::State::RIGHT_LOST);
 }

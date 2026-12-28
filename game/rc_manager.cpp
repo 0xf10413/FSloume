@@ -111,6 +111,10 @@ ResourceManager::getTexture(const std::string &name) {
     buffer = sf::Image(sf::Vector2u(CG::BALL_RADIUS * 2, CG::BALL_RADIUS * 2),
                        sf::Color::Red);
     makeADisk(buffer, 2);
+  } else if (name == "dust") {
+    // White, to be colored by the particle generator
+    buffer = sf::Image(sf::Vector2u(CG::DUST_LENGTH, CG::DUST_LENGTH),
+                       sf::Color::White);
   } else if (isPrefix("rc_cloud", name)) {
     ResourceStream stream = fetchStream(name);
     buffer = sf::Image(stream);
