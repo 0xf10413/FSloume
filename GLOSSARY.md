@@ -76,7 +76,7 @@ The _main menu_ is shown on the title screen, to choose a mode. The _pause menu_
 
 A slime _moves_ left or right at a constant speed, on the ground or in the air.
 
-A _dash_ is a move at twice the normal speed. It starts on the ground. A player triggers it by releasing a direction and quickly asking for it again, and it lasts until the direction is released. An AI can dash at will.
+A _dash_ is a move at twice the normal speed. It starts on the ground. A player triggers it by releasing a direction and quickly asking for it again, and it lasts until the direction is released. An AI can dash at will, but only on the ground.
 
 A _jump_ starts from the ground, by going up.
 
@@ -102,7 +102,7 @@ If a shockwave touches the ball, the ball is sent high up in the air.
 
 A _hit_ is a bounce of the ball on a slime. Bounces on anything else are not hits.
 
-The _predicted path_ is where the ball is about to go, assuming that the slimes keep their current horizontal speed and that no shockwave touches anything. If both slimes are controlled by AIs, they are assumed not to move left or right. The prediction only covers a short time.
+The _predicted path_ is where the ball is about to go, assuming that the slimes of the players keep their current horizontal speed, that those of the AIs do not move left or right, and that no shockwave touches anything. The prediction only covers a short time.
 
 The _danger point_ is the place where the predicted path touches the ground. There is none if the ball is not about to land, or if the point is endless.
 

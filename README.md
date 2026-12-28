@@ -31,7 +31,7 @@ Tests are also built at the same time, you can run them via:
 
 ## Vocabulary
 
-The terms used in the game, the code and the documentation are defined in [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Stick to them when naming things, and update the glossary when a term is added or changes.
+The terms used in the game, the code and the documentation are defined in [GLOSSARY.md](GLOSSARY.md). Stick to them when naming things, and update the glossary when a term is added or changes.
 
 ## Formatting code
 
@@ -68,7 +68,7 @@ ln -sv build/debug/compile_commands.json
 ├── rc  # Resources for the game
 ├── tests  # Some simple unit-tests
 ├── tools  # Tools to package the resources statically
-└── UBIQUITOUS_LANGUAGE.md  # Glossary
+└── GLOSSARY.md  # Definitions of the terms
 ```
 
 ## Android
@@ -82,12 +82,6 @@ Once configured, and once gradle can be used in a standalone fashion, you can us
 Bad gradle version: android-studio will suggest a fix.
 
 Missing SDK version: android-studio will suggest filling `android/local.properties`. Add `sdk.dir=/home/USER/Android/Sdk` (or whatever the path towards the SDK) within.
-
-## BUGS
-
-* ball under the slime
-* pause after the end of a point
-* android : exit game then relaunch
 
 ## TODO
 
