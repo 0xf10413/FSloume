@@ -1,5 +1,6 @@
 """The game, as an environment for reinforcement learning."""
 
+from collections.abc import Callable
 from typing import Any
 
 import gymnasium as gym
@@ -21,8 +22,14 @@ class SloumeEnv(gym.Env[np.ndarray, np.ndarray]):
     action_space = gym.spaces.MultiDiscrete([3, 3])
     observation_space = gym.spaces.Box(-np.inf, np.inf, (16,), np.float32)
 
-    def __init__(self, opponent: sim.Difficulty) -> None:
+    def __init__(
+        self,
+        opponent: sim.Difficulty,
+        on_step: Callable[[sim.World], None] | None = None,
+    ) -> None:
+        """on_step is called after each step of the simulation."""
         self.opponent = opponent
+        self.on_step = on_step
 
     def reset(
         self, *, seed: int | None = None, options: dict[str, Any] | None = None
@@ -63,6 +70,8 @@ class SloumeEnv(gym.Env[np.ndarray, np.ndarray]):
         state = sim.State.PLAYING
         for _ in range(STEPS_PER_ACTION):
             state = self.world.update(command, sim.Command(), STEP)
+            if self.on_step:
+                self.on_step(self.world)
             if state != sim.State.PLAYING:
                 break
         return state

@@ -74,6 +74,11 @@ To only measure a bot, without saving anything:
 uv run train.py unused.zip --resume bot.zip --actions 0
 ```
 
+To watch it play in a window (Escape to quit):
+```bash
+uv run watch.py bot.zip --opponent hard
+```
+
 ## Vocabulary
 
 The terms used in the game, the code and the documentation are defined in [GLOSSARY.md](GLOSSARY.md). Stick to them when naming things, and update the glossary when a term is added or changes.

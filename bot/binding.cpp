@@ -16,6 +16,13 @@ NB_MODULE(sloume_sim, m) {
             "pixels, speeds in pixels per second, and y points down.";
   m.attr("WIDTH") = CG::WIDTH;
   m.attr("HEIGHT") = CG::HEIGHT;
+  m.attr("SLIME_WIDTH") = CG::SLIME_WIDTH;
+  m.attr("SLIME_HEIGHT") = CG::SLIME_HEIGHT;
+  m.attr("BALL_RADIUS") = CG::BALL_RADIUS;
+  m.attr("NET_WIDTH") = CG::NET_WIDTH;
+  m.attr("NET_HEIGHT") = CG::NET_HEIGHT;
+  m.attr("SHOCKWAVE_WIDTH") = CG::SHOCKWAVE_WIDTH;
+  m.attr("SHOCKWAVE_HEIGHT") = CG::SHOCKWAVE_HEIGHT;
 
   nb::enum_<AI::Difficulty>(m, "Difficulty")
       .value("DISABLED", AI::DISABLED)
