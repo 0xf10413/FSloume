@@ -221,16 +221,15 @@ int SloumeGame::mainLoop() {
     m_renderer.draw(renderTexture, m_world.getBall());
     m_renderer.draw(renderTexture, m_world.getLeftShockwave());
     m_renderer.draw(renderTexture, m_world.getRightShockwave());
-    draw(m_pgenerator);
-
-    if (m_state != World::State::PLAYING)
-      draw(*m_gameOverText);
+    renderTexture.draw(m_pgenerator);
 
     if (m_game_mode == GameMode::TITLE)
       m_main_menu->draw(renderTexture);
     else {
       m_lScore.draw(renderTexture);
       m_rScore.draw(renderTexture);
+      if (m_state != World::State::PLAYING)
+        renderTexture.draw(*m_gameOverText);
     }
 
     if (m_defer_unlock_pause)
@@ -243,8 +242,8 @@ int SloumeGame::mainLoop() {
     // if (m_game_mode != GameMode::TEST)
     m_renderer.drawDangerPoint(renderTexture, m_world.getDangerPoint());
 
-    draw(sf::Sprite(renderTexture.getTexture()));
     renderTexture.display();
+    draw(sf::Sprite(renderTexture.getTexture()));
     display();
   }
   return EXIT_SUCCESS;
