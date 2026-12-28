@@ -2,8 +2,8 @@
 #include "config.h"
 #include <algorithm>
 
-Slime::Slime(bool alignLeft)
-    : m_alignLeft(alignLeft),
+Slime::Slime(bool isLeft)
+    : m_isLeft(isLeft),
       m_movingh_status{MovingHStatus::STOPPED, MovingHStatus::STOPPED},
       m_movingv_status(), m_prev_movingv_status(), m_groundPoundY(0),
       m_moving_timer{}, m_shockwave_ready(false), m_clamp() {}
@@ -13,7 +13,7 @@ bool Slime::jump() {
     return false;
   m_onGround = false;
   m_vy -= CG::SLIME_JUMP_SPEED;
-  m_movingv_status = MovingVStatus::JUMPING_WAIT;
+  m_movingv_status = MovingVStatus::JUMPING;
   m_moving_timer[2] = 0;
   return true;
 }
@@ -24,19 +24,18 @@ bool Slime::canGroundPound(bool tolerant) {
   return m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND * .9;
 }
 
-/* Starts to cancel a jump */
-bool Slime::antijump() {
+/* Starts a fast landing, or the dive that ends a ground pound */
+bool Slime::dive() {
   switch (m_movingv_status) {
   case MovingVStatus::STOPPED:
-  case MovingVStatus::FORCE_JUMPING:
+  case MovingVStatus::PUSHED_BACK:
     return false;
   case MovingVStatus::JUMPING:
-  case MovingVStatus::JUMPING_WAIT:
   case MovingVStatus::DOUBLE_JUMPING:
-    m_movingv_status = MovingVStatus::FAST_LAND;
+    m_movingv_status = MovingVStatus::FAST_LANDING;
     break;
   case MovingVStatus::GROUND_POUND:
-  case MovingVStatus::FAST_LAND:
+  case MovingVStatus::FAST_LANDING:
     break;
   }
 
@@ -48,13 +47,12 @@ bool Slime::antijump() {
 bool Slime::groundPound() {
   switch (m_movingv_status) {
   case MovingVStatus::STOPPED:
-  case MovingVStatus::FORCE_JUMPING:
+  case MovingVStatus::PUSHED_BACK:
   case MovingVStatus::GROUND_POUND:
   case MovingVStatus::JUMPING:
-  case MovingVStatus::JUMPING_WAIT:
   case MovingVStatus::DOUBLE_JUMPING:
     return false;
-  case MovingVStatus::FAST_LAND:
+  case MovingVStatus::FAST_LANDING:
     break;
   }
   if (canGroundPound(false)) {
@@ -82,12 +80,12 @@ void Slime::prepareMove(const Command &command) {
       case MovingHStatus::MOVING:
         break;
       case MovingHStatus::MOVING_WAIT:
-        if (m_onGround && m_moving_timer[i] < CG::SLIME_TIME_BOOST)
-          m_movingh_status[i] = MovingHStatus::MOVING_FAST;
+        if (m_onGround && m_moving_timer[i] < CG::SLIME_DASH_TIME)
+          m_movingh_status[i] = MovingHStatus::DASHING;
         break;
-      case MovingHStatus::MOVING_FAST:
+      case MovingHStatus::DASHING:
         break;
-      case MovingHStatus::FORCE_RETREAT:
+      case MovingHStatus::PUSHED_BACK:
         break;
       }
     else
@@ -99,13 +97,13 @@ void Slime::prepareMove(const Command &command) {
         m_moving_timer[i] = 0;
         break;
       case MovingHStatus::MOVING_WAIT:
-        if (m_moving_timer[i] >= CG::SLIME_TIME_BOOST)
+        if (m_moving_timer[i] >= CG::SLIME_DASH_TIME)
           m_movingh_status[i] = MovingHStatus::STOPPED;
         break;
-      case MovingHStatus::MOVING_FAST:
+      case MovingHStatus::DASHING:
         m_movingh_status[i] = MovingHStatus::STOPPED;
         break;
-      case MovingHStatus::FORCE_RETREAT:
+      case MovingHStatus::PUSHED_BACK:
         break;
       }
   }
@@ -117,15 +115,13 @@ void Slime::prepareMove(const Command &command) {
       jump();
       break;
     case MovingVStatus::JUMPING:
-      break;
-    case MovingVStatus::JUMPING_WAIT:
       doubleJump();
       break;
     case MovingVStatus::DOUBLE_JUMPING:
       break;
-    case MovingVStatus::FORCE_JUMPING:
+    case MovingVStatus::PUSHED_BACK:
       break;
-    case MovingVStatus::FAST_LAND:
+    case MovingVStatus::FAST_LANDING:
       m_groundPoundY = m_y;
       groundPound();
       break;
@@ -136,38 +132,20 @@ void Slime::prepareMove(const Command &command) {
     switch (m_movingv_status) {
     case MovingVStatus::STOPPED:
       break;
-    case MovingVStatus::JUMPING_WAIT:
-    case MovingVStatus::DOUBLE_JUMPING:
     case MovingVStatus::JUMPING:
-      m_movingv_status = MovingVStatus::FAST_LAND;
+    case MovingVStatus::DOUBLE_JUMPING:
+      m_movingv_status = MovingVStatus::FAST_LANDING;
       m_groundPoundY = m_y;
-      antijump();
+      dive();
       break;
-    case MovingVStatus::FORCE_JUMPING:
+    case MovingVStatus::PUSHED_BACK:
       break;
-    case MovingVStatus::FAST_LAND:
-      break;
-    case MovingVStatus::GROUND_POUND:
-      break;
-    }
-  else
-    switch (m_movingv_status) {
-    case MovingVStatus::STOPPED:
-      break;
-    case MovingVStatus::JUMPING:
-      m_movingv_status = MovingVStatus::JUMPING_WAIT;
-      break;
-    case MovingVStatus::JUMPING_WAIT:
-      break;
-    case MovingVStatus::DOUBLE_JUMPING:
-      break;
-    case MovingVStatus::FORCE_JUMPING:
-      break;
-    case MovingVStatus::FAST_LAND:
+    case MovingVStatus::FAST_LANDING:
       break;
     case MovingVStatus::GROUND_POUND:
       break;
     }
+
   /* Animation for a ground pound */
   if (m_movingv_status == MovingVStatus::GROUND_POUND &&
       m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND) {
@@ -175,41 +153,40 @@ void Slime::prepareMove(const Command &command) {
     if (m_y < m_groundPoundY)
       setTheta(sf::degrees(180 * (m_y - m_groundPoundY) /
                            (CG::HEIGHT - m_groundPoundY) *
-                           (m_alignLeft ? 1 : -1)));
+                           (m_isLeft ? 1 : -1)));
     else if (m_y < mid_height) {
       setTheta(
           sf::degrees(360 * (m_y - mid_height) / (mid_height - m_groundPoundY) *
-                      (m_alignLeft ? 1 : -1)));
+                      (m_isLeft ? 1 : -1)));
       dirh = Direction::NONE;
     } else {
       setTheta(sf::radians(0));
-      antijump();
+      dive();
       dirh = Direction::NONE;
     }
   }
 
   /* Animation when pushed back by a shockwave */
-  if (m_movingh_status[0] == MovingHStatus::FORCE_RETREAT ||
-      m_movingh_status[1] == MovingHStatus::FORCE_RETREAT) {
-    setTheta(
-        sf::degrees(45 * m_y / CG::JUMP_MAX_HEIGHT * (m_alignLeft ? 1 : -1)));
+  if (m_movingh_status[0] == MovingHStatus::PUSHED_BACK ||
+      m_movingh_status[1] == MovingHStatus::PUSHED_BACK) {
+    setTheta(sf::degrees(45 * m_y / CG::JUMP_MAX_HEIGHT * (m_isLeft ? 1 : -1)));
   }
 
   /* Finalize horizontal movement */
-  if (lockedRetreat())
+  if (isPushedBack())
     return;
   float dir_f = 0;
   if (dirh < Direction::UP) {
     dir_f = 2 * dirh - 1;
-    if (m_movingh_status[dirh] == MovingHStatus::MOVING_FAST)
+    if (m_movingh_status[dirh] == MovingHStatus::DASHING)
       dir_f *= 2;
   }
   m_vx = dir_f * CG::SLIME_HORIZONTAL_SPEED;
 }
 
-void Slime::move(float dt, bool fake) {
-  /* Simulated (prediction) steps do not advance time */
-  if (!fake)
+void Slime::move(float dt, bool predicted) {
+  /* Predicted steps do not advance time */
+  if (!predicted)
     for (float &timer : m_moving_timer)
       timer += dt;
 
@@ -234,22 +211,22 @@ void Slime::move(float dt, bool fake) {
     m_y = m_clamp.position.y + m_clamp.size.y;
     m_vy = 0;
     m_onGround = true;
-    if (!fake && m_movingv_status == MovingVStatus::GROUND_POUND)
+    if (!predicted && m_movingv_status == MovingVStatus::GROUND_POUND)
       m_shockwave_ready = true;
-    if (!fake && lockedRetreat())
+    if (!predicted && isPushedBack())
       m_movingh_status[0] = m_movingh_status[1] = MovingHStatus::STOPPED;
     m_movingv_status = MovingVStatus::STOPPED;
   }
 }
 
-bool Slime::lockedRetreat() {
-  return m_movingh_status[0] == MovingHStatus::FORCE_RETREAT ||
-         m_movingh_status[1] == MovingHStatus::FORCE_RETREAT;
+bool Slime::isPushedBack() {
+  return m_movingh_status[0] == MovingHStatus::PUSHED_BACK ||
+         m_movingh_status[1] == MovingHStatus::PUSHED_BACK;
 }
 
 bool Slime::doubleJump() {
   if (m_moving_timer[2] > CG::SLIME_DOUBLE_JUMP_TIME &&
-      m_movingv_status == MovingVStatus::JUMPING_WAIT) {
+      m_movingv_status == MovingVStatus::JUMPING) {
     m_vy -= CG::SLIME_JUMP_SPEED;
     m_movingv_status = MovingVStatus::DOUBLE_JUMPING;
     return true;
@@ -278,16 +255,16 @@ void Slime::setY(float y) { m_y = y; }
 sf::Vector2f Slime::getPosition() const { return {m_x, m_y}; }
 sf::Vector2f Slime::getSpeed() const { return {m_vx, m_vy}; }
 sf::Angle Slime::getTheta() const { return m_theta; }
-bool Slime::isLeft() const { return m_alignLeft; }
+bool Slime::isLeft() const { return m_isLeft; }
 
 void Slime::stopX() { m_vx = 0; }
 
-void Slime::forceShock() {
+void Slime::pushBack() {
   m_vy = -.5 * CG::SLIME_JUMP_SPEED;
-  m_vx = m_alignLeft ? -CG::SLIME_HORIZONTAL_SPEED : CG::SLIME_HORIZONTAL_SPEED;
-  m_movingv_status = MovingVStatus::FORCE_JUMPING;
-  m_movingh_status[0] = MovingHStatus::FORCE_RETREAT;
-  m_movingh_status[1] = MovingHStatus::FORCE_RETREAT;
+  m_vx = m_isLeft ? -CG::SLIME_HORIZONTAL_SPEED : CG::SLIME_HORIZONTAL_SPEED;
+  m_movingv_status = MovingVStatus::PUSHED_BACK;
+  m_movingh_status[0] = MovingHStatus::PUSHED_BACK;
+  m_movingh_status[1] = MovingHStatus::PUSHED_BACK;
   m_onGround = false;
 }
 

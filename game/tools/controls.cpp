@@ -33,7 +33,7 @@ namespace {
     }
   }
 
-  /* If no jump was requested, check whether a cancel is requested */
+  /* If no jump was requested, check whether a fast landing is */
   if (!command.up)
     for (const auto &v : touches)
       if (std::abs(v.x - slime.x) <= CG::SLIME_WIDTH / 2 && v.y >= slime.y)

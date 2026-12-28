@@ -19,7 +19,7 @@ public:
 
   /// Who plays the point, and whether it can end
   struct Settings {
-    // DISABLED leaves the slime to a human
+    // DISABLED leaves the slime to a player
     AI::Difficulty leftAI = AI::DISABLED, rightAI = AI::DISABLED;
     // The ball may touch the ground, nobody ever loses
     bool endless = false;
@@ -28,7 +28,7 @@ public:
   /// The ball bouncing on a slime
   struct Hit {
     sf::Vector2f position; // of the ball
-    sf::Vector2f offset;   // from the slime's centre to the ball's
+    sf::Vector2f offset;   // from the slime's position to the ball's
     float speed;           // of the ball, before the bounce
   };
 
@@ -38,15 +38,17 @@ private:
   Ball m_ball;
   Net m_net;
 
-  // Named after the slime that sends them: the left one hits the right slime
-  ShockWave m_leftShockwave, m_rightShockwave;
+  // Named after the slime that sends them: the left one threatens the right
+  // slime
+  Shockwave m_leftShockwave, m_rightShockwave;
 
   // Where the ball is about to land, off-screen if it is not
   sf::Vector2f m_dangerPt;
 
   std::vector<Hit> m_hits;
 
-  /// Predicts the path of the ball if the slimes keep their current speed.
+  /// Predicts the path of the ball if the slimes keep their current
+  /// horizontal speed.
   void predict(float dt);
 
   /**
@@ -54,26 +56,27 @@ private:
    * The speeds are assumed already computed.
    *
    * @param dt Time interval to consider.
-   * @param fake True if this only predicts the future
+   * @param predicted True for a predicted step
    */
-  void collide(float dt, bool fake);
-  void collideWithSlime(const Slime &slime, float dt, bool fake);
+  void collide(float dt, bool predicted);
+  void collideWithSlime(const Slime &slime, float dt, bool predicted);
   void collideWithShockwaves();
 
 public:
   World(const Settings &settings, Serve serve = Serve::LEFT);
 
-  /// Advances the game by dt seconds. The command of an AI slime is ignored.
+  /// Advances the world by one step of dt seconds. The command of an AI slime
+  /// is ignored.
   State update(const Command &left, const Command &right, float dt);
 
   const Slime &getLeftSlime() const;
   const Slime &getRightSlime() const;
   const Ball &getBall() const;
   const Net &getNet() const;
-  const ShockWave &getLeftShockwave() const;
-  const ShockWave &getRightShockwave() const;
+  const Shockwave &getLeftShockwave() const;
+  const Shockwave &getRightShockwave() const;
   sf::Vector2f getDangerPoint() const;
 
-  /// What the ball bounced on during the last update.
+  /// The hits of the last step.
   const std::vector<Hit> &getHits() const;
 };

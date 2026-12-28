@@ -120,18 +120,18 @@ value = "0.1"
 comment = "Probability for a cloud to be generated in a raining state"
 
 
-## Target ##
+## Touch target ##
 [[depends]]
-name = "target_width"
+name = "touch_target_width"
 type = "unsigned int"
 value = "width/8"
-comment = "Width of the finger target"
+comment = "Width of the touch target"
 
 [[depends]]
-name = "target_height"
+name = "touch_target_height"
 type = "unsigned int"
 value = "width/8"
-comment = "Height of the finger target"
+comment = "Height of the touch target"
 
 
 ## Particle ##
@@ -176,7 +176,7 @@ value = "width/5"
 comment = "Horizontal speed of a Slime moving regularly (px/s)"
 
 [[depends]]
-name = "slime_time_boost"
+name = "slime_dash_time"
 type = "float"
 value = ".2*jump_duration"
 comment = "Duration of a period during which it is possible to trigger a Slime dash (s)"
@@ -191,7 +191,7 @@ comment = "Duration of a period during which it is *not* possible to trigger a d
 name = "slime_height_ground_pound"
 type = "int"
 value = "height - net_height"
-comment = "Minimum height at which a Slime must be to trigger a ground pound"
+comment = "A Slime must be higher than this y (the top of the net) to trigger a ground pound"
 
 [[depends]]
 name = "slime_elasticity"
@@ -234,10 +234,10 @@ value = ".9f"
 comment = "Elasticity of the ball, i.e. percentage of energy that is not lost when bouncing on it"
 
 [[depends]]
-name = "ball_anticipation"
+name = "ball_predicted_steps"
 type = "int"
 value = "100"
-comment = "Number of simulation steps to run each frame to anticipate the next movements of the ball"
+comment = "Number of predicted steps computed at each step, to predict the path of the ball"
 
 
 ## Cloud physics ##

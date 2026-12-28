@@ -10,14 +10,14 @@
 #include "ui/background.h"
 #include "ui/counter.h"
 #include "ui/menu.h"
-#include "ui/target.h"
+#include "ui/touch_target.h"
 
 class SloumeGame : public sf::RenderWindow {
 private:
   sf::Clock m_clock;
   std::shared_ptr<sf::Font> m_font;
   Input m_input;
-  bool m_reinit, m_full_reinit; // Should everything be repositioned?
+  bool m_new_point, m_new_game; // What should be started?
   bool m_paused, m_defer_unlock_pause;
 
   Background m_background;
@@ -30,16 +30,16 @@ private:
 
   World::State m_state;
 
-  sf::Time m_game_over_countdown;
+  sf::Time m_next_point_countdown;
   Counter m_lScore, m_rScore;
 
-  std::unique_ptr<sf::Text> m_gameOverText;
-  std::array<Target, 10> m_targets;
+  std::unique_ptr<sf::Text> m_pointEndText;
+  std::array<TouchTarget, 10> m_touchTargets;
 
   ParticleGenerator m_pgenerator;
   WorldRenderer m_renderer;
 
-  void rebuildGame();
+  void startPoint();
 
 public:
   SloumeGame();

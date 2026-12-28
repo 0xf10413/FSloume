@@ -29,6 +29,10 @@ Tests are also built at the same time, you can run them via:
 ./build/debug/test
 ```
 
+## Vocabulary
+
+The terms used in the game, the code and the documentation are defined in [UBIQUITOUS_LANGUAGE.md](UBIQUITOUS_LANGUAGE.md). Stick to them when naming things, and update the glossary when a term is added or changes.
+
 ## Formatting code
 
 Keep the code formatted! The CI checks it. Here's how to trigger it manually.
@@ -63,7 +67,8 @@ ln -sv build/debug/compile_commands.json
 ├── main.cpp  # Entry point
 ├── rc  # Resources for the game
 ├── tests  # Some simple unit-tests
-└── tools  # Tools to package the resources statically
+├── tools  # Tools to package the resources statically
+└── UBIQUITOUS_LANGUAGE.md  # Glossary
 ```
 
 ## Android
@@ -81,7 +86,7 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 ## BUGS
 
 * ball under the slime
-* pause when gameover
+* pause after the end of a point
 * android : exit game then relaunch
 
 ## TODO
@@ -90,7 +95,7 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 * Unit test collideWithFixedRectangle
 * Convert float dt to sf::Time
 * Add energy bar for special actions
-* Add a max score and finish a round, and reset counters
+* Add a max score to win a game, then reset the scores
 * Add items
 * Add fireflies
 * Add different particle generator (gravity, free, …)

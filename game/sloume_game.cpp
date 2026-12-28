@@ -8,24 +8,24 @@ SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
                        "FSloume"),
       m_clock(), m_font(ResourceManager::getFont("8bitoperator")), m_input(),
-      m_reinit(false), m_full_reinit(false), m_paused(false),
+      m_new_point(false), m_new_game(false), m_paused(false),
       m_defer_unlock_pause(false), m_background(), m_world({}),
       m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
-      m_state(World::State::PLAYING), m_game_over_countdown(),
-      m_lScore(*m_font, 0, true), m_rScore(*m_font, 0, false), m_gameOverText(),
-      m_targets{}, m_pgenerator(30, "star") {
+      m_state(World::State::PLAYING), m_next_point_countdown(),
+      m_lScore(*m_font, 0, true), m_rScore(*m_font, 0, false), m_pointEndText(),
+      m_touchTargets{}, m_pgenerator(30, "star") {
   setFramerateLimit(60);
 
   m_game_mode = GameMode::TITLE; // Start on the main menu
-  m_gameOverText = std::make_unique<sf::Text>(*m_font);
-  m_gameOverText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
-  m_gameOverText->setString("YOU failed!");
-  m_gameOverText->setPosition(sf::Vector2f(
-      CG::WIDTH / 2 - m_gameOverText->getGlobalBounds().position.x -
-          m_gameOverText->getGlobalBounds().size.x / 2,
-      CG::HEIGHT / 2 - m_gameOverText->getGlobalBounds().position.y -
-          m_gameOverText->getGlobalBounds().size.y / 2));
-  m_gameOverText->setFillColor(sf::Color::White);
+  m_pointEndText = std::make_unique<sf::Text>(*m_font);
+  m_pointEndText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
+  m_pointEndText->setString("YOU failed!");
+  m_pointEndText->setPosition(sf::Vector2f(
+      CG::WIDTH / 2 - m_pointEndText->getGlobalBounds().position.x -
+          m_pointEndText->getGlobalBounds().size.x / 2,
+      CG::HEIGHT / 2 - m_pointEndText->getGlobalBounds().position.y -
+          m_pointEndText->getGlobalBounds().size.y / 2));
+  m_pointEndText->setFillColor(sf::Color::White);
 
   m_main_menu = std::make_unique<Menu>(*m_font, Colors::MENU_BACKGROUND);
   m_pause_menu = std::make_unique<Menu>(*m_font, Colors::MENU_BACKGROUND);
@@ -48,11 +48,18 @@ SloumeGame::SloumeGame()
   m_pause_menu->addButton("Main menu", button_color, margins, paddings);
   m_pause_menu->setPosition(CG::WIDTH / 2, CG::HEIGHT / 2);
 
-  rebuildGame();
+  startPoint();
 }
 
-/* Move all elements back to their initial positions */
-void SloumeGame::rebuildGame() {
+/* Start a new point, and a new game if requested */
+void SloumeGame::startPoint() {
+  if (m_new_game) {
+    m_state = World::State::PLAYING; // No previous point: the left slime serves
+    m_lScore.reinit();
+    m_rScore.reinit();
+    m_new_game = false;
+  }
+
   World::Settings settings;
   switch (m_game_mode) {
   case GameMode::TITLE:
@@ -75,13 +82,8 @@ void SloumeGame::rebuildGame() {
 
   m_lScore.setPosition(0, 0);
   m_rScore.setPosition(CG::WIDTH, 0);
-  if (m_full_reinit) {
-    m_lScore.reinit();
-    m_rScore.reinit();
-    m_full_reinit = false;
-  }
 
-  m_reinit = false;
+  m_new_point = false;
 }
 
 int SloumeGame::mainLoop() {
@@ -125,15 +127,15 @@ int SloumeGame::mainLoop() {
         std::string click = m_main_menu->wasIClicked(*event);
         if (click == "Two players") {
           m_game_mode = GameMode::TWO_PLAYERS;
-          m_reinit = m_full_reinit = true;
+          m_new_point = m_new_game = true;
         }
         if (click == "One player") {
           m_game_mode = GameMode::ONE_PLAYER;
-          m_reinit = m_full_reinit = true;
+          m_new_point = m_new_game = true;
         }
         if (click == "Test") {
           m_game_mode = GameMode::TEST;
-          m_reinit = m_full_reinit = true;
+          m_new_point = m_new_game = true;
         }
       }
       if ((event->is<sf::Event::MouseButtonPressed>() ||
@@ -145,25 +147,22 @@ int SloumeGame::mainLoop() {
         }
         if (click == "Restart") {
           m_paused = false;
-          m_reinit = true;
-          m_state = World::State::PLAYING; // The left slime serves
-          m_lScore.reinit();
-          m_rScore.reinit();
+          m_new_point = m_new_game = true;
         }
         if (click == "Main menu") {
           m_paused = false;
           m_game_mode = GameMode::TITLE;
-          m_reinit = m_full_reinit = true;
+          m_new_point = m_new_game = true;
         }
       }
     }
 
-    if (m_reinit) {
-      rebuildGame();
+    if (m_new_point) {
+      startPoint();
       continue;
     }
 
-    /* Main game branch */
+    /* The point is being played */
     if (m_state == World::State::PLAYING && !m_paused) {
       m_state = m_world.update(
           readCommand(m_input, true, m_world.getLeftSlime().getPosition()),
@@ -175,22 +174,22 @@ int SloumeGame::mainLoop() {
         m_pgenerator.pulse(hit.speed / 200 * hit.offset, sf::Color::White);
       }
 
-      if (m_state != World::State::PLAYING) // Game over! But for whom?
+      if (m_state != World::State::PLAYING) // The point just ended
       {
         const bool right_lost = m_state == World::State::RIGHT_LOST;
-        m_gameOverText->setFillColor(right_lost ? sf::Color::Red
+        m_pointEndText->setFillColor(right_lost ? sf::Color::Red
                                                 : sf::Color::Blue);
         if (m_game_mode != GameMode::TITLE)
           ++(right_lost ? m_lScore : m_rScore);
-        m_game_over_countdown = sf::milliseconds(1000);
+        m_next_point_countdown = sf::milliseconds(1000);
       }
     }
 
-    /* Game over branch */
+    /* Wait before the next point */
     if (m_state != World::State::PLAYING) {
-      m_game_over_countdown -= sf::seconds(eps);
-      if (m_game_over_countdown <= sf::Time::Zero)
-        m_reinit = true;
+      m_next_point_countdown -= sf::seconds(eps);
+      if (m_next_point_countdown <= sf::Time::Zero)
+        m_new_point = true;
     }
 
     /* Animate elements when not paused */
@@ -199,13 +198,13 @@ int SloumeGame::mainLoop() {
       m_pgenerator.animate(eps);
     }
 
-    /* Place the targets */
+    /* Place the touch targets */
     const std::vector<sf::Vector2f> touches = m_input.whereAreTouch();
-    assert(touches.size() <= m_targets.size());
+    assert(touches.size() <= m_touchTargets.size());
     for (size_t i = 0; i < touches.size(); ++i)
-      m_targets[i].setPosition(touches[i].x, touches[i].y);
-    for (size_t i = touches.size(); i < m_targets.size(); ++i)
-      m_targets[i].hide();
+      m_touchTargets[i].setPosition(touches[i].x, touches[i].y);
+    for (size_t i = touches.size(); i < m_touchTargets.size(); ++i)
+      m_touchTargets[i].hide();
 
     // Rendering
     clear();
@@ -227,7 +226,7 @@ int SloumeGame::mainLoop() {
       m_lScore.draw(renderTexture);
       m_rScore.draw(renderTexture);
       if (m_state != World::State::PLAYING)
-        renderTexture.draw(*m_gameOverText);
+        renderTexture.draw(*m_pointEndText);
     }
 
     if (m_defer_unlock_pause)
@@ -235,8 +234,8 @@ int SloumeGame::mainLoop() {
     if (m_paused && (m_game_mode != GameMode::TITLE))
       m_pause_menu->draw(renderTexture);
 
-    for (auto &target : m_targets)
-      target.draw(renderTexture);
+    for (auto &touchTarget : m_touchTargets)
+      touchTarget.draw(renderTexture);
     // if (m_game_mode != GameMode::TEST)
     m_renderer.drawDangerPoint(renderTexture, m_world.getDangerPoint());
 

@@ -5,7 +5,7 @@
 AI::AI(Difficulty d) : m_difficulty(d) {}
 
 void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
-                  const ShockWave &sw) {
+                  const Shockwave &sw) {
   if (m_difficulty == DISABLED)
     return;
 
@@ -17,24 +17,23 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     if (!s.jump() && m_difficulty >= NORMAL)
       s.doubleJump();
 
-  bool avoid_shockwave =
+  bool dodge_shockwave =
       m_difficulty >= EASY &&
       std::abs(sw.getPosition().x - s.m_x) < 2 * CG::SLIME_WIDTH &&
-      (s.m_alignLeft ? sw.getPosition().x > s.m_x
-                     : sw.getPosition().x < s.m_x) &&
+      (s.m_isLeft ? sw.getPosition().x > s.m_x : sw.getPosition().x < s.m_x) &&
       s.m_vy >= 0;
-  if (avoid_shockwave)
+  if (dodge_shockwave)
     if (!s.jump() && m_difficulty >= NORMAL)
       s.doubleJump();
 
-  if (s.lockedRetreat())
+  if (s.isPushedBack())
     return;
 
   s.m_vx = 0;
 
   if (dangerPt.x >= 0 /*&& (std::abs(dangerPt.x - s.m_x) > 4)*/
-      && ((s.m_alignLeft && dangerPt.x <= CG::WIDTH / 2) ||
-          (!s.m_alignLeft && dangerPt.x >= CG::WIDTH / 2))) {
+      && ((s.m_isLeft && dangerPt.x <= CG::WIDTH / 2) ||
+          (!s.m_isLeft && dangerPt.x >= CG::WIDTH / 2))) {
     if (s.m_x < dangerPt.x)
       s.m_vx = CG::SLIME_HORIZONTAL_SPEED;
     else
@@ -42,21 +41,21 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     if (std::abs(s.m_x - dangerPt.x) > CG::SLIME_WIDTH) {
       if (s.m_onGround && m_difficulty >= NORMAL)
         s.m_vx *= 2;
-      else if (!avoid_shockwave && m_difficulty >= NORMAL)
-        s.antijump();
+      else if (!dodge_shockwave && m_difficulty >= NORMAL)
+        s.dive();
     }
   } else /* no danger right now */
   {
     if (std::abs(s.m_x - b.getPosition().x) < CG::SLIME_WIDTH / 5)
-      s.m_vx = (s.m_alignLeft ? -1 : 1) * CG::SLIME_HORIZONTAL_SPEED;
-    if (!s.m_alignLeft &&
+      s.m_vx = (s.m_isLeft ? -1 : 1) * CG::SLIME_HORIZONTAL_SPEED;
+    if (!s.m_isLeft &&
         b.getPosition().x < CG::WIDTH / 2) // Move back to the center
     {
       if (s.m_x < 3 * CG::WIDTH / 4)
         s.m_vx = CG::SLIME_HORIZONTAL_SPEED;
       else if (s.m_x - 3 * CG::WIDTH / 4 > 4) // Avoid jitter
         s.m_vx = -CG::SLIME_HORIZONTAL_SPEED;
-    } else if (s.m_alignLeft && (b.getPosition().x > CG::WIDTH / 2)) {
+    } else if (s.m_isLeft && (b.getPosition().x > CG::WIDTH / 2)) {
       if (s.m_x < CG::WIDTH / 4)
         s.m_vx = CG::SLIME_HORIZONTAL_SPEED;
       else if (s.m_x - CG::WIDTH / 4 > 4) // Avoid jitter
@@ -65,29 +64,27 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
 
     /* begin a ground pound */
     if (m_difficulty >= HARD && !b.changesSide() &&
-        (s.m_alignLeft ? b.getPosition().x > CG::WIDTH / 2
-                       : b.getPosition().x < CG::WIDTH / 2)) {
+        (s.m_isLeft ? b.getPosition().x > CG::WIDTH / 2
+                    : b.getPosition().x < CG::WIDTH / 2)) {
       switch (s.m_movingv_status) {
       case Slime::MovingVStatus::STOPPED:
         s.jump();
         break;
       case Slime::MovingVStatus::JUMPING:
-        break;
-      case Slime::MovingVStatus::JUMPING_WAIT:
         s.doubleJump();
         break;
       case Slime::MovingVStatus::DOUBLE_JUMPING:
         s.m_groundPoundY = s.m_y;
         if (s.canGroundPound(true))
-          s.antijump();
+          s.dive();
         break;
-      case Slime::MovingVStatus::FAST_LAND:
+      case Slime::MovingVStatus::FAST_LANDING:
         s.m_groundPoundY = s.m_y;
         s.groundPound();
         break;
       case Slime::MovingVStatus::GROUND_POUND:
         break;
-      case Slime::MovingVStatus::FORCE_JUMPING:
+      case Slime::MovingVStatus::PUSHED_BACK:
         break;
       }
     }
@@ -98,14 +95,14 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     if (s.m_y < s.m_groundPoundY)
       s.setTheta(sf::degrees(180 * (s.m_y - s.m_groundPoundY) /
                              (CG::HEIGHT - s.m_groundPoundY) *
-                             (s.m_alignLeft ? 1 : -1)));
+                             (s.m_isLeft ? 1 : -1)));
     else if (s.m_y < mid_height)
       s.setTheta(sf::degrees(360 * (s.m_y - mid_height) /
                              (mid_height - s.m_groundPoundY) *
-                             (s.m_alignLeft ? 1 : -1)));
+                             (s.m_isLeft ? 1 : -1)));
     else {
       s.setTheta(sf::degrees(0));
-      s.antijump();
+      s.dive();
     }
   }
 }

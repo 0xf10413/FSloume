@@ -7,7 +7,7 @@
 #include <SFML/Graphics.hpp>
 #include <memory>
 
-/// Draws the entities. It only reads them: they know nothing about graphics.
+/// Draws the world. It only reads it: the world knows nothing about graphics.
 class WorldRenderer {
 private:
   std::shared_ptr<sf::Texture> m_ballTexture, m_netTexture,
@@ -25,6 +25,6 @@ public:
             sf::Vector2f lookAt) const;
   void draw(sf::RenderTexture &w, const Net &net) const;
   void draw(sf::RenderTexture &w, const Ball &ball) const;
-  void draw(sf::RenderTexture &w, const ShockWave &shockwave) const;
+  void draw(sf::RenderTexture &w, const Shockwave &shockwave) const;
   void drawDangerPoint(sf::RenderTexture &w, sf::Vector2f position) const;
 };

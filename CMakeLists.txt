@@ -259,7 +259,7 @@ target_sources(
     game/ui/button.cpp
     game/ui/counter.cpp
     game/ui/menu.cpp
-    game/ui/target.cpp
+    game/ui/touch_target.cpp
     game/rc_manager.cpp
     game/sloume_game.cpp
 )

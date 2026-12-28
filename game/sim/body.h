@@ -3,13 +3,14 @@
 #include <SFML/System/Angle.hpp>
 #include <array>
 
-/// Physical state of an entity: position and speed, without any graphics.
+/// Physical state of a slime, the ball or a shockwave: position and speed,
+/// without any graphics.
 class Body {
 private:
   std::array<float, 6> m_saved_state;
 
 protected:
-  /* Position and speed of the center of mass */
+  /* Position and speed */
   float m_x, m_y;
   float m_vx, m_vy;
   sf::Angle m_theta;

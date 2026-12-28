@@ -3,15 +3,16 @@
 #include "sim/body.h"
 #include <SFML/System/Vector2.hpp>
 
-class ShockWave : public Body {
+class Shockwave : public Body {
 private:
-  bool m_going_right;
+  bool m_isLeft;
 
 public:
-  ShockWave(bool goingRight);
+  /// @param isLeft Is it sent by the left slime? If so, it goes right.
+  Shockwave(bool isLeft);
   void setPosition(float x, float y);
   void move(float dt);
 
   sf::Vector2f getPosition() const;
-  bool isGoingRight() const;
+  bool isLeft() const;
 };

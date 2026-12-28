@@ -6,8 +6,8 @@ WorldRenderer::WorldRenderer()
     : m_ballTexture(ResourceManager::getTexture("ball")),
       m_netTexture(ResourceManager::getTexture("net")),
       m_dangerPointTexture(ResourceManager::getTexture("danger_pt")),
-      m_leftShockwaveTexture(ResourceManager::getTexture("rShockwave")),
-      m_rightShockwaveTexture(ResourceManager::getTexture("bShockwave")),
+      m_leftShockwaveTexture(ResourceManager::getTexture("bShockwave")),
+      m_rightShockwaveTexture(ResourceManager::getTexture("rShockwave")),
       m_leftSlimeTexture(ResourceManager::getTexture("bSlime")),
       m_rightSlimeTexture(ResourceManager::getTexture("rSlime")),
       m_leftPupilTexture(ResourceManager::getTexture("bEye")),
@@ -63,9 +63,9 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Ball &ball) const {
 }
 
 void WorldRenderer::draw(sf::RenderTexture &w,
-                         const ShockWave &shockwave) const {
-  sf::Sprite sprite(shockwave.isGoingRight() ? *m_rightShockwaveTexture
-                                             : *m_leftShockwaveTexture);
+                         const Shockwave &shockwave) const {
+  sf::Sprite sprite(shockwave.isLeft() ? *m_leftShockwaveTexture
+                                       : *m_rightShockwaveTexture);
   sprite.setPosition(
       shockwave.getPosition() -
       sf::Vector2f(CG::SHOCKWAVE_WIDTH / 2, CG::SHOCKWAVE_HEIGHT));
@@ -88,7 +88,7 @@ void WorldRenderer::drawPath(sf::RenderTexture &w, const Ball &ball) const {
     line[i].position = path[i];
     line[i].color =
         sf::Color(x > CG::WIDTH / 2 ? 255 : 0, x < CG::WIDTH / 2 ? 255 : 0, 255,
-                  255 - 255 * i / CG::BALL_ANTICIPATION);
+                  255 - 255 * i / CG::BALL_PREDICTED_STEPS);
   }
   w.draw(line);
 }

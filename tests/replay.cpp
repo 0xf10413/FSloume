@@ -30,7 +30,7 @@ TEST_CASE("Replay of a point", "[replay]") {
   settings.rightAI = AI::EASY;
   World world(settings);
   World::State state = World::State::PLAYING;
-  bool shocked = false; // the ground pound hit the AI
+  bool pushed_back = false; // the shockwave pushed the right slime back
   auto expected = path.begin();
   for (int frame = 0; frame <= path.back().frame; ++frame) {
     Command command;
@@ -38,7 +38,7 @@ TEST_CASE("Replay of a point", "[replay]") {
       if (hold.from <= frame && frame < hold.to)
         command.*hold.direction = true;
     state = world.update(command, {}, 1.f / 60);
-    shocked |= world.getRightSlime().getTheta() != sf::degrees(0);
+    pushed_back |= world.getRightSlime().getTheta() != sf::degrees(0);
     if (frame == expected->frame) {
       const sf::Vector2f ball = world.getBall().getPosition();
       CAPTURE(frame);
@@ -48,6 +48,6 @@ TEST_CASE("Replay of a point", "[replay]") {
       ++expected;
     }
   }
-  CHECK(shocked);
+  CHECK(pushed_back);
   CHECK(state == World::State::RIGHT_LOST);
 }
