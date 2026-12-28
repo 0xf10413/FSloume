@@ -277,15 +277,6 @@ sf::Vector2f Slime::getSpeed() const { return {m_vx, m_vy}; }
 sf::Angle Slime::getTheta() const { return m_theta; }
 bool Slime::isLeft() const { return m_alignLeft; }
 
-void Slime::reinit() {
-  m_movingh_status[0] = MovingHStatus::STOPPED;
-  m_movingh_status[1] = MovingHStatus::STOPPED;
-  m_movingv_status = MovingVStatus::STOPPED;
-  for (float &timer : m_moving_timer)
-    timer = 0;
-  Body::reinit();
-}
-
 void Slime::stopX() { m_vx = 0; }
 
 void Slime::forceShock() {

@@ -1,22 +1,17 @@
 #include "sloume_game.h"
 #include "config.h"
 #include "tools/controls.h"
-#include "tools/ia.h"
-#include "tools/utils.h"
 #include <cassert>
-#include <cmath>
-#include <iostream>
 
 SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
                        "FSloume"),
       m_clock(), m_font(), m_input(), m_reinit(false), m_full_reinit(false),
-      m_paused(false), m_defer_unlock_pause(false), m_background(),
-      m_bSlime(true), m_rSlime(false), m_ball(), m_net(), m_main_menu(nullptr),
-      m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
-      m_branch_mode(BranchMode::PLAYING), m_game_over_countdown(),
+      m_paused(false), m_defer_unlock_pause(false), m_background(), m_world({}),
+      m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
+      m_state(World::State::PLAYING), m_game_over_countdown(),
       m_lScore(0, true), m_rScore(0, false), m_gameOverText(), m_targets{},
-      m_dangerpt(), m_shockwaves{true, false}, m_pgenerator(30, "star") {
+      m_pgenerator(30, "star") {
   setFramerateLimit(60);
   m_font = ResourceManager::getFont("8bitoperator");
 
@@ -60,32 +55,25 @@ SloumeGame::SloumeGame()
 
 /* Replace tous les éléments à leurs positions initiales */
 void SloumeGame::rebuildGame() {
-  m_bSlime.reinit();
-  m_bSlime.setX(CG::WIDTH / 4);
-  m_bSlime.setY(CG::HEIGHT);
-  m_bSlime.clampTo(sf::FloatRect(
-      sf::Vector2f(0, 0),
-      sf::Vector2f(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT)));
-  m_shockwaves[0].setPosition(CG::WIDTH, CG::HEIGHT);
-
-  m_rSlime.reinit();
-  m_rSlime.setX(3 * CG::WIDTH / 4);
-  m_rSlime.setY(CG::HEIGHT);
-  m_rSlime.clampTo(sf::FloatRect(
-      sf::Vector2f(CG::WIDTH / 2 + CG::NET_WIDTH / 2, 0),
-      sf::Vector2f(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT)));
-  m_shockwaves[1].setPosition(0, CG::HEIGHT);
-
-  m_ball.reinit();
-  if (m_branch_mode == BranchMode::BLUE_LOST)
-    m_ball.setX(3 * CG::WIDTH / 4);
-  else
-    m_ball.setX(CG::WIDTH / 4);
-  m_ball.setY(2 * CG::HEIGHT / 3);
-  m_ball.clampTo(
-      sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
-
-  m_net.setPosition(CG::WIDTH / 2, CG::HEIGHT - CG::NET_HEIGHT / 2);
+  World::Settings settings;
+  switch (m_game_mode) {
+  case GameMode::TITLE:
+    settings.leftAI = IA::NORMAL;
+    settings.rightAI = IA::HARD;
+    break;
+  case GameMode::ONE_PLAYER:
+    settings.rightAI = IA::EASY;
+    break;
+  case GameMode::TWO_PLAYERS:
+    break;
+  case GameMode::TEST:
+    settings.endless = true;
+    break;
+  }
+  m_world =
+      World(settings, m_state == World::State::LEFT_LOST ? World::Serve::RIGHT
+                                                         : World::Serve::LEFT);
+  m_state = World::State::PLAYING;
 
   m_lScore.setPosition(0, 0);
   m_rScore.setPosition(CG::WIDTH, 0);
@@ -94,8 +82,6 @@ void SloumeGame::rebuildGame() {
     m_rScore.reinit();
     m_full_reinit = false;
   }
-
-  m_branch_mode = BranchMode::PLAYING;
 
   m_reinit = false;
 }
@@ -126,11 +112,7 @@ int SloumeGame::mainLoop() {
           else {
             close();
           }
-        } else if (keyPressed->code ==
-                   sf::Keyboard::Key::Q) // TODO: do we really need this code?
-          m_shockwaves[0].setPosition(CG::WIDTH / 4, CG::HEIGHT);
-        else if (keyPressed->code == sf::Keyboard::Key::E)
-          m_shockwaves[1].setPosition(3 * CG::WIDTH / 4, CG::HEIGHT);
+        }
       }
       if (event->is<sf::Event::FocusLost>()) {
         m_paused = true;
@@ -166,7 +148,7 @@ int SloumeGame::mainLoop() {
         if (click == "Recommencer") {
           m_paused = false;
           m_reinit = true;
-          m_branch_mode = RED_LOST;
+          m_state = World::State::PLAYING; // The left slime serves
           m_lScore.reinit();
           m_rScore.reinit();
         }
@@ -184,95 +166,30 @@ int SloumeGame::mainLoop() {
     }
 
     /* Branche principale de jeu */
-    if (m_branch_mode == BranchMode::PLAYING && !m_paused) {
-      // if (m_game_mode == GameMode::TWO_PLAYERS || m_game_mode ==
-      // GameMode::ONE_PLAYER
-      //   || m_game_mode == GameMode::TEST)
+    if (m_state == World::State::PLAYING && !m_paused) {
+      m_state = m_world.update(
+          readCommand(m_input, true, m_world.getLeftSlime().getPosition()),
+          readCommand(m_input, false, m_world.getRightSlime().getPosition()),
+          eps);
+
+      for (const World::Hit &hit : m_world.getHits()) {
+        m_pgenerator.setPosition(hit.position.x, hit.position.y);
+        m_pgenerator.pulse(hit.speed / 200 * hit.offset, sf::Color::White);
+      }
+
+      if (m_state != World::State::PLAYING) // Game over ! Mais pour qui ?
       {
-        m_bSlime.prepareMove(
-            readCommand(m_input, true, m_bSlime.getPosition()));
-        m_rSlime.prepareMove(
-            readCommand(m_input, false, m_rSlime.getPosition()));
-      }
-
-      m_bSlime.pushState();
-      m_rSlime.pushState();
-      m_ball.pushState();
-
-      if (m_game_mode == GameMode::TITLE) {
-        m_bSlime.stopX();
-        m_rSlime.stopX();
-      }
-
-      m_dangerpt = {-100, -100};
-      m_ball.clearPath();
-      for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
-        m_ball.extendPath();
-        if (!m_ball.getOnGround() || m_game_mode == GameMode::TEST) {
-          collide(eps, true);
-          m_ball.move(eps);
-          // IA(IA::Difficulty::TOO_EASY).interact(m_bSlime, m_ball,
-          // m_dangerpt);
-          // IA(IA::Difficulty::TOO_EASY).interact(m_rSlime, m_ball,
-          // m_dangerpt);
-          m_bSlime.move(eps, true);
-          m_rSlime.move(eps, true);
-        } else {
-          m_dangerpt = m_ball.getPosition();
-        }
-      }
-
-      m_bSlime.popState();
-      m_rSlime.popState();
-      m_ball.popState();
-
-      /* Action IA */
-      if (m_game_mode == GameMode::TITLE) {
-        IA(IA::Difficulty::NORMAL)
-            .interact(m_bSlime, m_ball, m_dangerpt, m_shockwaves[1]);
-        IA(IA::Difficulty::HARD)
-            .interact(m_rSlime, m_ball, m_dangerpt, m_shockwaves[0]);
-      }
-      if (m_game_mode == GameMode::ONE_PLAYER) {
-        IA(IA::Difficulty::EASY)
-            .interact(m_rSlime, m_ball, m_dangerpt, m_shockwaves[0]);
-      }
-
-      collide(eps);
-
-      m_ball.move(eps);
-      m_bSlime.move(eps);
-      m_rSlime.move(eps);
-      if (m_bSlime.fetchShockwave())
-        m_shockwaves[0].setPosition(m_bSlime.getPosition().x,
-                                    m_bSlime.getPosition().y);
-      m_shockwaves[0].move(eps);
-      if (m_rSlime.fetchShockwave())
-        m_shockwaves[1].setPosition(m_rSlime.getPosition().x,
-                                    m_rSlime.getPosition().y);
-      m_shockwaves[1].move(eps);
-
-      if (m_ball.getOnGround() &&
-          m_game_mode != GameMode::TEST) // Game over ! Mais pour qui ?
-      {
-        if (m_ball.getPosition().x > CG::WIDTH / 2) {
-          m_branch_mode = BranchMode::RED_LOST;
-          m_gameOverText->setFillColor(sf::Color::Red);
-          if (m_game_mode != GameMode::TITLE)
-            ++m_lScore;
-        } else {
-          m_branch_mode = BranchMode::BLUE_LOST;
-          m_gameOverText->setFillColor(sf::Color::Blue);
-          if (m_game_mode != GameMode::TITLE)
-            ++m_rScore;
-        }
+        const bool right_lost = m_state == World::State::RIGHT_LOST;
+        m_gameOverText->setFillColor(right_lost ? sf::Color::Red
+                                                : sf::Color::Blue);
+        if (m_game_mode != GameMode::TITLE)
+          ++(right_lost ? m_lScore : m_rScore);
         m_game_over_countdown = sf::milliseconds(1000);
       }
     }
 
     /* Branche de Game Over */
-    if (m_branch_mode == BranchMode::RED_LOST ||
-        m_branch_mode == BranchMode::BLUE_LOST) {
+    if (m_state != World::State::PLAYING) {
       m_game_over_countdown -= sf::seconds(eps);
       if (m_game_over_countdown <= sf::Time::Zero)
         m_reinit = true;
@@ -297,15 +214,16 @@ int SloumeGame::mainLoop() {
     renderTexture.clear();
 
     m_background.draw(renderTexture);
-    m_renderer.draw(renderTexture, m_bSlime, m_ball.getPosition());
-    m_renderer.draw(renderTexture, m_rSlime, m_ball.getPosition());
-    m_renderer.draw(renderTexture, m_net);
-    m_renderer.draw(renderTexture, m_ball);
-    m_renderer.draw(renderTexture, m_shockwaves[0]);
-    m_renderer.draw(renderTexture, m_shockwaves[1]);
+    const sf::Vector2f ball = m_world.getBall().getPosition();
+    m_renderer.draw(renderTexture, m_world.getLeftSlime(), ball);
+    m_renderer.draw(renderTexture, m_world.getRightSlime(), ball);
+    m_renderer.draw(renderTexture, m_world.getNet());
+    m_renderer.draw(renderTexture, m_world.getBall());
+    m_renderer.draw(renderTexture, m_world.getLeftShockwave());
+    m_renderer.draw(renderTexture, m_world.getRightShockwave());
     draw(m_pgenerator);
 
-    if (m_branch_mode != BranchMode::PLAYING)
+    if (m_state != World::State::PLAYING)
       draw(*m_gameOverText);
 
     if (m_game_mode == GameMode::TITLE)
@@ -323,118 +241,11 @@ int SloumeGame::mainLoop() {
     for (auto &target : m_targets)
       target.draw(renderTexture);
     // if (m_game_mode != GameMode::TEST)
-    m_renderer.drawDangerPoint(renderTexture, m_dangerpt);
+    m_renderer.drawDangerPoint(renderTexture, m_world.getDangerPoint());
 
     draw(sf::Sprite(renderTexture.getTexture()));
     renderTexture.display();
     display();
   }
   return EXIT_SUCCESS;
-}
-
-void SloumeGame::collide(float dt, bool fake) {
-  /* À l'appel de cette fonction, tous les vecteurs vitesse sont déjà calculés
-   */
-  /* On observe juste les collisions qui se produiraient si les objets se
-   * déplacaient */
-  /* On suppose qu'entre t et t+dt, les objets ont un mouvement rectiligne
-   * uniforme */
-  /* (décrit par leurs vitesses à l'instant t) */
-
-  // TODO : gérer les collisions type clamp ici aussi
-
-  /* rSloume et shockwave b */
-  if (std::abs(m_shockwaves[0].getPosition().x - m_rSlime.getPosition().x) <
-          CG::SHOCKWAVE_WIDTH / 2 + CG::SLIME_WIDTH / 2 &&
-      std::abs(m_rSlime.getPosition().y - m_shockwaves[0].getPosition().y) <
-          CG::SHOCKWAVE_HEIGHT &&
-      !fake)
-    m_rSlime.forceShock();
-
-  /* bSloume et shockwave r */
-  if (std::abs(m_shockwaves[1].getPosition().x - m_bSlime.getPosition().x) <
-          CG::SHOCKWAVE_WIDTH / 2 + CG::SLIME_WIDTH / 2 &&
-      std::abs(m_bSlime.getPosition().y - m_shockwaves[1].getPosition().y) <
-          CG::SHOCKWAVE_HEIGHT &&
-      !fake)
-    m_bSlime.forceShock();
-
-  /* balle et shockwaves */
-  for (int i = 0; i < 2; ++i)
-    if (std::abs(m_shockwaves[i].getPosition().x - m_ball.getPosition().x) <
-            CG::SHOCKWAVE_WIDTH / 2 + CG::BALL_RADIUS &&
-        std::abs(m_shockwaves[i].getPosition().y - m_ball.getPosition().y) <
-            CG::SHOCKWAVE_HEIGHT &&
-        !fake)
-      m_ball.forceBounce();
-
-  /* bSlime et balle */
-  float t = collideTwoCircles(m_bSlime.getPosition(), CG::SLIME_HEIGHT,
-                              m_bSlime.getSpeed(), m_ball.getPosition(),
-                              CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-  if (t >= 0.) // Intersection !
-  {
-    /* cf. https://en.wikipedia.org/wiki/Elastic_collision */
-    /* La masse du sloume est très élevée */
-    sf::Vector2f v1 = m_bSlime.getSpeed();
-    sf::Vector2f x1 = m_bSlime.getPosition() + t * v1;
-    sf::Vector2f v2 = m_ball.getSpeed();
-    sf::Vector2f x2 = m_ball.getPosition() + t * v2;
-
-    sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p =
-        v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
-    v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
-    m_ball.setSpeed(v2p);
-
-    if (!fake) {
-      m_pgenerator.setPosition(x2.x, x2.y);
-      m_pgenerator.pulse(v2.length() / 200 * deltaX, sf::Color::White);
-    }
-  }
-
-  /* rSlime et balle */
-  t = collideTwoCircles(m_rSlime.getPosition(), CG::SLIME_HEIGHT,
-                        m_rSlime.getSpeed(), m_ball.getPosition(),
-                        CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-  if (t >= 0.) // Intersection !
-  {
-    sf::Vector2f v1 = m_rSlime.getSpeed();
-    sf::Vector2f x1 = m_rSlime.getPosition() + t * v1;
-    sf::Vector2f v2 = m_ball.getSpeed();
-    sf::Vector2f x2 = m_ball.getPosition() + t * v2;
-
-    sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p =
-        v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
-    v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
-    m_ball.setSpeed(v2p);
-
-    if (!fake) {
-      m_pgenerator.setPosition(x2.x, x2.y);
-      m_pgenerator.pulse(v2.length() / 200 * deltaX, sf::Color::White);
-    }
-  }
-
-  /* Protection contre le crush */
-  m_ball.setSpeed(uncrushCircleFromRecAndCircle(
-      m_ball.getPosition(), CG::BALL_RADIUS, m_ball.getSpeed(),
-      m_bSlime.getPosition(), CG::SLIME_WIDTH / 2));
-  m_ball.setSpeed(uncrushCircleFromRecAndCircle(
-      m_ball.getPosition(), CG::BALL_RADIUS, m_ball.getSpeed(),
-      m_rSlime.getPosition(), CG::SLIME_WIDTH / 2));
-
-  /* filet et balle */
-  sf::Vector2f bounce =
-      collideWithFixRectangle(m_net.getBox(), m_ball.getPosition(),
-                              CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-
-  if (bounce.lengthSquared() != 0.) {
-    auto speed = m_ball.getSpeed();
-    if (bounce.x != 0.)
-      speed.x = copysignf(speed.x, bounce.x);
-    if (bounce.y != 0.)
-      speed.y = copysignf(speed.y, bounce.y);
-    m_ball.setSpeed(speed);
-  }
 }

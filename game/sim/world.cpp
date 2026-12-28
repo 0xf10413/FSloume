@@ -31,8 +31,9 @@ World::State World::update(const Command &left, const Command &right,
                            float dt) {
   m_hits.clear();
 
-  m_leftSlime.prepareMove(left);
-  m_rightSlime.prepareMove(right);
+  m_leftSlime.prepareMove(m_settings.leftAI == IA::DISABLED ? left : Command{});
+  m_rightSlime.prepareMove(m_settings.rightAI == IA::DISABLED ? right
+                                                              : Command{});
 
   predict(dt);
 

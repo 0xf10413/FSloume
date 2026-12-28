@@ -63,8 +63,7 @@ private:
 public:
   World(const Settings &settings, Serve serve = Serve::LEFT);
 
-  /// Advances the game by dt seconds. An AI only overrides the horizontal
-  /// moves of its command: leave the command empty to let it play alone.
+  /// Advances the game by dt seconds. The command of an AI slime is ignored.
   State update(const Command &left, const Command &right, float dt);
 
   const Slime &getLeftSlime() const;
