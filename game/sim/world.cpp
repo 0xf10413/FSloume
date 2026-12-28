@@ -1,110 +1,111 @@
 #include "sim/world.h"
 #include "config.h"
-#include "tools/ia.h"
 #include "tools/utils.h"
+#include <cmath>
 
-World::World() : m_leftSlime(true), m_rightSlime(false), m_shockwave(true) {
-  m_leftSlime.reinit();
+World::World(const Settings &settings, Serve serve)
+    : m_settings(settings), m_leftSlime(true), m_rightSlime(false),
+      m_leftShockwave(true), m_rightShockwave(false), m_dangerPt(-100, -100) {
+  const sf::Vector2f half(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT);
+
   m_leftSlime.setX(CG::WIDTH / 4);
   m_leftSlime.setY(CG::HEIGHT);
-  m_leftSlime.clampTo(sf::FloatRect(
-      sf::Vector2f(0, 0),
-      sf::Vector2f(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT)));
+  m_leftSlime.clampTo(sf::FloatRect(sf::Vector2f(0, 0), half));
+  m_leftShockwave.setPosition(CG::WIDTH, CG::HEIGHT);
 
-  m_rightSlime.reinit();
   m_rightSlime.setX(3 * CG::WIDTH / 4);
   m_rightSlime.setY(CG::HEIGHT);
-  m_rightSlime.clampTo(sf::FloatRect(
-      sf::Vector2f(CG::WIDTH / 2 + CG::NET_WIDTH / 2, 0),
-      sf::Vector2f(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT)));
+  m_rightSlime.clampTo(
+      sf::FloatRect(sf::Vector2f(CG::WIDTH / 2 + CG::NET_WIDTH / 2, 0), half));
+  m_rightShockwave.setPosition(0, CG::HEIGHT);
 
-  m_ball.reinit();
-  m_ball.setX(CG::WIDTH / 4);
-  m_ball.setY(CG::HEIGHT / 2);
+  m_ball.setX(serve == Serve::LEFT ? CG::WIDTH / 4 : 3 * CG::WIDTH / 4);
+  m_ball.setY(2 * CG::HEIGHT / 3);
   m_ball.clampTo(
       sf::FloatRect(sf::Vector2f(0, 0), sf::Vector2f(CG::WIDTH, CG::HEIGHT)));
 
   m_net.setPosition(CG::WIDTH / 2, CG::HEIGHT - CG::NET_HEIGHT / 2);
 }
 
-World::State World::update(const Command &left, float dt) {
-  m_leftSlime.prepareMove(left);
-  IA(IA::Difficulty::NORMAL)
-      .interact(m_rightSlime, m_ball, m_dangerPt, m_shockwave);
+World::State World::update(const Command &left, const Command &right,
+                           float dt) {
+  m_hits.clear();
 
+  m_leftSlime.prepareMove(left);
+  m_rightSlime.prepareMove(right);
+
+  predict(dt);
+
+  IA(m_settings.leftAI)
+      .interact(m_leftSlime, m_ball, m_dangerPt, m_rightShockwave);
+  IA(m_settings.rightAI)
+      .interact(m_rightSlime, m_ball, m_dangerPt, m_leftShockwave);
+
+  collide(dt, false);
+  m_ball.move(dt);
+  m_leftSlime.move(dt);
+  m_rightSlime.move(dt);
+
+  if (m_leftSlime.fetchShockwave())
+    m_leftShockwave.setPosition(m_leftSlime.getPosition().x,
+                                m_leftSlime.getPosition().y);
+  m_leftShockwave.move(dt);
+  if (m_rightSlime.fetchShockwave())
+    m_rightShockwave.setPosition(m_rightSlime.getPosition().x,
+                                 m_rightSlime.getPosition().y);
+  m_rightShockwave.move(dt);
+
+  if (!m_ball.getOnGround() || m_settings.endless)
+    return State::PLAYING;
+  return m_ball.getPosition().x > CG::WIDTH / 2 ? State::RIGHT_LOST
+                                                : State::LEFT_LOST;
+}
+
+const Slime &World::getLeftSlime() const { return m_leftSlime; }
+const Slime &World::getRightSlime() const { return m_rightSlime; }
+const Ball &World::getBall() const { return m_ball; }
+const Net &World::getNet() const { return m_net; }
+const ShockWave &World::getLeftShockwave() const { return m_leftShockwave; }
+const ShockWave &World::getRightShockwave() const { return m_rightShockwave; }
+sf::Vector2f World::getDangerPoint() const { return m_dangerPt; }
+const std::vector<World::Hit> &World::getHits() const { return m_hits; }
+
+void World::predict(float dt) {
   m_leftSlime.pushState();
   m_rightSlime.pushState();
   m_ball.pushState();
 
-  // Run the simulation and update the dangerpoint
+  // Between two AIs, predict as if the slimes stood still
+  if (m_settings.leftAI != IA::DISABLED && m_settings.rightAI != IA::DISABLED) {
+    m_leftSlime.stopX();
+    m_rightSlime.stopX();
+  }
+
   m_dangerPt = {-100, -100};
   m_ball.clearPath();
   for (int i = 0; i < CG::BALL_ANTICIPATION; ++i) {
-    internalUpdate(dt, true);
     m_ball.extendPath();
-    if (m_ball.getOnGround()) {
+    if (m_ball.getOnGround() && !m_settings.endless) {
       m_dangerPt = m_ball.getPosition();
       break;
     }
+    collide(dt, true);
+    m_ball.move(dt);
+    m_leftSlime.move(dt, true);
+    m_rightSlime.move(dt, true);
   }
 
   m_leftSlime.popState();
   m_rightSlime.popState();
   m_ball.popState();
-
-  internalUpdate(dt, false);
-
-  if (!m_ball.getOnGround())
-    return State::PLAYING;
-  return m_ball.getPosition().x <= CG::WIDTH / 2 ? State::LEFT_LOST
-                                                 : State::RIGHT_LOST;
 }
 
-const Ball &World::getBall() const { return m_ball; }
+void World::collide(float dt, bool fake) {
+  if (!fake)
+    collideWithShockwaves();
 
-void World::internalUpdate(float dt, bool fakeUpdate) {
-  collide(dt);
-  m_leftSlime.move(dt, fakeUpdate);
-  m_rightSlime.move(dt, fakeUpdate);
-  m_ball.move(dt);
-}
-
-void World::collide(float dt) {
-  /* Left slime and ball */
-  float t = collideTwoCircles(m_leftSlime.getPosition(), CG::SLIME_HEIGHT,
-                              m_leftSlime.getSpeed(), m_ball.getPosition(),
-                              CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-
-  if (t >= 0.) {
-    sf::Vector2f v1 = m_leftSlime.getSpeed();
-    sf::Vector2f x1 = m_leftSlime.getPosition() + t * v1;
-    sf::Vector2f v2 = m_ball.getSpeed();
-    sf::Vector2f x2 = m_ball.getPosition() + t * v2;
-
-    sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p =
-        v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
-    v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
-    m_ball.setSpeed(v2p);
-  }
-
-  /* Right slime and ball */
-  t = collideTwoCircles(m_rightSlime.getPosition(), CG::SLIME_HEIGHT,
-                        m_rightSlime.getSpeed(), m_ball.getPosition(),
-                        CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-  if (t >= 0.) // Intersection !
-  {
-    sf::Vector2f v1 = m_rightSlime.getSpeed();
-    sf::Vector2f x1 = m_rightSlime.getPosition() + t * v1;
-    sf::Vector2f v2 = m_ball.getSpeed();
-    sf::Vector2f x2 = m_ball.getPosition() + t * v2;
-
-    sf::Vector2f deltaX = x2 - x1;
-    sf::Vector2f v2p =
-        v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
-    v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
-    m_ball.setSpeed(v2p);
-  }
+  collideWithSlime(m_leftSlime, dt, fake);
+  collideWithSlime(m_rightSlime, dt, fake);
 
   /* Crush shielding */
   m_ball.setSpeed(uncrushCircleFromRecAndCircle(
@@ -127,4 +128,45 @@ void World::collide(float dt) {
       speed.y = copysignf(speed.y, bounce.y);
     m_ball.setSpeed(speed);
   }
+}
+
+void World::collideWithSlime(const Slime &slime, float dt, bool fake) {
+  const float t = collideTwoCircles(slime.getPosition(), CG::SLIME_HEIGHT,
+                                    slime.getSpeed(), m_ball.getPosition(),
+                                    CG::BALL_RADIUS, m_ball.getSpeed(), dt);
+  if (t < 0.)
+    return;
+
+  /* cf. https://en.wikipedia.org/wiki/Elastic_collision
+   * The slime is considered much heavier than the ball */
+  sf::Vector2f v1 = slime.getSpeed();
+  sf::Vector2f x1 = slime.getPosition() + t * v1;
+  sf::Vector2f v2 = m_ball.getSpeed();
+  sf::Vector2f x2 = m_ball.getPosition() + t * v2;
+
+  sf::Vector2f deltaX = x2 - x1;
+  sf::Vector2f v2p =
+      v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
+  v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
+  m_ball.setSpeed(v2p);
+
+  if (!fake)
+    m_hits.push_back({x2, deltaX, v2.length()});
+}
+
+void World::collideWithShockwaves() {
+  const auto touches = [](const ShockWave &shockwave, sf::Vector2f position,
+                          int half_width) {
+    const sf::Vector2f delta = shockwave.getPosition() - position;
+    return std::abs(delta.x) < CG::SHOCKWAVE_WIDTH / 2 + half_width &&
+           std::abs(delta.y) < CG::SHOCKWAVE_HEIGHT;
+  };
+
+  if (touches(m_leftShockwave, m_rightSlime.getPosition(), CG::SLIME_WIDTH / 2))
+    m_rightSlime.forceShock();
+  if (touches(m_rightShockwave, m_leftSlime.getPosition(), CG::SLIME_WIDTH / 2))
+    m_leftSlime.forceShock();
+  if (touches(m_leftShockwave, m_ball.getPosition(), CG::BALL_RADIUS) ||
+      touches(m_rightShockwave, m_ball.getPosition(), CG::BALL_RADIUS))
+    m_ball.forceBounce();
 }

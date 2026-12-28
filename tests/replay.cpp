@@ -10,33 +10,35 @@ TEST_CASE("Replay of a point", "[replay]") {
     bool Command::*direction;
   };
   const std::vector<Hold> script{
-      {5, 25, &Command::left},    {40, 75, &Command::right},
-      {45, 50, &Command::up},     {90, 130, &Command::left},
-      {110, 140, &Command::up},   {150, 200, &Command::right},
-      {160, 163, &Command::up},   {165, 190, &Command::up},
-      {230, 260, &Command::left}, {240, 245, &Command::up}};
+      {5, 20, &Command::right},    {10, 15, &Command::up},
+      {30, 45, &Command::left},    {30, 35, &Command::up},
+      {85, 87, &Command::down},    {88, 91, &Command::up}, // ground pound
+      {135, 175, &Command::right}, {150, 155, &Command::up},
+      {170, 175, &Command::up},    {190, 230, &Command::right}};
 
   struct Expected {
     int frame;
     float x, y;
   };
-  const std::vector<Expected> path{
-      {0, 225.00, 240.00},   {40, 225.00, 349.33},  {80, 462.09, 175.33},
-      {120, 768.01, 70.47},  {160, 732.69, 178.94}, {200, 549.59, 352.94},
-      {240, 785.70, 296.83}, {280, 558.07, 430.87}, {320, 745.54, 337.77},
-      {360, 786.46, 404.62}, {400, 687.41, 204.39}, {440, 385.80, 217.50},
-      {480, 84.19, 443.94},  {484, 54.03, 471.00}};
+  const std::vector<Expected> path{{0, 225.00, 320.00},   {40, 116.42, 307.29},
+                                   {80, 266.62, 186.18},  {120, 621.96, 278.40},
+                                   {160, 845.21, 179.03}, {200, 583.52, 126.47},
+                                   {237, 628.72, 471.00}};
 
   Config();
-  World world;
+  World::Settings settings;
+  settings.rightAI = IA::EASY;
+  World world(settings);
   World::State state = World::State::PLAYING;
+  bool shocked = false; // the ground pound hit the AI
   auto expected = path.begin();
   for (int frame = 0; frame <= path.back().frame; ++frame) {
     Command command;
     for (const Hold &hold : script)
       if (hold.from <= frame && frame < hold.to)
         command.*hold.direction = true;
-    state = world.update(command, 1.f / 60);
+    state = world.update(command, {}, 1.f / 60);
+    shocked |= world.getRightSlime().getTheta() != sf::degrees(0);
     if (frame == expected->frame) {
       const sf::Vector2f ball = world.getBall().getPosition();
       CAPTURE(frame);
@@ -46,5 +48,6 @@ TEST_CASE("Replay of a point", "[replay]") {
       ++expected;
     }
   }
-  CHECK(state == World::State::LEFT_LOST);
+  CHECK(shocked);
+  CHECK(state == World::State::RIGHT_LOST);
 }
