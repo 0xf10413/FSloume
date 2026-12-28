@@ -191,7 +191,7 @@ comment = "Duration of a period during which it is *not* possible to trigger a d
 name = "slime_height_ground_pound"
 type = "int"
 value = "height - net_height"
-comment = "A Slime must be higher than this y (the top of the net) to trigger a ground pound"
+comment = "y coordinate of the top of the net: a Slime must be above it (smaller y) to trigger a ground pound"
 
 [[depends]]
 name = "slime_elasticity"

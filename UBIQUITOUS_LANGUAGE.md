@@ -82,7 +82,9 @@ A _jump_ starts from the ground, by going up.
 
 A _double jump_ is a second impulse given in the air, by going up again or by still holding up. It is only possible after a short delay, and once per jump.
 
-A _fast landing_ cuts a jump or a double jump short, by going down: the slime dives to the ground.
+A _dive_ is a sudden fall to the ground, much faster than with gravity alone. It is not a move by itself, but a part of the two moves below.
+
+A _fast landing_ cuts a jump or a double jump short, by going down: the slime dives.
 
 A _ground pound_ is the only attack. It is triggered by going up during a fast landing, provided that the slime is higher than the top of the net. In practice, this requires a double jump. The slime hops, spins, then dives. A shockwave starts when it lands.
 
