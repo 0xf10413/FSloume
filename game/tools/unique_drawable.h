@@ -4,8 +4,8 @@
 #include <memory>
 
 /**
- * A frequently used class. Combines a sprite, a texture and an image.
- * Inherits from sf::Sprite so that it can be drawn directly
+ * A frequently used class. Combines a sprite and a texture, which can be
+ * shared.
  */
 class UniqueDrawable {
 protected:

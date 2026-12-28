@@ -116,12 +116,14 @@ bool collideCircleWithPoint(sf::Vector2f M, float R, sf::Vector2f V,
 /* Intersection between a fixed rectangle and a moving circle.
  * Naming:
  *  Rectangle: described by an sf::FloatRect
- *  Circle: center M' (written Mp), radius R' (written Rp), speed V (Vp)
+ *  Circle: center M' (written Mp), radius R' (written Rp), speed V' (Vp)
  * for a time from 0 to dt
- * Returns the collision time if it exists, -1 otherwise
+ * Returns the side or corner that was hit, as a direction from the center of
+ * the rectangle: {0, -1} is the top side, {1, 1} the bottom right corner.
+ * Returns {0, 0} if there is no collision
  **/
 sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
-                                     float R, sf::Vector2f Vp, float dt) {
+                                     float Rp, sf::Vector2f Vp, float dt) {
   /* Notable points of the disc */
   /*   B
    *  / \
@@ -130,23 +132,23 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
    *   D
    */
   sf::Vector2f Ap = Mp;
-  Ap.x -= R; // left
+  Ap.x -= Rp; // left
   sf::Vector2f Bp = Mp;
-  Bp.y -= R; // top
+  Bp.y -= Rp; // top
   sf::Vector2f Cp = Mp;
-  Cp.x += R; // right
+  Cp.x += Rp; // right
   sf::Vector2f Dp = Mp;
-  Dp.y += R; // bottom
+  Dp.y += Rp; // bottom
 
   sf::Vector2f Mp_tf = Mp + dt * Vp; // Final Mp
   sf::Vector2f Ap_tf = Mp_tf;
-  Ap_tf.x -= R;
+  Ap_tf.x -= Rp;
   sf::Vector2f Bp_tf = Mp_tf;
-  Bp_tf.y -= R;
+  Bp_tf.y -= Rp;
   sf::Vector2f Cp_tf = Mp_tf;
-  Cp_tf.x += R;
+  Cp_tf.x += Rp;
   sf::Vector2f Dp_tf = Mp_tf;
-  Dp_tf.y += R;
+  Dp_tf.y += Rp;
 
   /* Edges of the box */
   /* A--B
@@ -182,30 +184,31 @@ sf::Vector2f collideWithFixRectangle(sf::FloatRect rect, sf::Vector2f Mp,
     return {-1, 0};
 
   /* Top left corner collision */
-  if (collideCircleWithPoint(Mp, R, Vp, A, dt))
+  if (collideCircleWithPoint(Mp, Rp, Vp, A, dt))
     return {-1, -1};
 
   /* Top right corner collision */
-  if (collideCircleWithPoint(Mp, R, Vp, B, dt))
+  if (collideCircleWithPoint(Mp, Rp, Vp, B, dt))
     return {1, -1};
 
   /* Bottom right corner collision */
-  if (collideCircleWithPoint(Mp, R, Vp, C, dt))
+  if (collideCircleWithPoint(Mp, Rp, Vp, C, dt))
     return {1, 1};
 
   /* Bottom left corner collision */
-  if (collideCircleWithPoint(Mp, R, Vp, D, dt))
+  if (collideCircleWithPoint(Mp, Rp, Vp, D, dt))
     return {-1, 1};
 
   return {0, 0};
 }
 
-/* Frees a circle stuck inside a circle and/or a rectangle */
+/* Returns the speed that frees a circle (M, R, Vp) stuck inside another one
+ * (Mp, Rp), or Vp if they do not overlap. Rectangles are not handled */
 // TODO: unit test
 sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
                                            sf::Vector2f Vp, sf::Vector2f Mp,
                                            float Rp) {
-  /* First step: move the circle out of the other one */
+  /* Keep the same speed, but directed away from the other circle */
   sf::Vector2f finalDir = Vp;
 
   if ((M - Mp).lengthSquared() < pow2(R + Rp)) {

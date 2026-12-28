@@ -13,7 +13,7 @@ private:
   std::vector<const char *> m_resource; // Array of arrays
   std::vector<size_t> m_resource_sizes; // Array of array sizes
   std::optional<std::size_t>
-      m_cur_byte; // Index of the next unread byte in the current array
+      m_cur_byte; // Index of the next unread byte in the whole resource
   std::optional<std::size_t> m_total_size; // Total size of the resource
 
 public:

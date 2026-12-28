@@ -29,7 +29,9 @@ private:
   MovingHStatus m_movingh_status[2]; // Left and right movement status
   MovingVStatus m_movingv_status,
       m_prev_movingv_status; // Vertical movement status
-  float m_apec;              // Highest altitude during the last jump
+  // Value of m_y (smaller is higher) recorded to decide whether a ground pound
+  // is allowed, and to animate it
+  float m_apec;
   // Simulated seconds since each timer was last reset: left key released, right
   // key released, last jump. Advanced by move(), never by predicted steps.
   float m_moving_timer[3];

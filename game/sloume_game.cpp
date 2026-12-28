@@ -16,7 +16,7 @@ SloumeGame::SloumeGame()
   setFramerateLimit(60);
   m_font = ResourceManager::getFont("8bitoperator");
 
-  m_game_mode = GameMode::TITLE; // Change to TITLE to show the menu
+  m_game_mode = GameMode::TITLE; // Start on the main menu
   m_gameOverText = std::make_unique<sf::Text>(*m_font);
   m_gameOverText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
   m_gameOverText->setString("YOU failed!");
