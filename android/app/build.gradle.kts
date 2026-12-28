@@ -32,6 +32,8 @@ android {
 
     buildTypes {
         release {
+            // Installable on a phone, but not accepted by the Play Store
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = false
             }

@@ -70,7 +70,7 @@ ln -sv build/debug/compile_commands.json
 
 Open the `android` folder in android-studio. Fix the few errors you encounter (should be linked to bad versions).
 
-Once configured, and once gradle can be used in a standalone fashion, you can use the Makefile to build and install the apk.
+Once configured, and once gradle can be used in a standalone fashion, you can use the Makefile to build and install the apk: `make apk-install` for a debug build, `make apk-release-install` for an optimised one.
 
 ### Common issues
 
