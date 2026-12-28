@@ -4,7 +4,6 @@
 #include "render/colors.h"
 #include <SFML/Graphics/Image.hpp>
 #include <algorithm>
-#include <cassert>
 #include <sstream>
 #include <stdexcept>
 
@@ -113,10 +112,8 @@ ResourceManager::getTexture(const std::string &name) {
                        sf::Color::Red);
     makeADisk(buffer, 2);
   } else if (isPrefix("rc_cloud", name)) {
-    buffer = sf::Image(sf::Vector2u(CG::CLOUD_WIDTH, CG::CLOUD_HEIGHT),
-                       sf::Color::White);
     ResourceStream stream = fetchStream(name);
-    assert(buffer.loadFromStream(stream));
+    buffer = sf::Image(stream);
   } else if (name == "danger_pt") {
     buffer = sf::Image(sf::Vector2u(CG::DANGERPT_WIDTH, CG::DANGERPT_WIDTH),
                        Colors::DANGER_POINT);
@@ -168,12 +165,10 @@ ResourceManager::getTexture(const std::string &name) {
     std::ostringstream oss;
     oss << "rc_" << name << "_png";
     ResourceStream rstream = fetchStream(oss.str());
-    assert(buffer.loadFromStream(rstream));
+    buffer = sf::Image(rstream);
   }
 
-  m_cache[name] = std::make_shared<sf::Texture>();
-  assert(m_cache[name]->loadFromImage(buffer));
-  return m_cache[name];
+  return m_cache[name] = std::make_shared<sf::Texture>(buffer);
 }
 
 std::shared_ptr<sf::Font> ResourceManager::getFont(const std::string &name) {
@@ -182,9 +177,7 @@ std::shared_ptr<sf::Font> ResourceManager::getFont(const std::string &name) {
     return iter->second;
   m_stream_cache[name] =
       std::make_shared<ResourceStream>(fetchStream("rc_" + name + "_ttf"));
-  sf::Font font;
-  assert(font.openFromStream(*m_stream_cache[name]));
-  return m_font_cache[name] = std::make_shared<sf::Font>(font);
+  return m_font_cache[name] = std::make_shared<sf::Font>(*m_stream_cache[name]);
 }
 
 std::map<std::string, std::shared_ptr<sf::Texture>> ResourceManager::m_cache;
