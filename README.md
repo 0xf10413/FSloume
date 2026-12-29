@@ -85,6 +85,20 @@ uv run watch.py bot.zip --opponent hard
 
 The terms used in the game, the code and the documentation are defined in [GLOSSARY.md](GLOSSARY.md). Stick to them when naming things, and update the glossary when a term is added or changes.
 
+## Math documentation
+
+The physics calculations are explained in `doc/math/main.tex`. To render it as `doc/math/main.pdf`, install LaTeX (about 2 GB). On Debian/Ubuntu:
+```bash
+sudo apt install --no-install-recommends \
+  latexmk texlive-fonts-extra texlive-lang-french \
+  texlive-latex-recommended texlive-luatex texlive-pictures
+```
+
+Then run:
+```bash
+make -C doc/math
+```
+
 ## Formatting code
 
 Keep the code formatted! The CI checks it. Here's how to trigger it manually.
