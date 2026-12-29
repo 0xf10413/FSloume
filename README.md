@@ -24,10 +24,12 @@ cmake --build --preset debug -j 8
 
 Replace `debug` with `release` for an optimised build. Each one has its own folder, so you can keep both.
 
-Tests are also built at the same time, you can run them via:
+Tests are also built at the same time. Run them all, C++ and Python, via:
+```bash
+ctest --preset debug
 ```
-./build/debug/test
-```
+
+Add `-R python` to only run the Python ones, or `-E python` to only run the C++ ones. The tests of the [Python module](#python-module) are only included with `-DFSLOUME_PYTHON=ON`.
 
 ## Python module
 
@@ -49,7 +51,7 @@ while world.update(sim.Command(right=True), sim.Command(), dt=1/60) == sim.State
 
 To run its tests:
 ```bash
-PYTHONPATH=build/release uv run --no-project --python 3.14 --with pytest pytest bot
+ctest --preset release -R python-module
 ```
 
 ### Training a bot
@@ -117,7 +119,7 @@ ln -sv build/debug/compile_commands.json
 │   └── sloume_game.*  # The window and the main loop, puts everything together
 ├── main.cpp  # Entry point
 ├── rc  # Resources for the game
-├── tests  # Some simple unit-tests
+├── tests  # Some simple unit-tests in C++
 ├── tools  # Tools to package the resources statically
 └── GLOSSARY.md  # Definitions of the terms
 ```

@@ -7,7 +7,7 @@ This allows bundling resources into the binary directly with zero external depen
 """
 
 import argparse
-from glob import iglob
+from glob import glob
 from os.path import getsize
 from pathlib import Path
 from typing import TextIO
@@ -41,7 +41,7 @@ def objectify(rc_folder: str, output_folder: str, max_bytes_per_array: int) -> N
     with open(Path(output_folder) / "rc.c", "w") as w:
         w.write("#include <stddef.h> // For size_t\n\n")
 
-        for rc_file in iglob(rc_folder + "/*"):
+        for rc_file in sorted(glob(rc_folder + "/*")):
             _objectify_file(
                 rc_filename=rc_file,
                 output_writer=w,
@@ -97,7 +97,7 @@ def headerify(rc_folder: str, output_folder: str, max_bytes_per_array: int) -> N
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
         w.write(f"#define RC_MAX_BYTES_PER_ARRAY {max_bytes_per_array}\n\n")
-        for i in iglob(rc_folder + "/*"):
+        for i in sorted(glob(rc_folder + "/*")):
             size = getsize(i)
             pieces = size // max_bytes_per_array
             pieces += 1  # Add one for the null pointer at the end of the array
@@ -112,7 +112,7 @@ def cppify(rc_folder: str, output_folder: str) -> None:
     file = open(Path(output_folder) / "rc_manager.inc", "w")
     with file as w:
         first_iteration = True
-        for i in iglob(rc_folder + "/*"):
+        for i in sorted(glob(rc_folder + "/*")):
             i = sanitize_filename(i)
             if first_iteration:
                 w.write("if ")

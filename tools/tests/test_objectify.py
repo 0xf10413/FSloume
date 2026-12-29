@@ -199,17 +199,6 @@ def test_objectify_multi_files(rc_output_folders: tuple[Path, Path]) -> None:
             """
         #include <stddef.h> // For size_t
 
-        const char {tmp_path_prefix}_better_resource_bin_0 [] =
-            "\\xef\\xbe\\xad\\xde"
-        ;
-
-        const char *{tmp_path_prefix}_better_resource_bin [2] = {{
-            {tmp_path_prefix}_better_resource_bin_0,
-            0,
-        }};
-
-        const size_t {tmp_path_prefix}_better_resource_bin_size = 4;
-
         const char {tmp_path_prefix}_basic_resource_bin_0 [] =
             "\\xde\\xad\\xbe\\xef"
         ;
@@ -220,6 +209,17 @@ def test_objectify_multi_files(rc_output_folders: tuple[Path, Path]) -> None:
         }};
 
         const size_t {tmp_path_prefix}_basic_resource_bin_size = 4;
+
+        const char {tmp_path_prefix}_better_resource_bin_0 [] =
+            "\\xef\\xbe\\xad\\xde"
+        ;
+
+        const char *{tmp_path_prefix}_better_resource_bin [2] = {{
+            {tmp_path_prefix}_better_resource_bin_0,
+            0,
+        }};
+
+        const size_t {tmp_path_prefix}_better_resource_bin_size = 4;
 
         """.format(tmp_path_prefix=rc_path_prefix)
         ).lstrip()

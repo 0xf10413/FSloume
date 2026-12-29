@@ -288,12 +288,15 @@ target_link_libraries(
     sloume
 )
 
-###################
-## Test binaries ##
-###################
+###########
+## Tests ##
+###########
+
+# After the dependencies, to leave their own tests out
+enable_testing()
 
 add_executable(
-    test
+    sloume-tests
     tests/all_tests.cpp
     tests/replay.cpp
     tests/utils/collideCircleWithPoint.cpp
@@ -303,15 +306,27 @@ add_executable(
     tests/utils/sf_vector2f_extension.cpp
 )
 target_compile_options(
-    test
+    sloume-tests
     PRIVATE
     ${FSLOUME_CXX_WARNINGS}
 )
 target_link_libraries(
-    test
+    sloume-tests
     PRIVATE
     sloume-sim
     Catch2::Catch2WithMain
+)
+
+# One CTest test per TEST_CASE. They are listed when CTest runs, not at build
+# time, as Android binaries cannot run on the build machine.
+list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+include(Catch)
+catch_discover_tests(sloume-tests DISCOVERY_MODE PRE_TEST)
+
+add_test(
+    NAME python-tools
+    COMMAND uv run --locked pytest
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/tools
 )
 
 ###################
@@ -366,6 +381,18 @@ target_link_libraries(
     sloume_sim
     PRIVATE
     sloume-sim
+)
+
+# Only the dev group: the other dependencies of the bot are heavy
+add_test(
+    NAME python-module
+    COMMAND uv run --locked --only-group dev pytest
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/bot
+)
+set_tests_properties(
+    python-module
+    PROPERTIES
+    ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:sloume_sim>"
 )
 
 endif()

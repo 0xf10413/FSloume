@@ -20,10 +20,10 @@ def test_cppify_basic(rc_output_folders: tuple[Path, Path]) -> None:
     assert (
         content
         == dedent(f"""
-            if (name == "{resource_folder_sanitized}_file2_txt")
-                return ResourceStream({resource_folder_sanitized}_file2_txt, {resource_folder_sanitized}_file2_txt_size);
-            else if (name == "{resource_folder_sanitized}_file1_txt")
+            if (name == "{resource_folder_sanitized}_file1_txt")
                 return ResourceStream({resource_folder_sanitized}_file1_txt, {resource_folder_sanitized}_file1_txt_size);
+            else if (name == "{resource_folder_sanitized}_file2_txt")
+                return ResourceStream({resource_folder_sanitized}_file2_txt, {resource_folder_sanitized}_file2_txt_size);
 
     """).strip()
         + "\n"
