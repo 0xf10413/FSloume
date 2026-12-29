@@ -35,9 +35,9 @@ ParticleGenerator::ParticleGenerator(size_t nb_part,
   }
 }
 
+namespace {
 /* Draw the square of side `length` centered on `at`, using vertex array `v` */
-static inline void drawSquareTriangle(sf::Vertex *v, sf::Vector2f at,
-                                      int length) {
+void drawSquareTriangle(sf::Vertex *v, sf::Vector2f at, int length) {
   v[0].position = at + sf::Vector2f(-length / 2, length / 2);
   v[1].position = at + sf::Vector2f(length / 2, length / 2);
   v[2].position = at + sf::Vector2f(-length / 2, -length / 2);
@@ -45,6 +45,7 @@ static inline void drawSquareTriangle(sf::Vertex *v, sf::Vector2f at,
   v[4].position = at + sf::Vector2f(length / 2, -length / 2);
   v[5].position = at + sf::Vector2f(-length / 2, -length / 2);
 }
+} // namespace
 
 void Particle::reset(std::mt19937 &mt) {
   static std::uniform_real_distribution<float> distr_vx(-40, 40);

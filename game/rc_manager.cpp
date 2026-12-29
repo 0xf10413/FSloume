@@ -7,10 +7,11 @@
 #include <sstream>
 #include <stdexcept>
 
+namespace {
 // Makes the pixels outside of the largest disc fitting in the rectangular
 // image invisible, and optionally colors an extra border
-static void makeADisk(sf::Image &img, int outline = 0,
-                      sf::Color outline_color = sf::Color(0, 0, 0, 127)) {
+void makeADisk(sf::Image &img, int outline = 0,
+               sf::Color outline_color = sf::Color(0, 0, 0, 127)) {
   int R = img.getSize().x / 2; // Radius of the large disc
   int r = R - outline;         // Inner radius of the ring
   for (int i = 0; i < 2 * R; i++)
@@ -27,10 +28,11 @@ static void makeADisk(sf::Image &img, int outline = 0,
 // Is `a` a prefix of `b`?
 // Source:
 // https://stackoverflow.com/questions/7913835/check-if-one-string-is-a-prefix-of-another
-static bool isPrefix(const std::string &a, const std::string &b) {
+bool isPrefix(const std::string &a, const std::string &b) {
   auto res = std::mismatch(a.begin(), a.end(), b.begin());
   return res.first == a.end();
 }
+} // namespace
 
 ResourceStream::ResourceStream(const char *resource[], size_t resource_size)
     : m_resource(), m_resource_sizes(), m_cur_byte(0),
