@@ -3,7 +3,7 @@
 
 % Language
 \usepackage{polyglossia}
-\setmainlanguage{french}
+\setmainlanguage{english}
 
 % Maths
 \usepackage{amsmath}
@@ -32,7 +32,7 @@
 %% Main document %%
 %%%%%%%%%%%%%%%%%%%
 
-\newtheorem{hypothesis}{Hypothèse}
+\newtheorem{hypothesis}{Hypothesis}
 
 
 \begin{document}
@@ -40,51 +40,51 @@
 \newpage
 
 \section{Introduction}
-Ce document décrit les calculs physiques liés au projet, en deux parties:
+This document describes the physics calculations of the project, in two parts:
 \begin{itemize}
-  \item la section \ref{sec:physics} donne les résultats de la physique, sans tenir compte du jeu
-  \item la section \ref{sec:game} décrit ce que le jeu fait réellement.
-        Les différences sont résumées dans la section \ref{sec:differences}.
+  \item section \ref{sec:physics} gives the results of physics, regardless of the simulation
+  \item section \ref{sec:simulation} describes what the simulation actually does.
+        The differences are summed up in section \ref{sec:differences}.
 \end{itemize}
 
-\section{Ce que dit la physique}
+\section{What physics says}
 \label{sec:physics}
-Dans toute cette partie, on s'intéresse aux collisions entre deux corps sur un intervalle de temps $[0, dt]$.
+In this whole part, we study the collisions between two bodies over a time interval $[0, dt]$.
 
-\subsection{Hypothèses}
+\subsection{Hypotheses}
 \begin{hypothesis}
   \label{hyp:neglect_external_forces}
-  L'intervalle de temps est assez petit pour que les seules forces significatives
-  soient les forces de collision, si celles-ci existent.
+  The time interval is short enough for the collision forces, if there are any,
+  to be the only significant ones.
 \end{hypothesis}
 
 \begin{hypothesis}
   \label{hyp:elastic}
-  Les collisions entre les deux corps sont de nature élastique, avec un facteur de restitution $0 < k \leq 1$:
-  le rebond inverse la composante normale de la vitesse relative et la multiplie par $k$.
-  Les frottements sont négligés: la composante tangentielle ne change pas.
-  Si $k = 1$, la collision est parfaitement élastique et l'énergie est conservée.
+  The collisions between the two bodies are elastic, with a coefficient of restitution $0 < k \leq 1$:
+  the bounce reverses the normal component of the relative speed and multiplies it by $k$.
+  Friction is neglected: the tangential component does not change.
+  If $k = 1$, the collision is perfectly elastic and energy is conserved.
 \end{hypothesis}
 
 \begin{hypothesis}
   \label{hyp:heavy_body}
-  L'un des deux corps a une masse bien plus élevée que l'autre.
+  One of the two bodies has a much larger mass than the other.
 \end{hypothesis}
 
 \begin{hypothesis}
   \label{hyp:no_rotation}
-  Les corps considérés ne peuvent pas subir de rotation.
+  The bodies cannot rotate.
 \end{hypothesis}
 
-\subsection{Rebond entre deux corps}
+\subsection{Bounce between two bodies}
 \label{sec:bounce}
-On se place sous les hypothèses \ref{hyp:neglect_external_forces}, \ref{hyp:elastic} et \ref{hyp:no_rotation}.
-Commençons par le cas parfaitement élastique ($k = 1$).
+We use hypotheses \ref{hyp:neglect_external_forces}, \ref{hyp:elastic} and \ref{hyp:no_rotation}.
+Let us start with the perfectly elastic case ($k = 1$).
 
-D'après \href{https://en.wikipedia.org/wiki/Elastic_collision}{Wikipedia},
-le rebond entre deux corps de masses respectives $m_1$ et $m_2$,
-de vitesses respectives $\vv v_1$ et $\vv v_2$,
-sur une surface de contact de normale $\vv n$ (orientée vers l'intérieur du premier corps) est:
+According to \href{https://en.wikipedia.org/wiki/Elastic_collision}{Wikipedia},
+the bounce between two bodies of respective masses $m_1$ and $m_2$,
+and respective speeds $\vv v_1$ and $\vv v_2$,
+on a contact surface of normal $\vv n$ (pointing towards the inside of the first body) is:
 \begin{equation}
   \begin{aligned}
     \vv{v_1}' &= \vv{v_1} - \frac{2m_2}{m_1 + m_2} \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n \\
@@ -92,8 +92,8 @@ sur une surface de contact de normale $\vv n$ (orientée vers l'intérieur du pr
   \end{aligned}
 \end{equation}
 
-Si on utilise de plus l'hypothèse \ref{hyp:heavy_body}, en supposant
-$m_1$ petit devant $m_2$, on obtient simplement:
+If we also use hypothesis \ref{hyp:heavy_body}, assuming that
+$m_1$ is small compared to $m_2$, we simply get:
 \begin{equation}
   \label{eq:elastic_bounce}
   \begin{aligned}
@@ -102,20 +102,20 @@ $m_1$ petit devant $m_2$, on obtient simplement:
   \end{aligned}
 \end{equation}
 
-Pour un facteur de restitution $k$ quelconque, on obtient:
+For any coefficient of restitution $k$, we get:
 \begin{equation}
   \label{eq:bounce}
   \vv{v_1}' = \vv{v_1} - (1 + k) \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n
 \end{equation}
-On retrouve l'équation \eqref{eq:elastic_bounce} si $k = 1$.
+With $k = 1$, this is equation \eqref{eq:elastic_bounce} again.
 
-\subsection{Disque mouvant et rectangle fixe}
+\subsection{Moving disc and fixed rectangle}
 \label{sec:rectangle}
-On utilise les hypothèses \ref{hyp:neglect_external_forces},
-\ref{hyp:elastic}, \ref{hyp:heavy_body} et \ref{hyp:no_rotation}. Le rectangle est supposé de masse élevée,
-et le disque à l'extérieur du rectangle à l'instant $0$.
+We use hypotheses \ref{hyp:neglect_external_forces},
+\ref{hyp:elastic}, \ref{hyp:heavy_body} and \ref{hyp:no_rotation}. The rectangle is assumed to have a large mass,
+and the disc to be outside the rectangle at time $0$.
 
-\subsubsection{Convention de nommage}
+\subsubsection{Naming convention}
 \begin{center}
   \begin{tikzpicture}[scale=2.5]
     %% Building the box
@@ -150,11 +150,11 @@ et le disque à l'extérieur du rectangle à l'instant $0$.
   \end{tikzpicture}
 \end{center}
 
-\subsubsection{Collision sur une arête}
+\subsubsection{Collision with an edge}
 \label{sec:edge}
-Le disque peut toucher une arête par l'un de ses points $E$, $F$, $G$ ou $H$.
-En appelant $E'$ (resp. $F'$, $G'$, $H'$) la position de $E$ (resp. $F$, $G$, $H$) après $dt$,
-il y a collision si l'une de ces assertions est vérifiée:
+The disc can touch an edge with one of its points $E$, $F$, $G$ or $H$.
+Let $E'$ (resp. $F'$, $G'$, $H'$) be the position of $E$ (resp. $F$, $G$, $H$) after $dt$.
+There is a collision if one of these statements is true:
 \begin{enumerate}
   \item $[EE'] \cap [BC] \neq \emptyset$
   \item $[FF'] \cap [CD] \neq \emptyset$
@@ -162,7 +162,7 @@ il y a collision si l'une de ces assertions est vérifiée:
   \item $[HH'] \cap [AB] \neq \emptyset$
 \end{enumerate}
 
-Le temps de collision avec $[BC]$ est la plus petite valeur $t$ telle que:
+The time of the collision with $[BC]$ is the smallest value $t$ such that:
 \[
   \left\{
   \begin{array}{l}
@@ -171,19 +171,19 @@ Le temps de collision avec $[BC]$ est la plus petite valeur $t$ telle que:
   \end{array}
   \right.
 \]
-Les équations sont similaires pour les autres arêtes.
+The equations are similar for the other edges.
 
-\subsubsection{Collision sur un sommet}
+\subsubsection{Collision with a corner}
 \label{sec:corner}
-On remarque que le disque peut également entrer en collision avec l'un des quatre sommets du rectangle.
+The disc can also collide with one of the four corners of the rectangle.
 
-Soit $M_t$ la position du centre du cercle à l'instant $t$. On a $M_t = M + t \vv v$.
+Let $M_t$ be the position of the centre of the disc at time $t$. We have $M_t = M + t \vv v$.
 
-La collision d'un disque mouvant avec un point $P(x_P,y_P)$ a lieu s'il existe $t$ tel que:
+A moving disc collides with a point $P(x_P,y_P)$ if there is a $t$ such that:
 \[
   PM_t^2 \leq R^2
 \]
-Soit en développant:
+That is, after expanding:
 \begin{gather*}
     \vv{PM_t} \cdot \vv{PM_t} \leq R^2 \\
     (M + t\vv v - P)^2 \leq R^2 \\
@@ -191,53 +191,53 @@ Soit en développant:
     PM^2 + t^2 v^2 + 2t\vv{PM}\cdot \vv v \leq R^2 \\
     t^2 v^2 + 2t\vv{PM}\cdot \vv v + PM^2 - R^2 \leq 0
 \end{gather*}
-On retrouve un trinôme du second degré dont le coefficient dominant est positif.
+This is a quadratic whose leading coefficient is non-negative.
 
-Si le coefficient dominant est nul (\textit{i.e.} disque immobile),
-$t$ disparaît de l'inéquation:
+If the leading coefficient is zero (\textit{i.e.} the disc does not move),
+$t$ disappears from the inequality:
 \[
   PM^2 \leq R^2
 \]
 
-Supposons $v^2 > 0$.
-L'existence de solution à cette inéquation est donc équivalente à l'existence de racines.
-En notant $\Delta$ le discriminant du trinôme:
+Let us assume that $v^2 > 0$.
+The inequality then has solutions if and only if the quadratic has roots.
+Let $\Delta$ be the discriminant of the quadratic:
 \[
   \Delta = 4\left( \vv{PM} \cdot \vv v \right)^2 - 4 (PM^2 - R^2)v^2
 \]
 
-En supposant $\Delta \geq 0$, les valeurs de $t$ sont donc comprises entre:
+If $\Delta \geq 0$, the values of $t$ are therefore between:
 \[
   t_{\text{min},\text{max}} = \frac{- 2\vv{PM}\cdot \vv v \mp \sqrt{\Delta}}{2v^2}
 \]
 
-Les valeurs acceptables de $t$ sont celles de l'intervalle $[0,dt]$.
-Le temps d'intersection est donc la plus petite de ces valeurs, soit:
+The acceptable values of $t$ are those in the interval $[0,dt]$.
+The collision time is therefore the smallest of these values, that is:
 \begin{itemize}
-  \item Aucune si le trinôme n'a pas de solution, ou si $t_\text{min} > dt$ ou $t_\text{max} < 0$
-  \item $\max(0, t_\text{min})$ sinon.
+  \item None if the quadratic has no solution, or if $t_\text{min} > dt$ or $t_\text{max} < 0$
+  \item $\max(0, t_\text{min})$ otherwise.
 \end{itemize}
 
-\subsubsection{Rebond}
-Si plusieurs collisions sont possibles, la collision réelle est celle dont le temps est le plus faible.
-La nouvelle vitesse est donnée par l'équation \eqref{eq:bounce}, avec un corps 2 immobile:
+\subsubsection{Bounce}
+If several collisions are possible, the actual one is the one with the smallest time.
+The new speed is given by equation \eqref{eq:bounce}, where body 2 does not move:
 \[
   \vv w = \vv v - (1 + k) \left(\vv v \cdot \vv n\right) \vv n
 \]
-où $\vv n$ est la normale à la surface de contact à l'instant $t$ de la collision, soit:
+where $\vv n$ is the normal to the contact surface at the time $t$ of the collision, that is:
 \begin{itemize}
-  \item sur une arête, la normale à l'arête, orientée vers l'extérieur du rectangle
-  \item sur un sommet $P$, la direction du sommet vers le centre du disque:
+  \item on an edge, the normal to the edge, pointing towards the outside of the rectangle
+  \item on a corner $P$, the direction from the corner to the centre of the disc:
         $\vv n = \frac{\vv{PM_t}}{PM_t}$
 \end{itemize}
 
-\subsection{Disque mouvant et demi-disque mouvant}
+\subsection{Moving disc and moving half-disc}
 \label{sec:half_disc}
-On utilise les hypothèses \ref{hyp:neglect_external_forces},
-\ref{hyp:elastic}, \ref{hyp:heavy_body} et \ref{hyp:no_rotation}. Le demi-disque est supposé de masse élevée,
-et les deux corps ne se chevauchent pas à l'instant $0$.
+We use hypotheses \ref{hyp:neglect_external_forces},
+\ref{hyp:elastic}, \ref{hyp:heavy_body} and \ref{hyp:no_rotation}. The half-disc is assumed to have a large mass,
+and the two bodies not to overlap at time $0$.
 
-\subsubsection{Convention de nommage}
+\subsubsection{Naming convention}
 \begin{center}
   \begin{tikzpicture}[scale=2.5]
     %% Building the half-disc
@@ -261,15 +261,15 @@ et les deux corps ne se chevauchent pas à l'instant $0$.
   \end{tikzpicture}
 \end{center}
 
-\subsubsection{Collision sur la partie supérieure}
-Intéressons-nous aux collisions possibles,
-en supposant que seule la partie supérieure du demi-disque puisse entrer en collision.
+\subsubsection{Collision with the upper part}
+Let us look at the possible collisions,
+assuming that only the upper part of the half-disc can be touched.
 
-On est ramené à une collision entre deux disques, respectivement de centre $M$ et de rayon $R$,
-et de centre $C$ et de rayon $R'$.
+This amounts to a collision between two discs: one of centre $M$ and radius $R$,
+and one of centre $C$ and radius $R'$.
 
-Soit $M_t = M + t\vv v$ (resp. $C_t = C + t\vv v'$) la position de $M$
-(resp. de $C$) à l'instant $t$. Soit $r = R + R'$. La collision a lieu à l'instant $t$ ssi:
+Let $M_t = M + t\vv v$ (resp. $C_t = C + t\vv v'$) be the position of $M$
+(resp. $C$) at time $t$. Let $r = R + R'$. The collision happens at time $t$ iff:
 \begin{gather*}
   M_tC_t \leq r \\
   \left( \vv{M_t C_t} \right)^2 \leq r^2 \\
@@ -278,157 +278,159 @@ Soit $M_t = M + t\vv v$ (resp. $C_t = C + t\vv v'$) la position de $M$
   {MC}^2 + 2t(\vv v' - \vv v)\cdot \vv{MC} + t^2 (\vv v' - \vv v)^2 \leq r^2 \\
   t^2 (\vv v' - \vv v)^2 + 2t(\vv v' - \vv v)\cdot \vv{MC} + {MC}^2 - r^2 \leq 0
 \end{gather*}
-On retrouve un trinôme du second degré dont le coefficient dominant est positif.
+This is a quadratic whose leading coefficient is non-negative.
 
-Si le coefficient dominant est nul, soit $\vv v' = \vv v$, les deux corps ont exactement le même mouvement:
-leur distance est constante, et il n'y a pas de collision.
+If the leading coefficient is zero, that is $\vv v' = \vv v$, both bodies move in exactly the same way:
+their distance is constant, and there is no collision.
 
-On suppose le coefficient dominant strictement positif. On note $t_{\text{min}}$
-(resp. $t_{\text{max}}$) la plus petite (resp. la plus grande) des racines (éventuellement égales),
-si elles existent.
-Le temps d'intersection est la plus petite de ces valeurs possibles dans l'intervalle $[0,dt]$,
-soit:
+Let us assume that the leading coefficient is strictly positive. Let $t_{\text{min}}$
+(resp. $t_{\text{max}}$) be the smallest (resp. largest) of the roots (which may be equal),
+if they exist.
+The collision time is the smallest of the possible values in the interval $[0,dt]$,
+that is:
 \begin{itemize}
-  \item Aucune si le trinôme n'a pas de solution, ou si $t_\text{min} > dt$ ou $t_\text{max} < 0$
-  \item $\max(0, t_\text{min})$ sinon.
+  \item None if the quadratic has no solution, or if $t_\text{min} > dt$ or $t_\text{max} < 0$
+  \item $\max(0, t_\text{min})$ otherwise.
 \end{itemize}
 
-Ce résultat n'est valable que si le contact a lieu sur la partie supérieure du demi-disque,
-c'est-à-dire si $\vv{C_t M_t}$ est orienté vers le haut.
-Sinon, il faudrait étudier la collision avec le côté plat, ce qu'on ne fait pas ici.
+This result only holds if the contact is on the upper part of the half-disc,
+that is if $\vv{C_t M_t}$ points upwards.
+Otherwise, we would have to study the collision with the flat side, which is not done here.
 
-\subsubsection{Rebond}
-Si une collision a lieu à l'instant $t$, la normale à la surface de contact est:
+\subsubsection{Bounce}
+If there is a collision at time $t$, the normal to the contact surface is:
 \begin{equation}
   \label{eq:half_disc_normal}
   \vv n = \frac{\vv{C_t M_t}}{C_t M_t}
 \end{equation}
-La vitesse du demi-disque ne change pas.
-La nouvelle vitesse du disque est donnée par l'équation \eqref{eq:bounce}:
+The speed of the half-disc does not change.
+The new speed of the disc is given by equation \eqref{eq:bounce}:
 \[
   \vv w = \vv v - (1 + k) \left((\vv v - \vv v') \cdot \vv n \right) \vv n
 \]
 
 
-\section{Ce que fait le jeu}
-\label{sec:game}
-La balle est un disque, le filet un rectangle fixe et les slimes des demi-disques mouvants.
-On garde les notations de la section \ref{sec:physics}.
+\section{What the simulation does}
+\label{sec:simulation}
+The ball is a disc, the net a fixed rectangle, and the slimes are moving half-discs.
+The notations are those of section \ref{sec:physics}.
 
-\subsection{Déroulement d'un pas}
+\subsection{Order of a step}
 \label{sec:step}
-À chaque pas de durée $dt$, le jeu effectue ces opérations sur la balle, dans cet ordre:
+At each step of duration $dt$, the simulation applies these operations to the ball, in this order:
 \begin{enumerate}
-  \item si elle touche une onde de choc, sa vitesse verticale est remplacée par une vitesse fixe vers le haut
-  \item collision avec le slime de gauche, puis avec celui de droite (section \ref{sec:game_slime})
-  \item chevauchement avec le slime de gauche, puis avec celui de droite (section \ref{sec:game_overlap})
-  \item collision avec le filet (section \ref{sec:game_net})
-  \item déplacement: $M$ devient $M + dt \, \vv v$
-  \item gravité: la vitesse verticale augmente de $g \, dt$ vers le bas
-  \item rebond sur les murs, le plafond et le sol (section \ref{sec:game_walls})
+  \item if it touches a shockwave, its vertical speed is replaced by a fixed upward speed
+        (except in predicted steps)
+  \item hit on the left slime, then on the right one (section \ref{sec:hits})
+  \item overlap with the left slime, then with the right one (section \ref{sec:overlap})
+  \item collision with the net (section \ref{sec:net})
+  \item displacement: the position $M$ of the ball becomes $M + dt \, \vv v$
+  \item gravity: the vertical speed increases by $g \, dt$ downwards
+  \item bounce on the walls, the ceiling and the ground (section \ref{sec:walls})
 \end{enumerate}
-Chaque opération utilise la vitesse calculée par la précédente.
+Each operation uses the speed computed by the previous one.
 
-Les collisions avec les slimes et le filet ne changent que la vitesse, avant le déplacement.
-La nouvelle vitesse est donc appliquée dès le début du pas, et non à l'instant de la collision:
-la balle change de direction un peu avant le contact.
+Bounces on the net and hits only change the speed, before the displacement.
+The new speed is therefore applied from the start of the step, and not from the time of the collision:
+the ball changes direction slightly before the contact.
 
-\subsection{Ralentissement de la balle}
+\subsection{Slowing of the ball}
 \label{sec:slowdown}
-Le jeu calcule un rebond parfaitement élastique ($k = 1$), puis multiplie tout ou partie de la vitesse de la balle
-par un facteur constant.
-On note $e_b$ l'élasticité de la balle et $e_s$ celle d'un slime, avec $0 < e_b, e_s \leq 1$.
+The simulation computes a perfectly elastic bounce ($k = 1$), then multiplies all or part of the speed of the ball
+by a constant factor.
+Let $e_b$ be the elasticity of the ball and $e_s$ that of a slime, with $0 < e_b, e_s \leq 1$.
 \begin{center}
   \begin{tabular}{l l l}
-    Rebond sur & Vitesse réduite & Facteur \\
+    Bounce on & Reduced speed & Factor \\
     \hline
-    un slime & les deux composantes & $e_b e_s$ \\
-    un mur & composante horizontale & $e_b$ \\
-    le sol & composante verticale & $e_b$ \\
-    le plafond & aucune & $1$ \\
-    le filet & aucune & $1$
+    a slime & both components & $e_b e_s$ \\
+    a wall & horizontal component & $e_b$ \\
+    the ground & vertical component & $e_b$ \\
+    the ceiling & none & $1$ \\
+    the net & none & $1$
   \end{tabular}
 \end{center}
-Sur un mur ou le sol, $e_b$ joue le rôle du facteur de restitution $k$.
-Sur un slime, ce n'est pas le cas: le jeu réduit toute la vitesse de la balle,
-et pas seulement la composante normale de la vitesse relative.
+On a wall or the ground, $e_b$ acts as the coefficient of restitution $k$.
+This is not the case for a hit: the simulation reduces the whole speed of the ball,
+and not only the normal component of the relative speed.
 
-\subsection{Balle et slime}
-\label{sec:game_slime}
-Le temps de collision $t$ est celui de la section \ref{sec:half_disc}, mais le jeu ne vérifie pas
-que le contact a lieu sur la partie supérieure: le slime est traité comme un disque complet.
-Une balle située sous un slime en l'air peut donc rebondir sur sa moitié inférieure, invisible.
+\subsection{Hits}
+\label{sec:hits}
+The collision time $t$ is that of section \ref{sec:half_disc}, but the simulation does not check
+that the contact is on the upper part: the slime is treated as a full disc.
+A ball below a slime in the air can therefore bounce on its lower half, which is invisible.
 
-Ce temps ne sert qu'à calculer la normale $\vv n$ de l'équation \eqref{eq:half_disc_normal}.
-La nouvelle vitesse de la balle, ralentissement compris, est:
+For the new speed, this time is only used to compute the normal $\vv n$ of equation \eqref{eq:half_disc_normal}.
+With the slowing included, it is:
 \[
   \vv w = e_b e_s \left( \vv v - 2 \left((\vv v - \vv v') \cdot \vv n \right) \vv n \right)
 \]
 
-\subsection{Balle et slime qui se chevauchent}
-\label{sec:game_overlap}
-Si la balle et le slime se chevauchent déjà au début du pas ($CM < R + R'$),
-la balle garde la norme de sa vitesse, mais elle est renvoyée dans la direction opposée au centre du slime:
+\subsection{Overlapping ball and slime}
+\label{sec:overlap}
+If the ball and the slime already overlap at the start of the step ($CM < R + R'$),
+the ball keeps the norm of its speed, but it is sent directly away from the position $C$ of the slime:
 \[
   \vv w = \lVert \vv v \rVert \, \frac{\vv{CM}}{CM}
 \]
-où $\vv v$ est la vitesse obtenue après les collisions avec les slimes.
+where $\vv v$ is the speed after the hits.
 
-Dans ce cas, le rebond de la section \ref{sec:game_slime} a déjà eu lieu, avec $t = 0$, même si la balle s'éloignait du slime:
-la vitesse de la balle a donc déjà été modifiée et ralentie, et seule sa norme est conservée.
-La seule exception est une balle qui a la même vitesse que le slime: aucune collision n'est détectée,
-et seul le chevauchement est traité.
+In this case, a hit (section \ref{sec:hits}) has already happened, with $t = 0$,
+even if the ball was going away from the slime:
+the speed of the ball has therefore already been changed and slowed, and only its norm is kept.
+The only exception is a ball that has the same speed as the slime: no collision is detected,
+and only the overlap is handled.
 
-\subsection{Balle et filet}
-\label{sec:game_net}
-Le jeu teste les mêmes collisions que la section \ref{sec:rectangle}, mais uniquement leur existence:
-il ne calcule pas leur temps. Il ne cherche donc pas la première à avoir lieu,
-mais retient la première trouvée dans cet ordre:
+\subsection{Ball and net}
+\label{sec:net}
+The simulation tests the same collisions as section \ref{sec:rectangle}, but only whether they exist:
+it does not compute their time. It therefore does not look for the first one to happen,
+but keeps the first one found in this order:
 \begin{enumerate}
-  \item les arêtes: $[AB]$, $[BC]$, $[CD]$ puis $[DA]$
-  \item les sommets: $A$, $B$, $C$ puis $D$
+  \item the edges: $[AB]$, $[BC]$, $[CD]$ then $[DA]$
+  \item the corners: $A$, $B$, $C$ then $D$
 \end{enumerate}
-Une balle immobile n'est jamais en collision avec un sommet.
+A ball that does not move never collides with a corner.
 
-Le rebond ne fait que changer le signe des coordonnées de la vitesse:
+The bounce only changes the sign of the components of the speed:
 \begin{itemize}
-  \item Sur une arête, la coordonnée normale à l'arête est orientée vers l'extérieur du filet.
-        C'est le rebond parfaitement élastique de la section \ref{sec:rectangle} si la balle se rapproche de l'arête.
-        Si elle s'en éloigne déjà, sa vitesse ne change pas.
-  \item Sur un sommet, les deux coordonnées sont orientées vers l'extérieur du filet,
-        comme pour un rebond sur les deux arêtes adjacentes.
-        Par exemple, sur le sommet $B$, la balle repart vers la droite et vers le haut,
-        quel que soit le point de contact.
+  \item On an edge, the component normal to the edge is made to point towards the outside of the net.
+        This is the perfectly elastic bounce of section \ref{sec:rectangle} if the ball is going towards the edge.
+        If it is already going away from it, its speed does not change.
+  \item On a corner, both components are made to point towards the outside of the net,
+        as if the ball bounced on both adjacent edges.
+        For instance, on corner $B$, the ball goes to the right and upwards,
+        wherever the contact point is.
 \end{itemize}
 
-\subsection{Balle et murs, plafond ou sol}
-\label{sec:game_walls}
-Ces rebonds sont traités après le déplacement. Si la balle dépasse un bord du terrain, elle est replacée contre ce bord,
-la composante de sa vitesse normale au bord change de signe,
-puis elle est ralentie comme indiqué dans la section \ref{sec:slowdown}.
+\subsection{Ball and walls, ceiling or ground}
+\label{sec:walls}
+These bounces are handled after the displacement. If the ball goes past a border of the court, it is put back against it,
+the component of its speed normal to the border changes sign,
+then the ball is slowed as described in section \ref{sec:slowdown}.
 
-\subsection{Résumé des différences}
+\subsection{Summary of the differences}
 \label{sec:differences}
 \begin{center}
   \begin{tabular}{l l l}
-    & Physique & Jeu \\
+    & Physics & Simulation \\
     \hline
-    Rebond: slime, filet & à l'instant du contact & dès le début du pas \\
-    Rebond: bords du terrain & à l'instant du contact & après le déplacement \\
-    Ralentissement: slime & vitesse normale & toute la vitesse \\
-    Forme d'un slime & demi-disque & disque complet \\
-    Chevauchement: slime & impossible & balle éloignée du slime \\
-    Plusieurs contacts: filet & le premier à avoir lieu & le premier trouvé \\
-    Rebond: sommet du filet & normale exacte & deux arêtes à la fois \\
+    Bounces on the net and hits & on contact & at the start of the step \\
+    Bounces on the borders & on contact & after the displacement \\
+    Slowing after a hit & normal component & whole speed \\
+    Shape of a slime & half-disc & full disc \\
+    Overlap with a slime & impossible & ball sent away \\
+    Several contacts: net & the earliest & the first one found \\
+    Corner of the net & exact normal & both edges at once \\
   \end{tabular}
 \end{center}
 
 
 \appendix
-\section{Centre de gravité du demi-disque}
-Cette annexe n'est pas utilisée par le jeu pour l'instant.
-Les slimes tournent parfois à l'écran, mais cette rotation n'a pas d'effet sur les collisions.
-Cette annexe sera utile si elle en a un jour.
+\section{Centre of gravity of the half-disc}
+The simulation does not use this appendix for now.
+Slimes sometimes spin on the screen, but this has no effect on the collisions.
+This appendix will be useful if spinning affects them some day.
 
 \begin{center}
   \begin{tikzpicture}[scale=2.5]
@@ -444,13 +446,13 @@ Cette annexe sera utile si elle en a un jour.
   \end{tikzpicture}
 \end{center}
 
-Commençons par localiser $G$. Supposons que $C$ soit l'origine du repère
-et que l'axe $(Oy)$ soit orienté vers le haut. Soit $H$ l'ensemble des points du demi-disque.
-Alors:
+Let us find the position of $G$. Let $C$ be the origin,
+and let the $(Oy)$ axis point upwards. Let $H$ be the set of the points of the half-disc.
+Then:
 \[
   \int_{M\in H} \vv{GM} \, dM = \vv 0.
 \]
-Soient $(x_G, y_G)$ les coordonnées de $G$. Cela revient à écrire:
+Let $(x_G, y_G)$ be the coordinates of $G$. This can be written:
 \[
   \iint_{(x,y)\in H}
    \left(
@@ -460,7 +462,7 @@ Soient $(x_G, y_G)$ les coordonnées de $G$. Cela revient à écrire:
      \end{array}
    \right) \, dxdy = \vv 0.
 \]
-Soit en passant en coordonnées polaires:
+That is, in polar coordinates:
 \begin{gather*}
   \int_{r=0}^{r=R'}
   r
@@ -504,7 +506,7 @@ Soit en passant en coordonnées polaires:
     \end{array}
   \right) = \vv 0
 \end{gather*}
-Soit finalement:
+And finally:
 \[
   \left\{
     \begin{array}{r c l}

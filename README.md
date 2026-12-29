@@ -90,7 +90,7 @@ The terms used in the game, the code and the documentation are defined in [GLOSS
 The physics calculations are explained in `doc/math/main.tex`. To render it as `doc/math/main.pdf`, install LaTeX (about 2 GB). On Debian/Ubuntu:
 ```bash
 sudo apt install --no-install-recommends \
-  latexmk texlive-fonts-extra texlive-lang-french \
+  latexmk texlive-fonts-extra \
   texlive-latex-recommended texlive-luatex texlive-pictures
 ```
 
