@@ -40,6 +40,7 @@ SloumeGame::SloumeGame()
   m_main_menu->addButton("Two players", button_color, margins, paddings);
 #endif
   m_main_menu->addButton("One player", button_color, margins, paddings);
+  m_main_menu->addButton("Demo", button_color, margins, paddings);
   m_main_menu->addButton("Test", button_color, margins, paddings);
   // m_menu->addButton ("[Two players online]", sf::Color::Green,
   // margins); m_menu->addButton ("[Story]", sf::Color::Green, margins);
@@ -65,6 +66,7 @@ void SloumeGame::startPoint() {
   World::Settings settings;
   switch (m_game_mode) {
   case GameMode::TITLE:
+  case GameMode::DEMO:
     settings.leftAI = AI::NORMAL;
     settings.rightAI = AI::HARD;
     break;
@@ -133,6 +135,10 @@ int SloumeGame::mainLoop() {
         }
         if (click == "One player") {
           m_game_mode = GameMode::ONE_PLAYER;
+          m_new_point = m_new_game = true;
+        }
+        if (click == "Demo") {
+          m_game_mode = GameMode::DEMO;
           m_new_point = m_new_game = true;
         }
         if (click == "Test") {

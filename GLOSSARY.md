@@ -70,6 +70,7 @@ The _mode_ tells who controls the slimes:
 | _Title_ | normal AI | hard AI | Played behind the main menu. The score is not kept. |
 | _One player_ | player | easy AI | |
 | _Two players_ | player | player | Not available on Android. |
+| _Demo_ | normal AI | hard AI | The same AIs as on the title screen, without the main menu. The score is kept. |
 | _Test_ | player | player | The point is endless. On Android, nobody controls the right slime. |
 
 The _main menu_ is shown on the title screen, to choose a mode. The _pause menu_ is shown when a game is _paused_, to resume it, restart it or go back to the title screen.

@@ -25,7 +25,7 @@ private:
 
   std::unique_ptr<Menu> m_main_menu, m_pause_menu;
 
-  enum GameMode { TITLE, TWO_PLAYERS, ONE_PLAYER, TEST };
+  enum GameMode { TITLE, TWO_PLAYERS, ONE_PLAYER, DEMO, TEST };
   GameMode m_game_mode;
 
   World::State m_state;
