@@ -76,6 +76,7 @@ ResourceManager::getTexture(const std::string &name) {
     // transparent.
     buffer = sf::Image(sf::Vector2u(CG::SLIME_WIDTH, CG::SLIME_HEIGHT),
                        m_alignLeft ? sf::Color::Blue : sf::Color::Red);
+    const float innerRadius = CG::SLIME_WIDTH / 2.f - CG::SLIME_BORDER;
     for (int i = 0; i < CG::SLIME_WIDTH; i++)
       for (int j = 0; j < CG::SLIME_HEIGHT; j++)
         if ((i - CG::SLIME_WIDTH / 2) * (i - CG::SLIME_WIDTH / 2) +
@@ -84,7 +85,7 @@ ResourceManager::getTexture(const std::string &name) {
           buffer.setPixel(sf::Vector2u(i, j), sf::Color(0, 0, 0, 0));
         else if ((i - CG::SLIME_WIDTH / 2) * (i - CG::SLIME_WIDTH / 2) +
                      (j - CG::SLIME_HEIGHT) * (j - CG::SLIME_HEIGHT) >=
-                 ((CG::SLIME_WIDTH - 5) * (CG::SLIME_WIDTH - 5) / 4))
+                 innerRadius * innerRadius)
           buffer.setPixel(sf::Vector2u(i, j), sf::Color::Black);
     if (m_alignLeft) {
       // Draw the eyeball (local coordinates of the center: (3*w/4, h/2))
@@ -92,7 +93,7 @@ ResourceManager::getTexture(const std::string &name) {
         for (int j = 0; j < CG::SLIME_HEIGHT; j++)
           if ((i - 3 * CG::SLIME_WIDTH / 4) * (i - 3 * CG::SLIME_WIDTH / 4) +
                   (j - CG::SLIME_HEIGHT / 2) * (j - CG::SLIME_HEIGHT / 2) <=
-              CG::EYE_RADIUS_SQUARED)
+              CG::EYE_RADIUS * CG::EYE_RADIUS)
             buffer.setPixel(sf::Vector2u(i, j), sf::Color::White);
     } else
       // Draw the eyeball (local coordinates of the center: (w/4, h/2))
@@ -100,7 +101,7 @@ ResourceManager::getTexture(const std::string &name) {
         for (int j = 0; j < CG::SLIME_HEIGHT; j++)
           if ((i - CG::SLIME_WIDTH / 4) * (i - CG::SLIME_WIDTH / 4) +
                   (j - CG::SLIME_HEIGHT / 2) * (j - CG::SLIME_HEIGHT / 2) <=
-              CG::EYE_RADIUS_SQUARED)
+              CG::EYE_RADIUS * CG::EYE_RADIUS)
             buffer.setPixel(sf::Vector2u(i, j), sf::Color::White);
 
   } else if (name == "background") {

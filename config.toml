@@ -10,6 +10,12 @@ type = "size_t"
 value = "30"
 comment = "Maximum number of clouds in the sky"
 
+[[master]]
+name = "slime_border"
+type = "float"
+value = "2.5"
+comment = "Thickness of the black border of a slime (px)"
+
 ## Screen (default size) ##
 [[init]]
 name = "width"
@@ -46,16 +52,10 @@ value = "slime_width/2"
 comment = "Height of a Slime (px)"
 
 [[depends]]
-name = "eye_radius_squared"
-type = "int"
-value = "slime_width * slime_width * (3. -2.*sqrt (2.)) /8"
-comment = "Radius of the eye of a slime, squared (px)"
-
-[[depends]]
 name = "eye_radius"
-type = "int"
-value = "sqrt(eye_radius_squared)"
-comment = "Radius of the eye of a slime (px)"
+type = "float"
+value = "slime_width * (sqrt(2.) - 1) / sqrt(8.) - slime_border"
+comment = "Radius of the eye of a slime, which touches the inside of the border (px)"
 
 [[depends]]
 name = "pupil_radius"
