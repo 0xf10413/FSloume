@@ -109,6 +109,60 @@ For any coefficient of restitution $k$, we get:
 \end{equation}
 With $k = 1$, this is equation \eqref{eq:elastic_bounce} again.
 
+\subsection{Moving disc and fixed line}
+\label{sec:line}
+We use hypotheses \ref{hyp:neglect_external_forces},
+\ref{hyp:elastic}, \ref{hyp:heavy_body} and \ref{hyp:no_rotation}. The line is assumed to have a large mass,
+and the disc to be entirely on one side of the line at time $0$.
+
+\subsubsection{Naming convention}
+\begin{center}
+  \begin{tikzpicture}[scale=2.5]
+    % Building the line
+    \coordinate (A) at (1, 0);
+
+    \draw (-1.5, 0) -- (1.5, 0);
+    \draw [->] (A) -- (1, 0.5) node[midway, right] {$\vv n$};
+
+    \draw (A) node[below] {$A$} node {$\bullet$};
+
+    % Building the disc
+    \coordinate (M) at (-0.5, 1);
+
+    \draw (M) circle (0.5);
+    \draw [dashed] (M) -- (-0.5, 1.5) node[midway,right] {$R$};
+    \draw [->] (M) -- (0, 0.5) node[midway, above right] {$\vv v$};
+
+    \draw (M) node[below left] {$M$} node {$\bullet$};
+  \end{tikzpicture}
+\end{center}
+$A$ is any point of the line, and $\vv n$ is the unit normal to the line, pointing towards the side of the disc.
+
+\subsubsection{Collision}
+Let $M_t = M + t\vv v$ be the position of the centre of the disc at time $t$.
+Its distance to the line is $\vv{AM_t} \cdot \vv n$, and the disc touches the line when this distance is $R$:
+\begin{gather*}
+  \vv{AM_t} \cdot \vv n = R \\
+  \vv{AM} \cdot \vv n + t \, \vv v \cdot \vv n = R
+\end{gather*}
+
+If $\vv v \cdot \vv n \geq 0$, the disc does not get closer to the line, and there is no collision.
+Otherwise, the collision time is:
+\[
+  t = \frac{R - \vv{AM} \cdot \vv n}{\vv v \cdot \vv n}
+\]
+It is non-negative, as the disc starts on one side of the line. There is a collision if $t \leq dt$.
+
+\subsubsection{Bounce}
+The new speed is given by equation \eqref{eq:bounce}, where body 2 does not move:
+\[
+  \vv w = \vv v - (1 + k) \left(\vv v \cdot \vv n\right) \vv n
+\]
+The disc moves at speed $\vv v$ until the collision, then at speed $\vv w$. Its final position is therefore:
+\[
+  M + t \vv v + (dt - t) \vv w
+\]
+
 \subsection{Moving disc and fixed rectangle}
 \label{sec:rectangle}
 We use hypotheses \ref{hyp:neglect_external_forces},
@@ -405,9 +459,31 @@ The bounce only changes the sign of the components of the speed:
 
 \subsection{Ball and walls, ceiling or ground}
 \label{sec:walls}
-These bounces are handled after the displacement. If the ball goes past a border of the court, it is put back against it,
-the component of its speed normal to the border changes sign,
-then the ball is slowed as described in section \ref{sec:slowdown}.
+The borders of the court are four fixed lines, as in section \ref{sec:line}, but the simulation does not compute
+the collision time. It lets the ball go past the border, then corrects its position and its speed.
+
+The origin is the top left corner of the court, the $x$ axis points to the right and the $y$ axis points down.
+Let $M(x, y)$ be the position of the ball after the displacement, and $(v_x, v_y)$ its speed after gravity.
+The simulation applies these corrections:
+\begin{center}
+  \begin{tabular}{l l l l}
+    Border & Condition & New position & New speed \\
+    \hline
+    left wall & $x < R$ & $x = R$ & $-e_b v_x$ \\
+    right wall & $x > \text{width} - R$ & $x = \text{width} - R$ & $-e_b v_x$ \\
+    ceiling & $y < R$ & $y = R$ & $-v_y$ \\
+    ground & $y > \text{height} - R$ & $y = \text{height} - R$ & $-e_b v_y$
+  \end{tabular}
+\end{center}
+The other component of the position and of the speed does not change.
+The new speed is that of section \ref{sec:line}, with $k = e_b$ on the walls and the ground, and $k = 1$ on the ceiling.
+There is one exception, as the simulation does not check the direction of the speed. If the ball reaches the ceiling
+at a speed lower than $g \, dt$, gravity has already turned it downwards, and the bounce sends it back upwards.
+
+The new position is different: the ball is put back against the border, whereas it should already be going away from it.
+It therefore loses the end of its displacement, during $dt - t$, in the direction normal to the border.
+
+When the ball touches the ground, the point also ends, unless it is endless.
 
 \subsection{Summary of the differences}
 \label{sec:differences}
@@ -417,6 +493,7 @@ then the ball is slowed as described in section \ref{sec:slowdown}.
     \hline
     Bounces on the net and hits & on contact & at the start of the step \\
     Bounces on the borders & on contact & after the displacement \\
+    After a bounce on a border & away from it & against it \\
     Slowing after a hit & normal component & whole speed \\
     Shape of a slime & half-disc & full disc \\
     Overlap with a slime & impossible & ball sent away \\
