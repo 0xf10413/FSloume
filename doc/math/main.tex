@@ -40,23 +40,35 @@
 \newpage
 
 \section{Introduction}
-Ce document contient la documentation des calculs physiques liés au projet.
+Ce document décrit les calculs physiques liés au projet, en deux parties:
+\begin{itemize}
+  \item la section \ref{sec:physics} donne les résultats de la physique, sans tenir compte du jeu
+  \item la section \ref{sec:game} décrit ce que le jeu fait réellement.
+        Les différences sont résumées dans la section \ref{sec:differences}.
+\end{itemize}
 
-\section{Calculs de collision}
-Dans toutes les sections suivantes, on s'intéresse aux collisions entre deux systèmes sur un intervalle de temps $[0, dt]$.
+\section{Ce que dit la physique}
+\label{sec:physics}
+Dans toute cette partie, on s'intéresse aux collisions entre deux corps sur un intervalle de temps $[0, dt]$.
 
 \subsection{Hypothèses}
-En fonctions des cas, les hypothèses suivantes peuvent être utilisées pour simplifier:
 \begin{hypothesis}
   \label{hyp:neglect_external_forces}
-  La collision se produit sur un petit intervalle de temps $[t_0,t_0+dt]$ tel que les seules forces significatives
-  sur cet intervalle sont les forces de collision, si celles-ci existent.
+  L'intervalle de temps est assez petit pour que les seules forces significatives
+  soient les forces de collision, si celles-ci existent.
 \end{hypothesis}
 
 \begin{hypothesis}
-  \label{hyp:rebound_heavy_body}
-  Les collisions entre les deux corps sont de nature élastique avec un facteur de restitution $0 < k \leq 1$.
-  De plus, l'un des deux corps a une masse bien plus élevée que l'autre.
+  \label{hyp:elastic}
+  Les collisions entre les deux corps sont de nature élastique, avec un facteur de restitution $0 < k \leq 1$:
+  le rebond inverse la composante normale de la vitesse relative et la multiplie par $k$.
+  Les frottements sont négligés: la composante tangentielle ne change pas.
+  Si $k = 1$, la collision est parfaitement élastique et l'énergie est conservée.
+\end{hypothesis}
+
+\begin{hypothesis}
+  \label{hyp:heavy_body}
+  L'un des deux corps a une masse bien plus élevée que l'autre.
 \end{hypothesis}
 
 \begin{hypothesis}
@@ -64,41 +76,45 @@ En fonctions des cas, les hypothèses suivantes peuvent être utilisées pour si
   Les corps considérés ne peuvent pas subir de rotation.
 \end{hypothesis}
 
-
-
-\subsection{Rebond élastique}
-On se place sous les hypothèses \ref{hyp:neglect_external_forces} et \ref{hyp:no_rotation}.
+\subsection{Rebond entre deux corps}
+\label{sec:bounce}
+On se place sous les hypothèses \ref{hyp:neglect_external_forces}, \ref{hyp:elastic} et \ref{hyp:no_rotation}.
+Commençons par le cas parfaitement élastique ($k = 1$).
 
 D'après \href{https://en.wikipedia.org/wiki/Elastic_collision}{Wikipedia},
-le rebond élastique entre deux corps de masses respectives $m_1$ et $m_2$,
+le rebond entre deux corps de masses respectives $m_1$ et $m_2$,
 de vitesses respectives $\vv v_1$ et $\vv v_2$,
 sur une surface de contact de normale $\vv n$ (orientée vers l'intérieur du premier corps) est:
 \begin{equation}
   \begin{aligned}
-    \vv v_1' = \vv{v_1} - \frac{2m_2}{m_1 + m_2} \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n \\
-    \vv v_2' = \vv{v_2} + \frac{2m_1}{m_1 + m_2} \left((\vv{v_2} - \vv{v_1}) \cdot \vv n \right) \vv n
+    \vv{v_1}' &= \vv{v_1} - \frac{2m_2}{m_1 + m_2} \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n \\
+    \vv{v_2}' &= \vv{v_2} - \frac{2m_1}{m_1 + m_2} \left((\vv{v_2} - \vv{v_1}) \cdot \vv n \right) \vv n
   \end{aligned}
 \end{equation}
 
-Si on utilise de plus l'hypothèse \ref{hyp:rebound_heavy_body}, par exemple en supposant
+Si on utilise de plus l'hypothèse \ref{hyp:heavy_body}, en supposant
 $m_1$ petit devant $m_2$, on obtient simplement:
 \begin{equation}
+  \label{eq:elastic_bounce}
   \begin{aligned}
-    \vv{v_1}' = \vv{v_1} - 2 \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n \\
-    \vv{v_2}' = \vv{v_2}
+    \vv{v_1}' &= \vv{v_1} - 2 \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n \\
+    \vv{v_2}' &= \vv{v_2}
   \end{aligned}
 \end{equation}
 
-Si de plus le corps 2 est immobile, on obtient:
+Pour un facteur de restitution $k$ quelconque, on obtient:
 \begin{equation}
-  \vv{v_1}' = \vv{v_1} - 2 \left(\vv{v_1} \cdot \vv n \right) \vv n \\
+  \label{eq:bounce}
+  \vv{v_1}' = \vv{v_1} - (1 + k) \left((\vv{v_1} - \vv{v_2}) \cdot \vv n \right) \vv n
 \end{equation}
-
-
+On retrouve l'équation \eqref{eq:elastic_bounce} si $k = 1$.
 
 \subsection{Disque mouvant et rectangle fixe}
+\label{sec:rectangle}
 On utilise les hypothèses \ref{hyp:neglect_external_forces},
-\ref{hyp:rebound_heavy_body} et \ref{hyp:no_rotation}. Le rectangle est supposé de masse élevée.
+\ref{hyp:elastic}, \ref{hyp:heavy_body} et \ref{hyp:no_rotation}. Le rectangle est supposé de masse élevée,
+et le disque à l'extérieur du rectangle à l'instant $0$.
+
 \subsubsection{Convention de nommage}
 \begin{center}
   \begin{tikzpicture}[scale=2.5]
@@ -134,9 +150,11 @@ On utilise les hypothèses \ref{hyp:neglect_external_forces},
   \end{tikzpicture}
 \end{center}
 
-\subsubsection{Rebond sur une arête}
+\subsubsection{Collision sur une arête}
+\label{sec:edge}
+Le disque peut toucher une arête par l'un de ses points $E$, $F$, $G$ ou $H$.
 En appelant $E'$ (resp. $F'$, $G'$, $H'$) la position de $E$ (resp. $F$, $G$, $H$) après $dt$,
-on remarque que le disque sera en collision avec une arête ssi l'une de ces assertions est vérifiée:
+il y a collision si l'une de ces assertions est vérifiée:
 \begin{enumerate}
   \item $[EE'] \cap [BC] \neq \emptyset$
   \item $[FF'] \cap [CD] \neq \emptyset$
@@ -144,24 +162,20 @@ on remarque que le disque sera en collision avec une arête ssi l'une de ces ass
   \item $[HH'] \cap [AB] \neq \emptyset$
 \end{enumerate}
 
-Soit $t_1$ (resp. $t_2$, $t_3$, $t_4$) la plus petite valeur telle que:
+Le temps de collision avec $[BC]$ est la plus petite valeur $t$ telle que:
 \[
   \left\{
   \begin{array}{l}
-    E +t_1\vv v \in [BC] \\
-    0 \leq t_1 \leq dt
+    E + t\vv v \in [BC] \\
+    0 \leq t \leq dt
   \end{array}
   \right.
 \]
-ou $t_1 = -1$ si une telle valeur n'existe pas (resp. équations similaires pour les autres arêtes).
-
-L'arête de collision est celle dont le temps de collision est le plus faible.
-On note $M_A$ le point d'intersection avec l'arête, et $\vv n_A$ la normale à cette arête.
+Les équations sont similaires pour les autres arêtes.
 
 \subsubsection{Collision sur un sommet}
-
+\label{sec:corner}
 On remarque que le disque peut également entrer en collision avec l'un des quatre sommets du rectangle.
-Le rebond sera différent dans ce cas.
 
 Soit $M_t$ la position du centre du cercle à l'instant $t$. On a $M_t = M + t \vv v$.
 
@@ -180,72 +194,61 @@ Soit en développant:
 On retrouve un trinôme du second degré dont le coefficient dominant est positif.
 
 Si le coefficient dominant est nul (\textit{i.e.} disque immobile),
-$t$ disparaît de l'équation:
+$t$ disparaît de l'inéquation:
 \[
   PM^2 \leq R^2
 \]
 
 Supposons $v^2 > 0$.
-L'existence de solution à cette inéquation est donc équivalent à l'existence de racines.
-En notant $\Delta$ le discrimant du trinôme:
+L'existence de solution à cette inéquation est donc équivalente à l'existence de racines.
+En notant $\Delta$ le discriminant du trinôme:
 \[
   \Delta = 4\left( \vv{PM} \cdot \vv v \right)^2 - 4 (PM^2 - R^2)v^2
 \]
 
-En supposant $\Delta \geq 0$, les valeurs de $t$ donc comprises entre:
+En supposant $\Delta \geq 0$, les valeurs de $t$ sont donc comprises entre:
 \[
-  t_{\text{min},\text{max}} = - \vv{PM}\cdot \vv v \pm \frac{\sqrt{\Delta}}{2v^2}
+  t_{\text{min},\text{max}} = \frac{- 2\vv{PM}\cdot \vv v \mp \sqrt{\Delta}}{2v^2}
 \]
 
 Les valeurs acceptables de $t$ sont celles de l'intervalle $[0,dt]$.
-Le temps d'intersection est donc la plus petite de ces valeurs disponibles, soit:
+Le temps d'intersection est donc la plus petite de ces valeurs, soit:
 \begin{itemize}
   \item Aucune si le trinôme n'a pas de solution, ou si $t_\text{min} > dt$ ou $t_\text{max} < 0$
   \item $\max(0, t_\text{min})$ sinon.
 \end{itemize}
 
-\subsubsection{Bilan}
-Parmi toutes les intersections possibles calculées précédemment,
-l'intersection réelle est celle dont le temps d'intersection est le plus faible.
-
-Si deux intersections sont possibles (\textit{e.g.} $H + dt\vv v = A$),
-on décide arbitrairement que le rebond sur le segment est prioritaire.
-
-La vitesse est alors transformée par la relation:
+\subsubsection{Rebond}
+Si plusieurs collisions sont possibles, la collision réelle est celle dont le temps est le plus faible.
+La nouvelle vitesse est donnée par l'équation \eqref{eq:bounce}, avec un corps 2 immobile:
 \[
-  \vv v' = \vv v - 2 \vv v \cdot \vv n \vv v = (1-2\vv v \cdot \vv n) \vv v
+  \vv w = \vv v - (1 + k) \left(\vv v \cdot \vv n\right) \vv n
 \]
-où $\vv n$ est la normale à la surface de contact d'intersection, soit:
+où $\vv n$ est la normale à la surface de contact à l'instant $t$ de la collision, soit:
 \begin{itemize}
-  \item La normale à l'arête, orientée vers l'extérieur du rectangle,
-        si la collision a lieu sur une arête
-  \item La somme des normales des deux arêtes renormalisée,
-        si la collision a lieu sur un sommet (l'intersection de deux arêtes)
+  \item sur une arête, la normale à l'arête, orientée vers l'extérieur du rectangle
+  \item sur un sommet $P$, la direction du sommet vers le centre du disque:
+        $\vv n = \frac{\vv{PM_t}}{PM_t}$
 \end{itemize}
-Dans le cas d'un rectangle aligné sur les axes $(Ox)$ et $(Oy)$,
-puisque les normales ont des coordonnées triviales ($\pm 1$ ou $0$),
-le calcul de la vitesse \textit{a posteriori} est plus simple encore:
-il suffit d'opposer l'abscisse ou l'ordonnée, voire les deux.
-
 
 \subsection{Disque mouvant et demi-disque mouvant}
+\label{sec:half_disc}
 On utilise les hypothèses \ref{hyp:neglect_external_forces},
-\ref{hyp:rebound_heavy_body} et \ref{hyp:no_rotation}. Le demi-disque est supposé de masse élevée.
+\ref{hyp:elastic}, \ref{hyp:heavy_body} et \ref{hyp:no_rotation}. Le demi-disque est supposé de masse élevée,
+et les deux corps ne se chevauchent pas à l'instant $0$.
 
 \subsubsection{Convention de nommage}
 \begin{center}
   \begin{tikzpicture}[scale=2.5]
     %% Building the half-disc
     \coordinate (C) at (0,0);
-    \coordinate (G) at (0, 0.21); % 4*R/3pi, see below for computation
 
     \draw (0.5, 0) arc (0:180:0.5);
     \draw [dashed] (C) -- (0.35, 0.35) node[midway,right] {$R'$};
     \draw (-0.5, 0) -- (0.5, 0);
 
     \draw (C) node[below left] {$C$} node {$\bullet$};
-    \draw (G) node[left] {$G$} node {$\bullet$};
-    \draw [->] (G) -- (-1, 1) node[midway, above right] {$\vv v'$};
+    \draw [->] (C) -- (-1, 1) node[midway, above right] {$\vv v'$};
 
     % Building the disc
     \coordinate (M) at (-2, 1);
@@ -258,9 +261,191 @@ On utilise les hypothèses \ref{hyp:neglect_external_forces},
   \end{tikzpicture}
 \end{center}
 
-\subsubsection{Centre de gravité du demi-disque}
+\subsubsection{Collision sur la partie supérieure}
+Intéressons-nous aux collisions possibles,
+en supposant que seule la partie supérieure du demi-disque puisse entrer en collision.
 
-Commençons par localiser $G$. Supposons que $C$ soit l'origine du repère. Soit $H$ l'ensemble des points du demi-disque.
+On est ramené à une collision entre deux disques, respectivement de centre $M$ et de rayon $R$,
+et de centre $C$ et de rayon $R'$.
+
+Soit $M_t = M + t\vv v$ (resp. $C_t = C + t\vv v'$) la position de $M$
+(resp. de $C$) à l'instant $t$. Soit $r = R + R'$. La collision a lieu à l'instant $t$ ssi:
+\begin{gather*}
+  M_tC_t \leq r \\
+  \left( \vv{M_t C_t} \right)^2 \leq r^2 \\
+  \left( C + t\vv v' - M - t \vv v \right)^2 \leq r^2 \\
+  \left( \vv{MC} + t(\vv v' - \vv v) \right)^2 \leq r^2 \\
+  {MC}^2 + 2t(\vv v' - \vv v)\cdot \vv{MC} + t^2 (\vv v' - \vv v)^2 \leq r^2 \\
+  t^2 (\vv v' - \vv v)^2 + 2t(\vv v' - \vv v)\cdot \vv{MC} + {MC}^2 - r^2 \leq 0
+\end{gather*}
+On retrouve un trinôme du second degré dont le coefficient dominant est positif.
+
+Si le coefficient dominant est nul, soit $\vv v' = \vv v$, les deux corps ont exactement le même mouvement:
+leur distance est constante, et il n'y a pas de collision.
+
+On suppose le coefficient dominant strictement positif. On note $t_{\text{min}}$
+(resp. $t_{\text{max}}$) la plus petite (resp. la plus grande) des racines (éventuellement égales),
+si elles existent.
+Le temps d'intersection est la plus petite de ces valeurs possibles dans l'intervalle $[0,dt]$,
+soit:
+\begin{itemize}
+  \item Aucune si le trinôme n'a pas de solution, ou si $t_\text{min} > dt$ ou $t_\text{max} < 0$
+  \item $\max(0, t_\text{min})$ sinon.
+\end{itemize}
+
+Ce résultat n'est valable que si le contact a lieu sur la partie supérieure du demi-disque,
+c'est-à-dire si $\vv{C_t M_t}$ est orienté vers le haut.
+Sinon, il faudrait étudier la collision avec le côté plat, ce qu'on ne fait pas ici.
+
+\subsubsection{Rebond}
+Si une collision a lieu à l'instant $t$, la normale à la surface de contact est:
+\begin{equation}
+  \label{eq:half_disc_normal}
+  \vv n = \frac{\vv{C_t M_t}}{C_t M_t}
+\end{equation}
+La vitesse du demi-disque ne change pas.
+La nouvelle vitesse du disque est donnée par l'équation \eqref{eq:bounce}:
+\[
+  \vv w = \vv v - (1 + k) \left((\vv v - \vv v') \cdot \vv n \right) \vv n
+\]
+
+
+\section{Ce que fait le jeu}
+\label{sec:game}
+La balle est un disque, le filet un rectangle fixe et les slimes des demi-disques mouvants.
+On garde les notations de la section \ref{sec:physics}.
+
+\subsection{Déroulement d'un pas}
+\label{sec:step}
+À chaque pas de durée $dt$, le jeu effectue ces opérations sur la balle, dans cet ordre:
+\begin{enumerate}
+  \item si elle touche une onde de choc, sa vitesse verticale est remplacée par une vitesse fixe vers le haut
+  \item collision avec le slime de gauche, puis avec celui de droite (section \ref{sec:game_slime})
+  \item chevauchement avec le slime de gauche, puis avec celui de droite (section \ref{sec:game_overlap})
+  \item collision avec le filet (section \ref{sec:game_net})
+  \item déplacement: $M$ devient $M + dt \, \vv v$
+  \item gravité: la vitesse verticale augmente de $g \, dt$ vers le bas
+  \item rebond sur les murs, le plafond et le sol (section \ref{sec:game_walls})
+\end{enumerate}
+Chaque opération utilise la vitesse calculée par la précédente.
+
+Les collisions avec les slimes et le filet ne changent que la vitesse, avant le déplacement.
+La nouvelle vitesse est donc appliquée dès le début du pas, et non à l'instant de la collision:
+la balle change de direction un peu avant le contact.
+
+\subsection{Ralentissement de la balle}
+\label{sec:slowdown}
+Le jeu calcule un rebond parfaitement élastique ($k = 1$), puis multiplie tout ou partie de la vitesse de la balle
+par un facteur constant.
+On note $e_b$ l'élasticité de la balle et $e_s$ celle d'un slime, avec $0 < e_b, e_s \leq 1$.
+\begin{center}
+  \begin{tabular}{l l l}
+    Rebond sur & Vitesse réduite & Facteur \\
+    \hline
+    un slime & les deux composantes & $e_b e_s$ \\
+    un mur & composante horizontale & $e_b$ \\
+    le sol & composante verticale & $e_b$ \\
+    le plafond & aucune & $1$ \\
+    le filet & aucune & $1$
+  \end{tabular}
+\end{center}
+Sur un mur ou le sol, $e_b$ joue le rôle du facteur de restitution $k$.
+Sur un slime, ce n'est pas le cas: le jeu réduit toute la vitesse de la balle,
+et pas seulement la composante normale de la vitesse relative.
+
+\subsection{Balle et slime}
+\label{sec:game_slime}
+Le temps de collision $t$ est celui de la section \ref{sec:half_disc}, mais le jeu ne vérifie pas
+que le contact a lieu sur la partie supérieure: le slime est traité comme un disque complet.
+Une balle située sous un slime en l'air peut donc rebondir sur sa moitié inférieure, invisible.
+
+Ce temps ne sert qu'à calculer la normale $\vv n$ de l'équation \eqref{eq:half_disc_normal}.
+La nouvelle vitesse de la balle, ralentissement compris, est:
+\[
+  \vv w = e_b e_s \left( \vv v - 2 \left((\vv v - \vv v') \cdot \vv n \right) \vv n \right)
+\]
+
+\subsection{Balle et slime qui se chevauchent}
+\label{sec:game_overlap}
+Si la balle et le slime se chevauchent déjà au début du pas ($CM < R + R'$),
+la balle garde la norme de sa vitesse, mais elle est renvoyée dans la direction opposée au centre du slime:
+\[
+  \vv w = \lVert \vv v \rVert \, \frac{\vv{CM}}{CM}
+\]
+où $\vv v$ est la vitesse obtenue après les collisions avec les slimes.
+
+Dans ce cas, le rebond de la section \ref{sec:game_slime} a déjà eu lieu, avec $t = 0$, même si la balle s'éloignait du slime:
+la vitesse de la balle a donc déjà été modifiée et ralentie, et seule sa norme est conservée.
+La seule exception est une balle qui a la même vitesse que le slime: aucune collision n'est détectée,
+et seul le chevauchement est traité.
+
+\subsection{Balle et filet}
+\label{sec:game_net}
+Le jeu teste les mêmes collisions que la section \ref{sec:rectangle}, mais uniquement leur existence:
+il ne calcule pas leur temps. Il ne cherche donc pas la première à avoir lieu,
+mais retient la première trouvée dans cet ordre:
+\begin{enumerate}
+  \item les arêtes: $[AB]$, $[BC]$, $[CD]$ puis $[DA]$
+  \item les sommets: $A$, $B$, $C$ puis $D$
+\end{enumerate}
+Une balle immobile n'est jamais en collision avec un sommet.
+
+Le rebond ne fait que changer le signe des coordonnées de la vitesse:
+\begin{itemize}
+  \item Sur une arête, la coordonnée normale à l'arête est orientée vers l'extérieur du filet.
+        C'est le rebond parfaitement élastique de la section \ref{sec:rectangle} si la balle se rapproche de l'arête.
+        Si elle s'en éloigne déjà, sa vitesse ne change pas.
+  \item Sur un sommet, les deux coordonnées sont orientées vers l'extérieur du filet,
+        comme pour un rebond sur les deux arêtes adjacentes.
+        Par exemple, sur le sommet $B$, la balle repart vers la droite et vers le haut,
+        quel que soit le point de contact.
+\end{itemize}
+
+\subsection{Balle et murs, plafond ou sol}
+\label{sec:game_walls}
+Ces rebonds sont traités après le déplacement. Si la balle dépasse un bord du terrain, elle est replacée contre ce bord,
+la composante de sa vitesse normale au bord change de signe,
+puis elle est ralentie comme indiqué dans la section \ref{sec:slowdown}.
+
+\subsection{Résumé des différences}
+\label{sec:differences}
+\begin{center}
+  \begin{tabular}{l l l}
+    & Physique & Jeu \\
+    \hline
+    Rebond: slime, filet & à l'instant du contact & dès le début du pas \\
+    Rebond: bords du terrain & à l'instant du contact & après le déplacement \\
+    Ralentissement: slime & vitesse normale & toute la vitesse \\
+    Forme d'un slime & demi-disque & disque complet \\
+    Chevauchement: slime & impossible & balle éloignée du slime \\
+    Plusieurs contacts: filet & le premier à avoir lieu & le premier trouvé \\
+    Rebond: sommet du filet & normale exacte & deux arêtes à la fois \\
+  \end{tabular}
+\end{center}
+
+
+\appendix
+\section{Centre de gravité du demi-disque}
+Cette annexe n'est pas utilisée par le jeu pour l'instant.
+Les slimes tournent parfois à l'écran, mais cette rotation n'a pas d'effet sur les collisions.
+Cette annexe sera utile si elle en a un jour.
+
+\begin{center}
+  \begin{tikzpicture}[scale=2.5]
+    \coordinate (C) at (0,0);
+    \coordinate (G) at (0, 0.42); % 4*R'/3pi, see below for computation
+
+    \draw (1, 0) arc (0:180:1);
+    \draw [dashed] (C) -- (0.71, 0.71) node[midway,right] {$R'$};
+    \draw (-1, 0) -- (1, 0);
+
+    \draw (C) node[below] {$C$} node {$\bullet$};
+    \draw (G) node[left] {$G$} node {$\bullet$};
+  \end{tikzpicture}
+\end{center}
+
+Commençons par localiser $G$. Supposons que $C$ soit l'origine du repère
+et que l'axe $(Oy)$ soit orienté vers le haut. Soit $H$ l'ensemble des points du demi-disque.
 Alors:
 \[
   \int_{M\in H} \vv{GM} \, dM = \vv 0.
@@ -277,7 +462,7 @@ Soient $(x_G, y_G)$ les coordonnées de $G$. Cela revient à écrire:
 \]
 Soit en passant en coordonnées polaires:
 \begin{gather*}
-  \int_{r=0}^{r=R}
+  \int_{r=0}^{r=R'}
   r
   \int_{\theta=0}^{\theta=\pi}
    \left(
@@ -287,7 +472,7 @@ Soit en passant en coordonnées polaires:
      \end{array}
    \right) \, d\theta dr = \vv 0 \\
 %
-  \int_{r=0}^{r=R}
+  \int_{r=0}^{r=R'}
   r
    \left[
      \begin{array}{c}
@@ -296,7 +481,7 @@ Soit en passant en coordonnées polaires:
      \end{array}
    \right]_{\theta=0}^{\theta=\pi} \, dr = \vv 0 \\
 %
-  \int_{r=0}^{r=R}
+  \int_{r=0}^{r=R'}
   r
   \left(
     \begin{array}{c}
@@ -310,59 +495,23 @@ Soit en passant en coordonnées polaires:
       - x_G\pi\frac{r^2}{2} \\
       \frac{2r^3}{3} - y_G\pi\frac{r^2}{2}
     \end{array}
-  \right]_{r=0}^{r=R} = \vv 0 \\
+  \right]_{r=0}^{r=R'} = \vv 0 \\
 %
   \left(
     \begin{array}{c}
-      - x_G\pi\frac{R^2}{2} \\
-      \frac{2R^3}{3} - y_G\pi\frac{R^2}{2}
+      - x_G\pi\frac{R'^2}{2} \\
+      \frac{2R'^3}{3} - y_G\pi\frac{R'^2}{2}
     \end{array}
-  \right) = \vv 0 \\
+  \right) = \vv 0
 \end{gather*}
 Soit finalement:
 \[
   \left\{
     \begin{array}{r c l}
       x_G &=& 0 \\
-      y_G &=& \frac{4R}{3\pi} \approx 0.42 R
+      y_G &=& \frac{4R'}{3\pi} \approx 0.42 R'
     \end{array}
   \right.
 \]
-
-\subsubsection{Collision sur la partie supérieure}
-Intéressons-nous aux collisions possibles,
-en supposant que seule la partie supérieure du demi-disque puisse entrer en collision.
-
-On est ramené à une collision entre deux disques, respectivement de centre $M$ et de rayon $R$,
-et de centre $C$ et de rayon $R'$.
-
-Soit $M_t = M + t\vv v$ (resp. $M_t' = M' + t\vv v'$) la position de $M$
-(resp. de $M'$) à l'instant $t$. Soit $r = \min(R,R')$. La collision a lieu à l'instant $t$ ssi:
-\begin{gather*}
-  M_tM_t' \leq r \\
-  \left( \vv{M_t M_t'} \right)^2 \leq r^2 \\
-  \left( M' + t\vv v' - M - t \vv v \right)^2 \leq r^2 \\
-  \left( \vv{MM'} + t(\vv v' - \vv v) \right)^2 \leq r^2 \\
-  {MM'}^2 + 2t(\vv v' - \vv v)\cdot \vv{MM'} + t^2 (\vv v' - \vv v)^2 \leq r^2 \\
-  t^2 (\vv v' - \vv v)^2 + 2t(\vv v' - \vv v)\cdot \vv{MM'} + {MM'}^2 - r^2 \leq 0 \\
-\end{gather*}
-On retrouve un trinôme du second degré de coefficient positif.
-
-Supposons le coefficient dominant nul, soit $\vv v' = \vv v$. L'inéquation se simplifie en:
-\[
-  MM' \leq r
-\]
-Physiquement, cela correspond au fait que les deux disques ont exactement le même mouvement,
-et ne peuvent donc s'intersecter que s'ils sont déjà en cours d'intersection.
-
-On suppose le coefficient dominant strictement positif. On note $t_{\text{min}}$
-(resp. $t_{\text{max}}$) la plus petite (resp. la plus grande) des racines (éventuellement égales);
-si elles existent.
-Le temps d'intersection est la plus petite des ces valeurs possibles dans l'intervalle $[0,dt]$,
-soit:
-\begin{itemize}
-  \item Aucune si le trinôme n'a pas de solution, ou si $t_\text{min} > dt$ ou $t_\text{max} < 0$
-  \item $\max(0, t_\text{min})$ sinon.
-\end{itemize}
 
 \end{document}
