@@ -1,12 +1,8 @@
 #include "tools/input.h"
 
-Input::Input() : keyDowns(), touchDowns(), touchPlaces() {
+Input::Input() : keyDowns(), m_fingers() {
   for (unsigned int i = 0; i < sf::Keyboard::KeyCount; i++) {
     keyDowns[static_cast<sf::Keyboard::Key>(i)] = false;
-  }
-
-  for (size_t i = 0; i < CG::NB_MAX_FINGERS; ++i) {
-    touchDowns[i] = false;
   }
 }
 
@@ -17,25 +13,16 @@ void Input::process(const sf::Event &e) {
   } else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>()) {
     keyDowns[keyReleased->code] = false;
   } else if (const auto *touchBegan = e.getIf<sf::Event::TouchBegan>()) {
-    touchPlaces[touchBegan->finger] =
+    m_fingers[touchBegan->finger] =
         static_cast<sf::Vector2f>(touchBegan->position);
-    touchDowns[touchBegan->finger] = true;
   } else if (const auto *touchEnded = e.getIf<sf::Event::TouchEnded>()) {
-    touchDowns[touchEnded->finger] = false;
+    m_fingers[touchEnded->finger].reset();
   } else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>()) {
-    touchPlaces[touchMoved->finger] =
-        static_cast<sf::Vector2f>(touchMoved->position);
+    if (auto &finger = m_fingers[touchMoved->finger])
+      finger = static_cast<sf::Vector2f>(touchMoved->position);
   }
 }
 
 bool Input::isKeyDown(sf::Keyboard::Key i) const { return keyDowns.at(i); }
 
-std::vector<sf::Vector2f> Input::whereAreTouch() const {
-  size_t i;
-  std::vector<sf::Vector2f> touches;
-  touches.reserve(3);
-  for (i = 0; i < CG::NB_MAX_FINGERS; ++i)
-    if (touchDowns[i])
-      touches.push_back(touchPlaces[i]);
-  return touches;
-}
+const Input::Fingers &Input::getFingers() const { return m_fingers; }

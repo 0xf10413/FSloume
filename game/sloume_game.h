@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <array>
 
+#include "config.h"
 #include "render/particlegenerator.h"
 #include "render/world_renderer.h"
 #include "sim/world.h"
@@ -34,7 +35,7 @@ private:
   Counter m_lScore, m_rScore;
 
   std::unique_ptr<sf::Text> m_pointEndText;
-  std::array<TouchTarget, 10> m_touchTargets;
+  std::array<TouchTarget, CG::NB_MAX_FINGERS> m_touchTargets;
 
   ParticleGenerator m_pgenerator;
   ParticleGenerator m_leftDust, m_rightDust;

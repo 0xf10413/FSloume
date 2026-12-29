@@ -2,7 +2,6 @@
 #include "config.h"
 #include "render/colors.h"
 #include "tools/controls.h"
-#include <cassert>
 
 SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
@@ -216,12 +215,13 @@ int SloumeGame::mainLoop() {
     }
 
     /* Place the touch targets */
-    const std::vector<sf::Vector2f> touches = m_input.whereAreTouch();
-    assert(touches.size() <= m_touchTargets.size());
-    for (size_t i = 0; i < touches.size(); ++i)
-      m_touchTargets[i].setPosition(touches[i].x, touches[i].y);
-    for (size_t i = touches.size(); i < m_touchTargets.size(); ++i)
-      m_touchTargets[i].hide();
+    const Input::Fingers &fingers = m_input.getFingers();
+    for (size_t i = 0; i < fingers.size(); ++i) {
+      if (fingers[i])
+        m_touchTargets[i].setPosition(fingers[i]->x, fingers[i]->y);
+      else
+        m_touchTargets[i].hide();
+    }
 
     // Rendering
     clear();

@@ -2,13 +2,18 @@
 
 #include "config.h"
 #include <SFML/Graphics.hpp>
+#include <array>
 #include <map>
+#include <optional>
 
 class Input {
+public:
+  /// Where each finger touches the screen, if it does
+  using Fingers = std::array<std::optional<sf::Vector2f>, CG::NB_MAX_FINGERS>;
+
 private:
   std::map<sf::Keyboard::Key, bool> keyDowns;
-  bool touchDowns[CG::NB_MAX_FINGERS];
-  sf::Vector2f touchPlaces[CG::NB_MAX_FINGERS];
+  Fingers m_fingers;
 
 public:
   Input();
@@ -16,5 +21,5 @@ public:
   void process(const sf::Event &e);
 
   bool isKeyDown(sf::Keyboard::Key i) const;
-  std::vector<sf::Vector2f> whereAreTouch() const;
+  const Fingers &getFingers() const;
 };

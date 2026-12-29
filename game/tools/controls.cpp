@@ -20,23 +20,24 @@ namespace {
 
 [[maybe_unused]] Command readTouch(const Input &input, sf::Vector2f slime) {
   Command command;
-  const std::vector<sf::Vector2f> touches = input.whereAreTouch();
-  for (const auto &v : touches) {
-    if (std::abs(v.x - slime.x) < 2.) // avoids jitter
+  const Input::Fingers &fingers = input.getFingers();
+  for (const auto &finger : fingers) {
+    if (!finger || std::abs(finger->x - slime.x) < CG::TOUCH_DEAD_ZONE)
       continue;
-    if (v.y * 2 <= CG::HEIGHT)
+    if (finger->y * 2 <= CG::HEIGHT)
       command.up = true;
-    else if (v.x != CG::WIDTH / 2) {
+    else if (finger->x != CG::WIDTH / 2) {
       // The last finger wins
-      command.left = v.x < CG::WIDTH / 2;
+      command.left = finger->x < CG::WIDTH / 2;
       command.right = !command.left;
     }
   }
 
   /* If no jump was requested, check whether a fast landing is */
   if (!command.up)
-    for (const auto &v : touches)
-      if (std::abs(v.x - slime.x) <= CG::SLIME_WIDTH / 2 && v.y >= slime.y)
+    for (const auto &finger : fingers)
+      if (finger && std::abs(finger->x - slime.x) <= CG::SLIME_WIDTH / 2 &&
+          finger->y >= slime.y)
         return {.down = true};
   return command;
 }
