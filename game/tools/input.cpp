@@ -7,19 +7,21 @@ Input::Input() : keyDowns(), m_fingers() {
 }
 
 void Input::process(const sf::Event &e) {
-  // TODO: ignore fingers > nb_max_finger
   if (const auto *keyPressed = e.getIf<sf::Event::KeyPressed>()) {
     keyDowns[keyPressed->code] = true;
   } else if (const auto *keyReleased = e.getIf<sf::Event::KeyReleased>()) {
     keyDowns[keyReleased->code] = false;
   } else if (const auto *touchBegan = e.getIf<sf::Event::TouchBegan>()) {
-    m_fingers[touchBegan->finger] =
-        static_cast<sf::Vector2f>(touchBegan->position);
+    if (touchBegan->finger < m_fingers.size())
+      m_fingers[touchBegan->finger] =
+          static_cast<sf::Vector2f>(touchBegan->position);
   } else if (const auto *touchEnded = e.getIf<sf::Event::TouchEnded>()) {
-    m_fingers[touchEnded->finger].reset();
+    if (touchEnded->finger < m_fingers.size())
+      m_fingers[touchEnded->finger].reset();
   } else if (const auto *touchMoved = e.getIf<sf::Event::TouchMoved>()) {
-    if (auto &finger = m_fingers[touchMoved->finger])
-      finger = static_cast<sf::Vector2f>(touchMoved->position);
+    if (touchMoved->finger < m_fingers.size() && m_fingers[touchMoved->finger])
+      m_fingers[touchMoved->finger] =
+          static_cast<sf::Vector2f>(touchMoved->position);
   }
 }
 

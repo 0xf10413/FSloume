@@ -82,3 +82,15 @@ TEST_CASE("A player can use the keyboard and the fingers together", "[touch]") {
   CHECK(same(readCommand(input, true, slime()), {.left = true, .up = true}));
   CHECK(same(readCommand(input, false, slime()), {})); // Only the left player
 }
+
+TEST_CASE("Fingers over the maximum are ignored", "[touch]") {
+  Config::init();
+  Input input;
+  const unsigned int tooMany = CG::NB_MAX_FINGERS;
+  input.process(sf::Event::TouchBegan{0, top()});
+  input.process(sf::Event::TouchBegan{tooMany, bottomLeft()});
+  input.process(sf::Event::TouchMoved{tooMany, bottomRight()});
+  CHECK(same(readCommand(input, true, slime()), {.up = true}));
+  input.process(sf::Event::TouchEnded{tooMany, bottomRight()});
+  CHECK(same(readCommand(input, true, slime()), {.up = true}));
+}
