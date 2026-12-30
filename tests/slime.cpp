@@ -56,3 +56,42 @@ TEST_CASE("A ground pound ends with a dive at a constant speed", "[slime]") {
   CHECK(slime.getOnGround());
   CHECK(speed == CG::SLIME_GROUND_POUND_SPEED);
 }
+
+TEST_CASE("An AI does not cancel its ground pound", "[slime]") {
+  Config::init();
+  Slime slime = slimeOnGround();
+  Ball ball; // too far to make the AI jump
+  ball.setX(CG::WIDTH);
+  ball.setY(0);
+  const Shockwave shockwave(false); // not started
+  const sf::Vector2f farDanger(CG::WIDTH / 2, CG::HEIGHT);
+  AI ai(AI::HARD);
+
+  // Double jump, then down and up
+  for (int i = 0; i < 41; ++i) {
+    slime.prepareMove({.up = i != 40, .down = i == 40});
+    slime.move(dt);
+  }
+  slime.prepareMove({.up = true});
+  REQUIRE(slime.getSpeed().y < 0); // the hop
+  const float startY = slime.getPosition().y;
+
+  // The ball is now about to fall far from the slime
+  bool hasDived = false;
+  for (int i = 0; i < 180 && !slime.getOnGround(); ++i) {
+    const float speedY = slime.getSpeed().y;
+    ai.interact(slime, ball, farDanger, shockwave);
+    if (slime.getSpeed().y == CG::SLIME_GROUND_POUND_SPEED)
+      hasDived = true;
+    else
+      CHECK(slime.getSpeed().y == speedY);
+    // Like a player, it can only move left or right during the hop
+    if (slime.getPosition().y < startY)
+      CHECK(slime.getSpeed().x > 0);
+    else
+      CHECK(slime.getSpeed().x == 0);
+    slime.move(dt);
+  }
+  CHECK(hasDived);
+  CHECK(slime.fetchShockwave());
+}

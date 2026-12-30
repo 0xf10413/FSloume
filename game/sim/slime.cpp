@@ -28,12 +28,12 @@ bool Slime::fastLanding() {
   switch (m_movingv_status) {
   case MovingVStatus::STOPPED:
   case MovingVStatus::PUSHED_BACK:
+  case MovingVStatus::GROUND_POUND:
     return false;
   case MovingVStatus::JUMPING:
   case MovingVStatus::DOUBLE_JUMPING:
     m_movingv_status = MovingVStatus::FAST_LANDING;
     break;
-  case MovingVStatus::GROUND_POUND:
   case MovingVStatus::FAST_LANDING:
     break;
   }

@@ -90,5 +90,6 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     }
   }
 
-  s.updateGroundPound();
+  if (s.updateGroundPound())
+    s.m_vx = 0;
 }
