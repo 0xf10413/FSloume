@@ -336,6 +336,7 @@ target_link_libraries(
 # tests above cannot depend on the graphics.
 add_executable(
     sloume-game-tests
+    tests/resource_stream.cpp
     tests/touch.cpp
 )
 target_compile_options(

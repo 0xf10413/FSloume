@@ -47,7 +47,7 @@ std::optional<std::size_t> ResourceStream::read(void *data, std::size_t size) {
 }
 
 std::optional<std::size_t> ResourceStream::seek(std::size_t position) {
-  return m_cur_byte = std::min(position, *m_total_size - 1);
+  return m_cur_byte = std::min(position, *m_total_size);
 }
 
 std::optional<std::size_t> ResourceStream::tell() { return m_cur_byte; }
