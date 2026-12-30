@@ -22,7 +22,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           # renovate: datasource=github-releases depName=astral-sh/uv
-          version: "0.13.13"
+          version: "0.14.0"
 
       # Pinned, as the output changes between major versions
       - name: Check format
@@ -55,7 +55,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           # renovate: datasource=github-releases depName=astral-sh/uv
-          version: "0.13.13"
+          version: "0.14.0"
 
       # SFML itself is fetched and built by CMake
       - name: Install SFML's dependencies
