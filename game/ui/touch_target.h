@@ -4,7 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include <optional>
 
-/* Shows where a finger touches the screen and what it commands, on Android */
+/* Shows where a finger touches the screen and what it commands */
 class TouchTarget {
 private:
   sf::Sprite m_ring, m_arrow;

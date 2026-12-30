@@ -73,3 +73,12 @@ TEST_CASE("A finger that leaves the screen gives no command", "[touch]") {
   CHECK(same(commands[0], {}));
   CHECK(same(commands[1], {.up = true}));
 }
+
+TEST_CASE("A player can use the keyboard and the fingers together", "[touch]") {
+  Config::init();
+  Input input;
+  input.process(sf::Event::KeyPressed{.code = sf::Keyboard::Key::A});
+  input.process(sf::Event::TouchBegan{0, top()});
+  CHECK(same(readCommand(input, true, slime()), {.left = true, .up = true}));
+  CHECK(same(readCommand(input, false, slime()), {})); // Only the left player
+}

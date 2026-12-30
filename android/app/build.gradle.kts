@@ -25,7 +25,7 @@ android {
 
         externalNativeBuild {
             cmake {
-                cppFlags += "-fexceptions -g -DF_CONFIG_ANDROID"
+                cppFlags += "-fexceptions -g"
             }
         }
     }

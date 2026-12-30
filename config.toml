@@ -2,7 +2,7 @@
 name = "nb_max_fingers"
 type = "size_t"
 value = "10"
-comment = "Maximum number of fingers used (android)"
+comment = "Maximum number of fingers used on a touchscreen"
 
 [[master]]
 name = "nb_max_clouds"

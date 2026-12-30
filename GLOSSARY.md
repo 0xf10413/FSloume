@@ -124,6 +124,6 @@ The _scenery_ has no effect on the simulation. It is made of:
 * the _clouds_, which may bring _rain_ or _snow_
 * the _particles_: short-lived sprites, such as the stars that burst out of a hit, or the _dust_ raised by a slime that lands from a ground pound.
 
-A _touch target_ shows where a finger touches the screen, on Android. It is made of:
+A _touch target_ shows where a finger touches the screen. It is made of:
 * a _touch target ring_ around the finger
 * a _touch target arrow_ above the ring, which tells the command given by the finger. There is none in the menus, or if the finger is ignored.

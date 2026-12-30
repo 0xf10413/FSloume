@@ -2,10 +2,9 @@
 #include "config.h"
 #include <cmath>
 
-// Each platform uses only one of these, but both are always compiled.
 namespace {
 
-[[maybe_unused]] Command readKeyboard(const Input &input, bool left_player) {
+Command readKeyboard(const Input &input, bool left_player) {
   using Key = sf::Keyboard::Key;
   if (left_player)
     return {.left = input.isKeyDown(Key::A),
@@ -16,17 +15,6 @@ namespace {
           .right = input.isKeyDown(Key::Right),
           .up = input.isKeyDown(Key::Up),
           .down = input.isKeyDown(Key::Down)};
-}
-
-[[maybe_unused]] Command readTouch(const Input &input, sf::Vector2f slime) {
-  Command command;
-  for (const Command &finger : readFingerCommands(input, slime)) {
-    command.left |= finger.left;
-    command.right |= finger.right;
-    command.up |= finger.up;
-    command.down |= finger.down;
-  }
-  return command;
 }
 
 } // namespace
@@ -67,11 +55,10 @@ FingerCommands readFingerCommands(const Input &input, sf::Vector2f slime) {
   return commands;
 }
 
-Command readCommand(const Input &input, bool left_player,
-                    [[maybe_unused]] sf::Vector2f slime) {
-#ifndef F_CONFIG_ANDROID
-  return readKeyboard(input, left_player);
-#else
-  return left_player ? readTouch(input, slime) : Command{};
-#endif
+Command readCommand(const Input &input, bool left_player, sf::Vector2f slime) {
+  Command command = readKeyboard(input, left_player);
+  if (left_player)
+    for (const Command &finger : readFingerCommands(input, slime))
+      command |= finger;
+  return command;
 }

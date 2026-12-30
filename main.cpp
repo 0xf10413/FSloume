@@ -3,7 +3,7 @@
 
 int main() {
   // Must be called first, otherwise the config constants are not initialized
-#ifdef F_CONFIG_ANDROID
+#ifdef __ANDROID__
   const sf::Vector2u screen = sf::VideoMode::getDesktopMode().size;
   Config::init(screen.x, screen.y);
 #else

@@ -35,7 +35,7 @@ SloumeGame::SloumeGame()
 
   sf::Color button_color = sf::Color::Green;
   button_color.a = 127;
-#ifndef F_CONFIG_ANDROID
+#ifndef __ANDROID__
   m_main_menu->addButton("Two players", button_color, margins, paddings);
 #endif
   m_main_menu->addButton("One player", button_color, margins, paddings);
@@ -91,8 +91,8 @@ void SloumeGame::startPoint() {
 
 void SloumeGame::updateTouchTargets() {
   FingerCommands commands{};
-  if (!m_paused &&
-      (m_game_mode == GameMode::ONE_PLAYER || m_game_mode == GameMode::TEST))
+  if (!m_paused && m_game_mode != GameMode::TITLE &&
+      m_game_mode != GameMode::DEMO)
     commands =
         readFingerCommands(m_input, m_world.getLeftSlime().getPosition());
 
