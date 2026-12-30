@@ -126,7 +126,8 @@ The _scenery_ has no effect on the simulation. It is made of:
 
 An _effect_ is what the rendering adds to a slime or to the ball to show how it moves. Collisions still use the regular shapes.
 * _Wind lines_: white streaks behind a slime that dashes or dives.
-* _Stretched_: longer in the direction of the movement, and thinner across it. It shows speed.
+* _Air ring_: a white ring that spreads where a slime pushes off for a double jump.
+* _Stretched_: longer in the direction of the movement, and thinner across it. It shows speed, or the start of a double jump.
 * _Squashed_: flattened against what was just hit, and wider across. It shows an impact: the landing of a dive, or a bounce of the ball.
 
 A _touch target_ shows where a finger touches the screen. It is made of:

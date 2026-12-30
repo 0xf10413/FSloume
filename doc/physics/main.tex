@@ -586,7 +586,7 @@ like a sphere that keeps its volume.
 
 \subsection{Squashed and stretched slimes}
 In the same way, only the rendering deforms the slimes.
-A slime leans forward when it dashes, is stretched when it dives, and is squashed when it lands from a dive.
+A slime leans forward when it dashes, is stretched when it dives or starts a double jump, and is squashed when it lands from a dive.
 
 \begin{center}
   \begin{tikzpicture}[scale=1.8]
@@ -631,7 +631,7 @@ With $d$ the maximum deformation of a slime, $h$ and $\ell$ go toward these valu
               & $h_\infty$        & $\ell_\infty$ \\
     \hline
     dash      & $1 - d / 2$       & $\pm d$, forward \\
-    dive      & $1 + d$           & $0$ \\
+    dive, or start of a double jump & $1 + d$           & $0$ \\
     otherwise & $1$               & $0$
   \end{tabular}
 \end{center}

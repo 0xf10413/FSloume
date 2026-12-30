@@ -4,8 +4,9 @@
 #include <cmath>
 
 SlimeEffect::SlimeEffect()
-    : m_position(), m_diving(false), m_height(1), m_lean(0), m_windLines(),
-      m_distance(0), m_mt(std::random_device()()) {}
+    : m_position(), m_diving(false), m_doubleJumping(false), m_height(1),
+      m_lean(0), m_windLines(), m_distance(0), m_ringPosition(),
+      m_ringLifetime(0), m_mt(std::random_device()()) {}
 
 void SlimeEffect::animate(const Slime &slime, float dt) {
   const sf::Vector2f speed = slime.getSpeed();
@@ -18,11 +19,20 @@ void SlimeEffect::animate(const Slime &slime, float dt) {
   const bool dashing =
       !diving && std::abs(speed.x) > CG::SLIME_HORIZONTAL_SPEED && moved.x != 0;
 
-  /* Stretched vertically by a dive, and forward by a dash */
+  /* Air ring, where the slime pushes off for a double jump */
+  m_ringLifetime -= dt;
+  if (slime.isDoubleJumping() && !m_doubleJumping) {
+    m_ringPosition = m_position - moved;
+    m_ringLifetime = CG::AIR_RING_DURATION;
+  }
+  m_doubleJumping = slime.isDoubleJumping();
+
+  /* Stretched vertically by a dive or by the start of a double jump, and
+   * forward by a dash */
   float height = 1, lean = 0;
-  if (diving)
+  if (diving || m_ringLifetime > CG::AIR_RING_DURATION * 2 / 3)
     height += CG::SLIME_MAX_DEFORMATION;
-  if (dashing) {
+  else if (dashing) {
     height -= CG::SLIME_MAX_DEFORMATION / 2;
     lean = std::copysign(CG::SLIME_MAX_DEFORMATION, speed.x);
   }
@@ -78,7 +88,7 @@ void SlimeEffect::addWindLine(sf::Vector2f position, sf::Vector2f forward) {
 
 void SlimeEffect::draw(sf::RenderTarget &target,
                        sf::RenderStates states) const {
-  // Wind lines shrink and fade
+  /* Wind lines shrink and fade */
   for (const WindLine &line : m_windLines) {
     const float ratio = line.lifetime / CG::WIND_LINE_DURATION;
     const sf::Color color(255, 255, 255, 255 * ratio);
@@ -89,6 +99,27 @@ void SlimeEffect::draw(sf::RenderTarget &target,
                                            {end + line.endSide, color}}};
     target.draw(strip.data(), strip.size(), sf::PrimitiveType::TriangleStrip,
                 states);
+  }
+
+  /* The air ring widens, goes down, gets thinner and fades */
+  if (m_ringLifetime > 0) {
+    const float ratio = m_ringLifetime / CG::AIR_RING_DURATION;
+    const float growth = 1 - ratio * ratio;
+    const float radius = CG::AIR_RING_RADIUS * (1 + 2 * growth) / 3;
+    const float thickness = CG::AIR_RING_RADIUS * ratio / 15;
+    const sf::Vector2f center =
+        m_ringPosition + sf::Vector2f(0, CG::AIR_RING_RADIUS * growth / 7);
+    const sf::Color color(255, 255, 255, 255 * ratio);
+
+    sf::VertexArray strip(sf::PrimitiveType::TriangleStrip);
+    for (int angle = 0; angle <= 360; angle += 9) {
+      const sf::Vector2f side(1, sf::degrees(angle));
+      const sf::Vector2f edge =
+          center + side.componentWiseMul({radius, radius / 5});
+      strip.append({edge - side * (thickness / 2), color});
+      strip.append({edge + side * (thickness / 2), color});
+    }
+    target.draw(strip, states);
   }
 }
 

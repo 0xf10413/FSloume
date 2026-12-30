@@ -59,6 +59,7 @@ public:
 
   bool fetchShockwave(); // Fetch the shockwave if it is ready
   bool isPushedBack();   // Are we being pushed back by a shockwave?
+  bool isDoubleJumping() const;
 
   /* Position of the middle of the flat side */
   void setX(float nx);

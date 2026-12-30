@@ -313,6 +313,18 @@ type = "float"
 value = ".3f"
 comment = "Time for a wind line to disappear (s)"
 
+[[depends]]
+name = "air_ring_radius"
+type = "float"
+value = "width/10.5"
+comment = "Radius of an air ring when it disappears (px)"
+
+[[depends]]
+name = "air_ring_duration"
+type = "float"
+value = ".36f"
+comment = "Time for an air ring to disappear (s)"
+
 
 ## Ball effect ##
 [[depends]]

@@ -225,6 +225,10 @@ bool Slime::isPushedBack() {
          m_movingh_status[1] == MovingHStatus::PUSHED_BACK;
 }
 
+bool Slime::isDoubleJumping() const {
+  return m_movingv_status == MovingVStatus::DOUBLE_JUMPING;
+}
+
 bool Slime::doubleJump() {
   if (m_moving_timer[2] > CG::SLIME_DOUBLE_JUMP_TIME &&
       m_movingv_status == MovingVStatus::JUMPING) {
