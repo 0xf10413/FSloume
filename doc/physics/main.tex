@@ -368,13 +368,14 @@ The new speed of the disc is given by equation \eqref{eq:bounce}:
 \label{sec:simulation}
 The ball is a disc, the net a fixed rectangle, and the slimes are moving half-discs.
 The notations are those of section \ref{sec:physics}.
+The origin is the top left corner of the court, the $x$ axis points to the right and the $y$ axis points down.
 
 \subsection{Order of a step}
 \label{sec:step}
 At each step of duration $dt$, the simulation applies these operations to the ball, in this order:
 \begin{enumerate}
-  \item if it touches a shockwave, its vertical speed is replaced by a fixed upward speed
-        (except in predicted steps)
+  \item if it touches a shockwave, its vertical speed is replaced by a fixed upward speed,
+        except in predicted steps (section \ref{sec:ball_shockwave})
   \item hit on the left slime, then on the right one (section \ref{sec:hits})
   \item overlap with the left slime, then with the right one (section \ref{sec:overlap})
   \item collision with the net (section \ref{sec:net})
@@ -387,6 +388,43 @@ Each operation uses the speed computed by the previous one.
 Bounces on the net and hits only change the speed, before the displacement.
 The new speed is therefore applied from the start of the step, and not from the time of the collision:
 the ball changes direction slightly before the contact.
+
+\subsection{Shockwave}
+\label{sec:shockwave}
+When a slime lands from a ground pound, its shockwave starts at its position, and runs along the ground.
+Let $x_s$ be the horizontal position of the middle of the shockwave, $v_s$ its speed towards the opponent of this slime,
+and $a_s$ its constant acceleration.
+At the start, $v_s$ is the speed at which a slime moves, without a dash.
+
+At each step, after the displacement of the ball, the speed of the shockwave is updated first, then its position:
+\begin{gather*}
+  v_s \leftarrow v_s + a_s \, dt \\
+  x_s \leftarrow x_s \pm v_s \, dt
+\end{gather*}
+The sign is $+$ for the left shockwave, which goes to the right, and $-$ for the right one.
+
+In predicted steps, shockwaves do not move, and touch neither the ball nor the slimes.
+
+\subsection{Ball and shockwave}
+\label{sec:ball_shockwave}
+A shockwave is not a body that the ball bounces on: section \ref{sec:physics} does not apply.
+When a shockwave touches the ball, the simulation simply replaces the vertical speed of the ball.
+
+Let $M(x, y)$ be the position of the ball and $R$ its radius.
+Let $\ell$ be the width of the shockwave and $h$ its height.
+The shockwave touches the ball if both conditions are met:
+\begin{gather*}
+  \lvert x - x_s \rvert < \frac{\ell}{2} + R \\
+  \text{height} - y < h
+\end{gather*}
+The radius of the ball only counts horizontally: vertically, its centre must be lower than the top of the shockwave.
+Only the positions at the start of the step are tested, and the time of the contact is not computed.
+
+The new speed of the ball is $(v_x, -3 v_j)$, where $v_j$ is the speed at which a slime jumps.
+The horizontal speed does not change, and the previous vertical speed has no effect.
+
+A slime touched by the shockwave of its opponent is pushed back during the same operation, before the hits.
+A hit in the same step therefore uses the new speed of the slime.
 
 \subsection{Slowing of the ball}
 \label{sec:slowdown}
@@ -462,7 +500,6 @@ The bounce only changes the sign of the components of the speed:
 The borders of the court are four fixed lines, as in section \ref{sec:line}, but the simulation does not compute
 the collision time. It lets the ball go past the border, then corrects its position and its speed.
 
-The origin is the top left corner of the court, the $x$ axis points to the right and the $y$ axis points down.
 Let $M(x, y)$ be the position of the ball after the displacement, and $(v_x, v_y)$ its speed after gravity.
 The simulation applies these corrections:
 \begin{center}
@@ -499,6 +536,7 @@ When the ball touches the ground, the point also ends, unless it is endless.
     Overlap with a slime & impossible & ball sent away \\
     Several contacts: net & the earliest & the first one found \\
     Corner of the net & exact normal & both edges at once \\
+    Ball touched by a shockwave & not covered & vertical speed replaced \\
   \end{tabular}
 \end{center}
 
