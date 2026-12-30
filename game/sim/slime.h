@@ -39,12 +39,12 @@ private:
 
   bool jump();
   bool doubleJump();
-  bool dive();
+  bool fastLanding();
   bool groundPound();
   bool canGroundPound(bool tolerant);
-  // Rotates the slime during a ground pound, then makes it dive. Returns true
-  // if the ground pound prevents the slime from moving left or right.
-  bool spin();
+  // Goes on with the ground pound, if there is one: the slime hops, spins, then
+  // dives. Returns true if this prevents it from moving left or right.
+  bool updateGroundPound();
 
 public:
   /**

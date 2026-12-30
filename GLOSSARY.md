@@ -89,7 +89,7 @@ A _dive_ is a sudden fall to the ground, much faster than with gravity alone. It
 
 A _fast landing_ cuts a jump or a double jump short, by going down: the slime dives.
 
-A _ground pound_ is the only attack. It is triggered by going up during a fast landing, provided that the slime is higher than the top of the net. In practice, this requires a double jump. The slime hops, spins, then dives. A shockwave starts when it lands.
+A _ground pound_ is the only attack. It is triggered by going up during a fast landing, provided that the slime is higher than the top of the net. In practice, this requires a double jump. The slime hops, spins, then dives, faster than in a fast landing. A shockwave starts when it lands.
 
 ## Shockwaves
 

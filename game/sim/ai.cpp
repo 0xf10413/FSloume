@@ -42,7 +42,7 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
       if (s.m_onGround && m_difficulty >= NORMAL)
         s.m_vx *= 2;
       else if (!dodge_shockwave && m_difficulty >= NORMAL)
-        s.dive();
+        s.fastLanding();
     }
   } else /* no danger right now */
   {
@@ -76,7 +76,7 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
       case Slime::MovingVStatus::DOUBLE_JUMPING:
         s.m_groundPoundY = s.m_y;
         if (s.canGroundPound(true))
-          s.dive();
+          s.fastLanding();
         break;
       case Slime::MovingVStatus::FAST_LANDING:
         s.m_groundPoundY = s.m_y;
@@ -90,5 +90,5 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     }
   }
 
-  s.spin();
+  s.updateGroundPound();
 }

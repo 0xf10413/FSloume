@@ -236,6 +236,12 @@ value = "4*jump_max_height/jump_duration"
 comment = "Initial speed of a jumping slime"
 
 [[depends]]
+name = "slime_ground_pound_speed"
+type = "int"
+value = "6*slime_jump_speed"
+comment = "Speed of the dive that ends a ground pound (px/s)"
+
+[[depends]]
 name = "gravity"
 type = "float"
 value = "8*jump_max_height/jump_duration/jump_duration"

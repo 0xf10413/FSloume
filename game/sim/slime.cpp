@@ -24,8 +24,7 @@ bool Slime::canGroundPound(bool tolerant) {
   return m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND * .9;
 }
 
-/* Starts a fast landing, or the dive that ends a ground pound */
-bool Slime::dive() {
+bool Slime::fastLanding() {
   switch (m_movingv_status) {
   case MovingVStatus::STOPPED:
   case MovingVStatus::PUSHED_BACK:
@@ -39,8 +38,8 @@ bool Slime::dive() {
     break;
   }
 
-  m_vy = std::max(m_vy, 0.f);
-  m_vy += 2 * CG::SLIME_JUMP_SPEED;
+  // Not added to the speed: a dive may be requested again at each step
+  m_vy = std::max<float>(m_vy, 2 * CG::SLIME_JUMP_SPEED);
   return true;
 }
 
@@ -62,7 +61,7 @@ bool Slime::groundPound() {
   return true;
 }
 
-bool Slime::spin() {
+bool Slime::updateGroundPound() {
   if (m_movingv_status != MovingVStatus::GROUND_POUND)
     return false;
 
@@ -79,7 +78,7 @@ bool Slime::spin() {
     return true;
   }
   m_theta = sf::Angle::Zero;
-  dive();
+  m_vy = CG::SLIME_GROUND_POUND_SPEED;
   return true;
 }
 
@@ -157,7 +156,7 @@ void Slime::prepareMove(const Command &command) {
     case MovingVStatus::DOUBLE_JUMPING:
       m_movingv_status = MovingVStatus::FAST_LANDING;
       m_groundPoundY = m_y;
-      dive();
+      fastLanding();
       break;
     case MovingVStatus::PUSHED_BACK:
       break;
@@ -167,7 +166,7 @@ void Slime::prepareMove(const Command &command) {
       break;
     }
 
-  if (spin())
+  if (updateGroundPound())
     dirh = Direction::NONE;
 
   /* Animation when pushed back by a shockwave */
