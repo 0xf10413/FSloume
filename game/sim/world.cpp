@@ -165,18 +165,13 @@ void World::sendShockwave(Slime &slime, Shockwave &shockwave) {
 }
 
 void World::collideWithShockwaves() {
-  const auto touches = [](const Shockwave &shockwave, sf::Vector2f position,
-                          int half_width) {
-    const sf::Vector2f delta = shockwave.getPosition() - position;
-    return std::abs(delta.x) < CG::SHOCKWAVE_WIDTH / 2 + half_width &&
-           std::abs(delta.y) < CG::SHOCKWAVE_HEIGHT;
-  };
-
-  if (touches(m_leftShockwave, m_rightSlime.getPosition(), CG::SLIME_WIDTH / 2))
+  if (m_leftShockwave.touchesFlatSide(m_rightSlime.getPosition(),
+                                      CG::SLIME_WIDTH))
     m_rightSlime.pushBack();
-  if (touches(m_rightShockwave, m_leftSlime.getPosition(), CG::SLIME_WIDTH / 2))
+  if (m_rightShockwave.touchesFlatSide(m_leftSlime.getPosition(),
+                                       CG::SLIME_WIDTH))
     m_leftSlime.pushBack();
-  if (touches(m_leftShockwave, m_ball.getPosition(), CG::BALL_RADIUS) ||
-      touches(m_rightShockwave, m_ball.getPosition(), CG::BALL_RADIUS))
+  if (m_leftShockwave.touchesDisc(m_ball.getPosition(), CG::BALL_RADIUS) ||
+      m_rightShockwave.touchesDisc(m_ball.getPosition(), CG::BALL_RADIUS))
     m_ball.forceBounce();
 }

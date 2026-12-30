@@ -413,17 +413,18 @@ When a shockwave touches the ball, the simulation simply replaces the vertical s
 
 Let $M(x, y)$ be the position of the ball and $R$ its radius.
 Let $\ell$ be the width of the shockwave and $h$ its height.
-The shockwave touches the ball if both conditions are met:
-\begin{gather*}
-  \lvert x - x_s \rvert < \frac{\ell}{2} + R \\
-  \text{height} - y < h
-\end{gather*}
-The radius of the ball only counts horizontally: vertically, its centre must be lower than the top of the shockwave.
+The shockwave is the area under a curve that rises from its back to its front, exactly as it is drawn.
+At a distance $d$ from its back, with $0 \leq d \leq \ell$, its height is:
+\[ f(d) = h \left(\frac{d}{\ell}\right)^2 \]
+The shockwave touches the ball if one of its points is at a distance less than $R$ from $M$.
+The simulation looks for this point every pixel along the shockwave. For each $d$, the nearest point to $M$ is at the same height as $M$,
+or at the height $f(d)$ if $M$ is higher.
 Only the positions at the start of the step are tested, and the time of the contact is not computed.
 
 The new speed of the ball is $(v_x, -3 v_j)$, where $v_j$ is the speed at which a slime jumps.
 The horizontal speed does not change, and the previous vertical speed has no effect.
 
+The shockwave touches the opponent if the flat side of this slime is lower than the highest point of the shockwave under it.
 A slime touched by the shockwave of its opponent is pushed back during the same operation, before the hits.
 A hit in the same step therefore uses the new speed of the slime.
 

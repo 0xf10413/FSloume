@@ -314,6 +314,7 @@ add_executable(
     tests/all_tests.cpp
     tests/ball.cpp
     tests/replay.cpp
+    tests/shockwave.cpp
     tests/slime.cpp
     tests/utils/collideCircleWithPoint.cpp
     tests/utils/collideTwoCircles.cpp

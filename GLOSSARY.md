@@ -93,7 +93,7 @@ A _ground pound_ is the only attack. It is triggered by going up during a fast l
 
 ## Shockwaves
 
-A _shockwave_ runs along the ground, from the slime that _sent_ it toward its opponent, faster and faster. The net does not stop it.
+A _shockwave_ runs along the ground, from the slime that _sent_ it toward its opponent, faster and faster. The net does not stop it. It is the highest at the _front_, and gets lower towards the _back_.
 
 A shockwave is named after the slime that sent it: the _left shockwave_ is sent by the left slime, and threatens the right one. Each slime has at most one shockwave at a time: a new one replaces the previous one.
 

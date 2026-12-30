@@ -2,6 +2,7 @@
 #include "config.h"
 #include "rc.h"
 #include "render/colors.h"
+#include "sim/shockwave.h"
 #include <SFML/Graphics/Image.hpp>
 #include <algorithm>
 #include <cstdlib>
@@ -141,11 +142,8 @@ const sf::Texture &ResourceManager::getTexture(std::string_view name) {
                        alignLeft ? sf::Color::Cyan : sf::Color::Magenta);
     for (int i = 0; i < CG::SHOCKWAVE_WIDTH; ++i)
       for (int j = 0; j < CG::SHOCKWAVE_HEIGHT; ++j) {
-        float normx =
-            alignLeft ? (float)i / CG::SHOCKWAVE_WIDTH
-                      : (float)(CG::SHOCKWAVE_WIDTH - i) / CG::SHOCKWAVE_WIDTH;
-        float normy = (float)(CG::SHOCKWAVE_HEIGHT - j) / CG::SHOCKWAVE_HEIGHT;
-        if (normx * normx < normy)
+        const int distance = alignLeft ? i : CG::SHOCKWAVE_WIDTH - i;
+        if (Shockwave::getHeight(distance) < CG::SHOCKWAVE_HEIGHT - j)
           buffer.setPixel(sf::Vector2u(i, j), sf::Color(0, 0, 0, 0));
       }
   } else if (name == "net") {
