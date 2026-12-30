@@ -24,6 +24,8 @@ cmake --build --preset debug -j 8
 
 Replace `debug` with `release` for an optimised build. Each one has its own folder, so you can keep both.
 
+The debug build stops at the first memory error or undefined behaviour, and tells where it is (address and undefined behaviour sanitizers). When the game exits, it may also report memory leaks that come from the graphics drivers: run it with `ASAN_OPTIONS=detect_leaks=0` to hide them, or if a debugger complains.
+
 Tests are also built at the same time. Run them all, C++ and Python, via:
 ```bash
 ctest --preset debug

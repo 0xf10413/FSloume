@@ -4,7 +4,10 @@
     {
       "name": "debug",
       "binaryDir": "${sourceDir}/build/debug",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "FSLOUME_SANITIZERS": "ON"
+      }
     },
     {
       "name": "release",

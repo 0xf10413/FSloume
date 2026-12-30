@@ -74,6 +74,18 @@ FetchContent_Declare(Catch2
     SYSTEM)
 FetchContent_MakeAvailable(Catch2)
 
+################
+## Sanitizers ##
+################
+
+option(FSLOUME_SANITIZERS "Stop at the first memory error or undefined behaviour" OFF)
+
+# After SFML and Catch2, to leave them out
+if (FSLOUME_SANITIZERS)
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=undefined)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 ######################
 ## Config framework ##
 ######################
@@ -415,6 +427,23 @@ set_tests_properties(
     ENVIRONMENT "PYTHONPATH=$<TARGET_FILE_DIR:sloume_sim>"
 )
 
+# Python itself is not built with the sanitizers: load them before anything else
+# (GCC only).
+# It never frees some of its memory, so do not look for leaks.
+if (FSLOUME_SANITIZERS)
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} -print-file-name=libasan.so
+        OUTPUT_VARIABLE FSLOUME_LIBASAN
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+    set_property(
+        TEST python-module
+        APPEND PROPERTY
+        ENVIRONMENT "LD_PRELOAD=${FSLOUME_LIBASAN}" "ASAN_OPTIONS=detect_leaks=0"
+    )
+endif()
+
 endif()
 
 #########################
@@ -437,4 +466,4 @@ target_link_libraries(
 endif()
 
 # TODO: clang-format target?
-# TODO: valgrind/gcov/cgdb integration?
+# TODO: gcov integration?
