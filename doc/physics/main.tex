@@ -509,14 +509,14 @@ The simulation applies these corrections:
     \hline
     left wall & $x < R$ & $x = R$ & $-e_b v_x$ \\
     right wall & $x > \text{width} - R$ & $x = \text{width} - R$ & $-e_b v_x$ \\
-    ceiling & $y < R$ & $y = R$ & $-v_y$ \\
+    ceiling & $y < R$ & $y = R$ & $|v_y|$ \\
     ground & $y > \text{height} - R$ & $y = \text{height} - R$ & $-e_b v_y$
   \end{tabular}
 \end{center}
 The other component of the position and of the speed does not change.
 The new speed is that of section \ref{sec:line}, with $k = e_b$ on the walls and the ground, and $k = 1$ on the ceiling.
-There is one exception, as the simulation does not check the direction of the speed. If the ball reaches the ceiling
-at a speed lower than $g \, dt$, gravity has already turned it downwards, and the bounce sends it back upwards.
+On the ceiling, the absolute value matters if the ball arrives at a speed lower than $g \, dt$:
+gravity has already turned it downwards, and it must not be sent back upwards.
 
 The new position is different: the ball is put back against the border, whereas it should already be going away from it.
 It therefore loses the end of its displacement, during $dt - t$, in the direction normal to the border.

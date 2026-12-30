@@ -312,6 +312,7 @@ enable_testing()
 add_executable(
     sloume-tests
     tests/all_tests.cpp
+    tests/ball.cpp
     tests/replay.cpp
     tests/utils/collideCircleWithPoint.cpp
     tests/utils/collideTwoCircles.cpp

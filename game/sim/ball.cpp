@@ -1,6 +1,7 @@
 #include "sim/ball.h"
 #include "config.h"
 #include <algorithm>
+#include <cmath>
 
 void Ball::setX(float x) { m_x = x; }
 
@@ -31,7 +32,7 @@ void Ball::move(float dt) {
 
   if (m_y < (float)CG::BALL_RADIUS) {
     m_y = CG::BALL_RADIUS;
-    m_vy = -m_vy;
+    m_vy = std::abs(m_vy); // Gravity may have already turned it downwards
   }
 
   if (m_y > m_clamp.position.y + m_clamp.size.y -
