@@ -220,7 +220,7 @@ int SloumeGame::mainLoop() {
     }
 
     /* Wait before the next point */
-    if (m_state != World::State::PLAYING) {
+    if (m_state != World::State::PLAYING && !m_paused) {
       m_next_point_countdown -= sf::seconds(eps);
       if (m_next_point_countdown <= sf::Time::Zero)
         m_new_point = true;
@@ -259,7 +259,8 @@ int SloumeGame::mainLoop() {
     else {
       m_lScore.draw(renderTexture);
       m_rScore.draw(renderTexture);
-      if (m_state != World::State::PLAYING)
+      // Not under the pause menu, which is at the same place
+      if (m_state != World::State::PLAYING && !m_paused)
         renderTexture.draw(*m_pointEndText);
     }
 
