@@ -44,8 +44,7 @@ A _bot_ is a program outside of the game that plays through the Python module of
 A _command_ is what a player or a bot asks their slime to do at a given moment: any combination of _left_, _right_, _up_ and _down_. Opposite directions cancel each other.
 
 The _difficulty_ of an AI tells which moves it knows. Each level adds to the previous one:
-* _too easy_: moves left and right
-* _easy_: jumps, to reach the ball or to dodge a shockwave
+* _easy_: moves left and right, and jumps, to reach the ball or to dodge a shockwave
 * _normal_: double jumps, dashes and lands fast
 * _hard_: attacks with ground pounds.
 

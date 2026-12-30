@@ -51,6 +51,10 @@ private:
   // Where the ball is about to land, off-screen if it is not
   sf::Vector2f m_dangerPt;
 
+  // Which slime makes the first hit of the predicted path
+  enum class NextHit { NONE, LEFT, RIGHT };
+  NextHit m_nextHit;
+
   std::vector<Hit> m_hits;
   std::vector<GroundPoundLanding> m_groundPoundLandings;
 

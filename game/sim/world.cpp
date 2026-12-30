@@ -5,7 +5,8 @@
 
 World::World(const Settings &settings, Serve serve)
     : m_settings(settings), m_leftSlime(true), m_rightSlime(false),
-      m_leftShockwave(true), m_rightShockwave(false), m_dangerPt(-100, -100) {
+      m_leftShockwave(true), m_rightShockwave(false), m_dangerPt(-100, -100),
+      m_nextHit(NextHit::NONE) {
   const sf::Vector2f half(CG::WIDTH / 2 - CG::NET_WIDTH / 2, CG::HEIGHT);
 
   m_leftSlime.setX(CG::WIDTH / 4);
@@ -39,9 +40,11 @@ World::State World::update(const Command &left, const Command &right,
   predict(dt);
 
   AI(m_settings.leftAI)
-      .interact(m_leftSlime, m_ball, m_dangerPt, m_rightShockwave);
+      .interact(m_leftSlime, m_ball, m_dangerPt, m_nextHit == NextHit::LEFT,
+                m_rightShockwave);
   AI(m_settings.rightAI)
-      .interact(m_rightSlime, m_ball, m_dangerPt, m_leftShockwave);
+      .interact(m_rightSlime, m_ball, m_dangerPt, m_nextHit == NextHit::RIGHT,
+                m_leftShockwave);
 
   collide(dt, false);
   m_ball.move(dt);
@@ -84,6 +87,7 @@ void World::predict(float dt) {
   }
 
   m_dangerPt = {-100, -100};
+  m_nextHit = NextHit::NONE;
   m_ball.clearPath();
   for (int i = 0; i < CG::BALL_PREDICTED_STEPS; ++i) {
     m_ball.extendPath();
@@ -154,6 +158,8 @@ void World::collideWithSlime(const Slime &slime, float dt, bool predicted) {
 
   if (!predicted)
     m_hits.push_back({x2, deltaX, v2.length()});
+  else if (m_nextHit == NextHit::NONE)
+    m_nextHit = slime.isLeft() ? NextHit::LEFT : NextHit::RIGHT;
 }
 
 void World::sendShockwave(Slime &slime, Shockwave &shockwave) {

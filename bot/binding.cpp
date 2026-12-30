@@ -26,7 +26,6 @@ NB_MODULE(sloume_sim, m) {
 
   nb::enum_<AI::Difficulty>(m, "Difficulty")
       .value("DISABLED", AI::DISABLED)
-      .value("TOO_EASY", AI::TOO_EASY)
       .value("EASY", AI::EASY)
       .value("NORMAL", AI::NORMAL)
       .value("HARD", AI::HARD);

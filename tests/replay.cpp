@@ -14,7 +14,7 @@ TEST_CASE("Replay of a point", "[replay]") {
       {30, 45, &Command::left},    {30, 35, &Command::up},
       {85, 87, &Command::down},    {88, 91, &Command::up}, // ground pound
       {135, 175, &Command::right}, {150, 155, &Command::up},
-      {170, 175, &Command::up},    {190, 230, &Command::right}};
+      {170, 175, &Command::up},    {190, 230, &Command::left}};
 
   struct Expected {
     int frame;
@@ -22,8 +22,8 @@ TEST_CASE("Replay of a point", "[replay]") {
   };
   const std::vector<Expected> path{{0, 225.00, 320.00},   {40, 116.42, 307.29},
                                    {80, 266.62, 186.18},  {120, 621.96, 278.40},
-                                   {160, 845.21, 179.03}, {200, 583.52, 126.47},
-                                   {237, 628.72, 471.00}};
+                                   {160, 843.87, 183.19}, {200, 574.54, 103.68},
+                                   {238, 318.69, 471.00}};
 
   Config::init();
   World::Settings settings;
@@ -55,5 +55,5 @@ TEST_CASE("Replay of a point", "[replay]") {
   REQUIRE(landings.size() == 1);
   CHECK(landings[0].isLeft);
   CHECK(landings[0].position.y == CG::HEIGHT);
-  CHECK(state == World::State::RIGHT_LOST);
+  CHECK(state == World::State::LEFT_LOST);
 }

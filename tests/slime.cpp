@@ -1,6 +1,7 @@
 #include "sim/slime.h"
 #include "config.h"
 #include "sim/ai.h"
+#include "sim/world.h"
 #include <algorithm>
 #include <catch2/catch_all.hpp>
 
@@ -33,7 +34,7 @@ TEST_CASE("An AI dives once per fast landing", "[slime]") {
 
   float speed = 0;
   for (int i = 0; i < 60 && !slime.getOnGround(); ++i) {
-    ai.interact(slime, ball, farDanger, shockwave);
+    ai.interact(slime, ball, farDanger, false, shockwave);
     speed = std::max(speed, slime.getSpeed().y);
     slime.move(dt);
   }
@@ -80,7 +81,7 @@ TEST_CASE("An AI does not cancel its ground pound", "[slime]") {
   bool hasDived = false;
   for (int i = 0; i < 180 && !slime.getOnGround(); ++i) {
     const float speedY = slime.getSpeed().y;
-    ai.interact(slime, ball, farDanger, shockwave);
+    ai.interact(slime, ball, farDanger, false, shockwave);
     if (slime.getSpeed().y == CG::SLIME_GROUND_POUND_SPEED)
       hasDived = true;
     else
@@ -94,4 +95,33 @@ TEST_CASE("An AI does not cancel its ground pound", "[slime]") {
   }
   CHECK(hasDived);
   CHECK(slime.fetchShockwave());
+}
+
+TEST_CASE("An AI does not jitter", "[slime]") {
+  Config::init();
+  World::Settings settings;
+  settings.leftAI = AI::NORMAL;
+  settings.rightAI = AI::NORMAL;
+  World world(settings, World::Serve::RIGHT);
+
+  // Count the steps where an AI turns back just after having turned back
+  int quickReversals = 0;
+  float lastSpeed[2] = {0, 0};
+  int lastReversal[2] = {-100, -100};
+  for (int i = 0; i < 1200; ++i) {
+    if (world.update({}, {}, dt) != World::State::PLAYING)
+      break;
+    const Slime *slimes[2] = {&world.getLeftSlime(), &world.getRightSlime()};
+    for (int j = 0; j < 2; ++j) {
+      const float speed = slimes[j]->getSpeed().x;
+      if (speed * lastSpeed[j] < 0) {
+        quickReversals += i - lastReversal[j] <= 2;
+        lastReversal[j] = i;
+      }
+      if (speed != 0)
+        lastSpeed[j] = speed;
+    }
+  }
+  CAPTURE(quickReversals);
+  CHECK(quickReversals < 10);
 }

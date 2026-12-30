@@ -11,7 +11,6 @@ from stable_baselines3.common.env_util import make_vec_env
 from env import SloumeEnv
 
 OPPONENTS = {
-    "too_easy": sim.Difficulty.TOO_EASY,
     "easy": sim.Difficulty.EASY,
     "normal": sim.Difficulty.NORMAL,
     "hard": sim.Difficulty.HARD,
