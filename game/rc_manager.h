@@ -3,9 +3,10 @@
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Texture.hpp>
 #include <SFML/System/InputStream.hpp>
+#include <functional>
 #include <map>
-#include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class ResourceStream : public sf::InputStream {
@@ -30,14 +31,16 @@ public:
   virtual std::optional<std::size_t> getSize() override;
 };
 
+/// Owns the textures and the fonts. They are never freed: the references stay
+/// valid until the end of the program.
 class ResourceManager {
 private:
-  static std::map<std::string, std::shared_ptr<sf::Texture>> m_cache;
-  static std::map<std::string, std::shared_ptr<sf::Font>> m_font_cache;
-  static std::map<std::string, std::shared_ptr<ResourceStream>> m_stream_cache;
-  static ResourceStream fetchStream(const std::string &name);
+  static std::map<std::string, sf::Texture, std::less<>> m_cache;
+  static std::map<std::string, sf::Font, std::less<>> m_font_cache;
+  static std::map<std::string, ResourceStream> m_stream_cache;
+  static ResourceStream fetchStream(std::string_view name);
 
 public:
-  static std::shared_ptr<sf::Texture> getTexture(const std::string &name);
-  static std::shared_ptr<sf::Font> getFont(const std::string &name);
+  static const sf::Texture &getTexture(std::string_view name);
+  static const sf::Font &getFont(std::string_view name);
 };

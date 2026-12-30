@@ -15,8 +15,7 @@ WorldRenderer::WorldRenderer()
 
 void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
                          sf::Vector2f lookAt) const {
-  sf::Sprite sprite(slime.isLeft() ? *m_leftSlimeTexture
-                                   : *m_rightSlimeTexture);
+  sf::Sprite sprite(slime.isLeft() ? m_leftSlimeTexture : m_rightSlimeTexture);
   sprite.setOrigin(sf::Vector2f(CG::SLIME_WIDTH / 2, CG::SLIME_HEIGHT / 2));
   sprite.setPosition(slime.getPosition() -
                      sf::Vector2f(0, CG::SLIME_HEIGHT / 2));
@@ -41,14 +40,13 @@ void WorldRenderer::drawPupil(sf::RenderTexture &w, const Slime &slime,
   const sf::Vector2f pupil =
       eye + direction * ((CG::EYE_RADIUS - radius) / direction.length());
 
-  sf::Sprite sprite(slime.isLeft() ? *m_leftPupilTexture
-                                   : *m_rightPupilTexture);
+  sf::Sprite sprite(slime.isLeft() ? m_leftPupilTexture : m_rightPupilTexture);
   sprite.setPosition(pupil - sf::Vector2f(radius, radius));
   w.draw(sprite);
 }
 
 void WorldRenderer::draw(sf::RenderTexture &w, const Net &net) const {
-  sf::Sprite sprite(*m_netTexture);
+  sf::Sprite sprite(m_netTexture);
   sprite.setPosition(net.getBox().position);
   w.draw(sprite);
 }
@@ -57,15 +55,15 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Ball &ball) const {
   drawPath(w, ball);
 
   const float radius = CG::BALL_RADIUS;
-  sf::Sprite sprite(*m_ballTexture);
+  sf::Sprite sprite(m_ballTexture);
   sprite.setPosition(ball.getPosition() - sf::Vector2f(radius, radius));
   w.draw(sprite);
 }
 
 void WorldRenderer::draw(sf::RenderTexture &w,
                          const Shockwave &shockwave) const {
-  sf::Sprite sprite(shockwave.isLeft() ? *m_leftShockwaveTexture
-                                       : *m_rightShockwaveTexture);
+  sf::Sprite sprite(shockwave.isLeft() ? m_leftShockwaveTexture
+                                       : m_rightShockwaveTexture);
   sprite.setPosition(
       shockwave.getPosition() -
       sf::Vector2f(CG::SHOCKWAVE_WIDTH / 2, CG::SHOCKWAVE_HEIGHT));
@@ -74,7 +72,7 @@ void WorldRenderer::draw(sf::RenderTexture &w,
 
 void WorldRenderer::drawDangerPoint(sf::RenderTexture &w,
                                     sf::Vector2f position) const {
-  sf::Sprite sprite(*m_dangerPointTexture);
+  sf::Sprite sprite(m_dangerPointTexture);
   sprite.setPosition(position - sf::Vector2f(CG::BALL_RADIUS, CG::BALL_RADIUS));
   w.draw(sprite);
 }

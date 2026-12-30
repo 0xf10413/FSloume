@@ -3,10 +3,9 @@
 #include "rc_manager.h"
 
 TouchTarget::TouchTarget()
-    : m_ringTexture(ResourceManager::getTexture("touch_target_ring")),
-      m_arrowTexture(ResourceManager::getTexture("touch_target_arrow")),
-      m_ring(*m_ringTexture), m_arrow(*m_arrowTexture), m_hasRing(false),
-      m_hasArrow(false) {
+    : m_ring(ResourceManager::getTexture("touch_target_ring")),
+      m_arrow(ResourceManager::getTexture("touch_target_arrow")),
+      m_hasRing(false), m_hasArrow(false) {
   m_ring.setOrigin(m_ring.getLocalBounds().getCenter());
   m_arrow.setOrigin(m_arrow.getLocalBounds().getCenter());
 }

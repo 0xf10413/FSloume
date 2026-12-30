@@ -25,14 +25,6 @@ void makeADisk(sf::Image &img, int outline = 0,
         img.setPixel(sf::Vector2u(i, j), outline_color);
     }
 }
-
-// Is `a` a prefix of `b`?
-// Source:
-// https://stackoverflow.com/questions/7913835/check-if-one-string-is-a-prefix-of-another
-bool isPrefix(const std::string &a, const std::string &b) {
-  auto res = std::mismatch(a.begin(), a.end(), b.begin());
-  return res.first == a.end();
-}
 } // namespace
 
 ResourceStream::ResourceStream(const char *resource[], size_t resource_size)
@@ -62,8 +54,7 @@ std::optional<std::size_t> ResourceStream::tell() { return m_cur_byte; }
 
 std::optional<std::size_t> ResourceStream::getSize() { return m_total_size; }
 
-std::shared_ptr<sf::Texture>
-ResourceManager::getTexture(const std::string &name) {
+const sf::Texture &ResourceManager::getTexture(std::string_view name) {
   auto iter = m_cache.find(name);
   if (iter != m_cache.end())
     return iter->second;
@@ -119,7 +110,7 @@ ResourceManager::getTexture(const std::string &name) {
     // White, to be colored by the particle generator
     buffer = sf::Image(sf::Vector2u(CG::DUST_LENGTH, CG::DUST_LENGTH),
                        sf::Color::White);
-  } else if (isPrefix("rc_cloud", name)) {
+  } else if (name.starts_with("rc_cloud")) {
     ResourceStream stream = fetchStream(name);
     buffer = sf::Image(stream);
   } else if (name == "danger_pt") {
@@ -182,24 +173,26 @@ ResourceManager::getTexture(const std::string &name) {
     buffer = sf::Image(rstream);
   }
 
-  return m_cache[name] = std::make_shared<sf::Texture>(buffer);
+  return m_cache.emplace(name, buffer).first->second;
 }
 
-std::shared_ptr<sf::Font> ResourceManager::getFont(const std::string &name) {
+const sf::Font &ResourceManager::getFont(std::string_view name) {
   auto iter = m_font_cache.find(name);
   if (iter != m_font_cache.end())
     return iter->second;
-  m_stream_cache[name] =
-      std::make_shared<ResourceStream>(fetchStream("rc_" + name + "_ttf"));
-  return m_font_cache[name] = std::make_shared<sf::Font>(*m_stream_cache[name]);
+  // The font reads the stream as long as it is used
+  ResourceStream &stream =
+      m_stream_cache
+          .emplace(name, fetchStream("rc_" + std::string(name) + "_ttf"))
+          .first->second;
+  return m_font_cache.emplace(name, stream).first->second;
 }
 
-std::map<std::string, std::shared_ptr<sf::Texture>> ResourceManager::m_cache;
-std::map<std::string, std::shared_ptr<sf::Font>> ResourceManager::m_font_cache;
-std::map<std::string, std::shared_ptr<ResourceStream>>
-    ResourceManager::m_stream_cache;
+std::map<std::string, sf::Texture, std::less<>> ResourceManager::m_cache;
+std::map<std::string, sf::Font, std::less<>> ResourceManager::m_font_cache;
+std::map<std::string, ResourceStream> ResourceManager::m_stream_cache;
 
-ResourceStream ResourceManager::fetchStream(const std::string &name) {
+ResourceStream ResourceManager::fetchStream(std::string_view name) {
 #include "rc_manager.inc"
   std::ostringstream err_fmt;
   err_fmt << "Resource '" << name << "' not found !";

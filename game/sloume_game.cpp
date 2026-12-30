@@ -11,14 +11,14 @@ SloumeGame::SloumeGame()
       m_defer_unlock_pause(false), m_background(), m_world({}),
       m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
       m_state(World::State::PLAYING), m_next_point_countdown(),
-      m_lScore(*m_font, 0, true), m_rScore(*m_font, 0, false), m_pointEndText(),
+      m_lScore(m_font, 0, true), m_rScore(m_font, 0, false), m_pointEndText(),
       m_touchTargets{}, m_pgenerator(30, "star"),
       m_leftDust(50, "dust", CG::DUST_LENGTH),
       m_rightDust(50, "dust", CG::DUST_LENGTH) {
   setFramerateLimit(60);
 
   m_game_mode = GameMode::TITLE; // Start on the main menu
-  m_pointEndText = std::make_unique<sf::Text>(*m_font);
+  m_pointEndText = std::make_unique<sf::Text>(m_font);
   m_pointEndText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
   m_pointEndText->setString("YOU failed!");
   m_pointEndText->setPosition(sf::Vector2f(
@@ -28,8 +28,8 @@ SloumeGame::SloumeGame()
           m_pointEndText->getGlobalBounds().size.y / 2));
   m_pointEndText->setFillColor(sf::Color::White);
 
-  m_main_menu = std::make_unique<Menu>(*m_font, Colors::MENU_BACKGROUND);
-  m_pause_menu = std::make_unique<Menu>(*m_font, Colors::MENU_BACKGROUND);
+  m_main_menu = std::make_unique<Menu>(m_font, Colors::MENU_BACKGROUND);
+  m_pause_menu = std::make_unique<Menu>(m_font, Colors::MENU_BACKGROUND);
   sf::Vector2f margins{(float)CG::WIDTH / 20, (float)CG::HEIGHT / 20};
   sf::Vector2f paddings{(float)CG::WIDTH / 40, (float)CG::HEIGHT / 40};
 

@@ -3,8 +3,7 @@
 #include "rc_manager.h"
 
 Background::Background()
-    : m_texture(ResourceManager::getTexture("background")),
-      m_sprite(*m_texture),
+    : m_sprite(ResourceManager::getTexture("background")),
       m_clouds(sf::FloatRect({0, static_cast<float>(CG::HEIGHT / 5)},
                              {static_cast<float>(CG::WIDTH),
                               static_cast<float>(CG::HEIGHT / 5)}),

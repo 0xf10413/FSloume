@@ -2,13 +2,11 @@
 
 #include "sim/command.h"
 #include <SFML/Graphics.hpp>
-#include <memory>
 #include <optional>
 
 /* Shows where a finger touches the screen and what it commands, on Android */
 class TouchTarget {
 private:
-  std::shared_ptr<sf::Texture> m_ringTexture, m_arrowTexture;
   sf::Sprite m_ring, m_arrow;
   bool m_hasRing, m_hasArrow;
 

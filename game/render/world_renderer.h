@@ -5,15 +5,13 @@
 #include "sim/shockwave.h"
 #include "sim/slime.h"
 #include <SFML/Graphics.hpp>
-#include <memory>
 
 /// Draws the world. It only reads it: the world knows nothing about graphics.
 class WorldRenderer {
 private:
-  std::shared_ptr<sf::Texture> m_ballTexture, m_netTexture,
-      m_dangerPointTexture, m_leftShockwaveTexture, m_rightShockwaveTexture,
-      m_leftSlimeTexture, m_rightSlimeTexture, m_leftPupilTexture,
-      m_rightPupilTexture;
+  const sf::Texture &m_ballTexture, &m_netTexture, &m_dangerPointTexture,
+      &m_leftShockwaveTexture, &m_rightShockwaveTexture, &m_leftSlimeTexture,
+      &m_rightSlimeTexture, &m_leftPupilTexture, &m_rightPupilTexture;
 
   void drawPupil(sf::RenderTexture &w, const Slime &slime,
                  sf::Vector2f lookAt) const;

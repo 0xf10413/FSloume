@@ -16,7 +16,7 @@
 class SloumeGame : public sf::RenderWindow {
 private:
   sf::Clock m_clock;
-  std::shared_ptr<sf::Font> m_font;
+  const sf::Font &m_font;
   Input m_input;
   bool m_new_point, m_new_game; // What should be started?
   bool m_paused, m_defer_unlock_pause;

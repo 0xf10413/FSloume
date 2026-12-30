@@ -8,7 +8,6 @@
 
 class Cloud {
 private:
-  std::shared_ptr<sf::Texture> m_texture;
   sf::Sprite m_sprite;
   float m_x, m_y;
   float m_vx, m_vy;

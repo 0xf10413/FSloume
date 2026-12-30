@@ -1,7 +1,6 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include <memory>
 #include <random>
 #include <vector>
 
@@ -17,7 +16,7 @@ class ParticleGenerator : public sf::Drawable, public sf::Transformable {
 private:
   std::vector<Particle> m_particles;
   sf::VertexArray m_vertices;
-  std::shared_ptr<sf::Texture> m_texture;
+  const sf::Texture &m_texture;
 
   int m_length; // Size of a particle (px)
   sf::Vector2f m_emitpt;

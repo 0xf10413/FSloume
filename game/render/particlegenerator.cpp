@@ -15,11 +15,10 @@ ParticleGenerator::ParticleGenerator(size_t nb_part,
 ParticleGenerator::ParticleGenerator(size_t nb_part,
                                      const std::string &tex_name, int length)
     : m_particles(nb_part),
-      m_vertices(sf::PrimitiveType::Triangles, 6 * nb_part), m_texture(),
-      m_length(length), m_emitpt(), m_mt(std::random_device()()),
-      m_status(Status::STOPPED) {
-  m_texture = ResourceManager::getTexture(tex_name);
-  sf::Vector2u size = m_texture->getSize();
+      m_vertices(sf::PrimitiveType::Triangles, 6 * nb_part),
+      m_texture(ResourceManager::getTexture(tex_name)), m_length(length),
+      m_emitpt(), m_mt(std::random_device()()), m_status(Status::STOPPED) {
+  sf::Vector2u size = m_texture.getSize();
   for (size_t i = 0; i < nb_part; ++i) {
     sf::Vertex *triangles = &m_vertices[6 * i];
 
@@ -99,7 +98,7 @@ void ParticleGenerator::draw(sf::RenderTarget &target,
   if (m_status == Status::STOPPED)
     return;
   states.transform *= getTransform();
-  states.texture = m_texture.get();
+  states.texture = &m_texture;
   target.draw(m_vertices, states);
 }
 
