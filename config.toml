@@ -128,16 +128,16 @@ comment = "Probability for a cloud to be generated in a raining state"
 
 ## Touch target ##
 [[depends]]
-name = "touch_target_width"
-type = "unsigned int"
-value = "width/8"
-comment = "Width of the touch target"
+name = "touch_target_ring_radius"
+type = "int"
+value = "width/15"
+comment = "Radius of a touch target ring, wide enough to be seen around a finger (px)"
 
 [[depends]]
-name = "touch_target_height"
-type = "unsigned int"
-value = "width/8"
-comment = "Height of the touch target"
+name = "touch_target_ring_thickness"
+type = "int"
+value = "touch_target_ring_radius/10"
+comment = "Thickness of a touch target ring (px)"
 
 
 ## Particle ##

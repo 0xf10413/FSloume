@@ -159,16 +159,11 @@ ResourceManager::getTexture(const std::string &name) {
   } else if (name == "net") {
     buffer = sf::Image(sf::Vector2u(CG::NET_WIDTH, CG::NET_HEIGHT),
                        sf::Color::Yellow);
-  } else if (name == "touch_target") {
-    buffer =
-        sf::Image(sf::Vector2u(CG::TOUCH_TARGET_WIDTH, CG::TOUCH_TARGET_HEIGHT),
-                  sf::Color(255, 255, 127, 0));
-    for (unsigned int i = 0; i < CG::TOUCH_TARGET_WIDTH; ++i)
-      buffer.setPixel(sf::Vector2u(i, CG::TOUCH_TARGET_HEIGHT / 2),
-                      sf::Color(255, 255, 127, 255));
-    for (unsigned int j = 0; j < CG::TOUCH_TARGET_HEIGHT; ++j)
-      buffer.setPixel(sf::Vector2u(CG::TOUCH_TARGET_WIDTH / 2, j),
-                      sf::Color(255, 255, 127, 255));
+  } else if (name == "touch_target_ring") {
+    buffer = sf::Image(sf::Vector2u(CG::TOUCH_TARGET_RING_RADIUS * 2,
+                                    CG::TOUCH_TARGET_RING_RADIUS * 2),
+                       sf::Color::Transparent);
+    makeADisk(buffer, CG::TOUCH_TARGET_RING_THICKNESS, Colors::TOUCH_TARGET);
   } else {
     std::ostringstream oss;
     oss << "rc_" << name << "_png";
