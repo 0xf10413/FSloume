@@ -18,7 +18,9 @@ Button::Button(const sf::Font &font, const std::string &text, sf::Color color,
 
 void Button::setPosition(float x, float y) {
   m_background.setPosition(sf::Vector2f(x, y) - m_background.getSize() / 2.f);
-  m_text.setPosition(sf::Vector2f(x, y) - m_textSize / 2.f);
+  // Whole pixels, otherwise the text is blurry
+  const sf::Vector2i corner(sf::Vector2f(x, y) - m_textSize / 2.f);
+  m_text.setPosition(sf::Vector2f(corner));
 }
 
 void Button::draw(sf::RenderTexture &w) const {
