@@ -126,7 +126,9 @@ add_custom_command(
         config.toml
         ${SLOUME_CONFIG_GENERATED_FOLDER}/config.h
         ${SLOUME_CONFIG_GENERATED_FOLDER}/config.cpp
-    DEPENDS config.toml
+    DEPENDS
+    config.toml
+    tools/src/tools/generate_config.py
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
@@ -190,6 +192,7 @@ add_custom_command(
         ${SLOUME_RESOURCES_GENERATED_FOLDER}/
     DEPENDS
     ${RESOURCE_FILES}
+    tools/src/tools/objectify.py
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
