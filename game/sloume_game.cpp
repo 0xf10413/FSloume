@@ -63,7 +63,7 @@ void SloumeGame::startPoint() {
   switch (m_game_mode) {
   case GameMode::TITLE:
   case GameMode::DEMO:
-    settings.leftAI = AI::NORMAL;
+    settings.leftAI = AI::HARD;
     settings.rightAI = AI::HARD;
     break;
   case GameMode::ONE_PLAYER:
