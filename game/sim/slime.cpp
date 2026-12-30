@@ -62,6 +62,27 @@ bool Slime::groundPound() {
   return true;
 }
 
+bool Slime::spin() {
+  if (m_movingv_status != MovingVStatus::GROUND_POUND)
+    return false;
+
+  const float sign = m_isLeft ? 1 : -1;
+  const float mid_height = .33 * CG::HEIGHT + .66 * m_groundPoundY;
+  if (m_y < m_groundPoundY) {
+    m_theta = sf::degrees(180 * (m_y - m_groundPoundY) /
+                          (CG::HEIGHT - m_groundPoundY) * sign);
+    return false;
+  }
+  if (m_y < mid_height) {
+    m_theta = sf::degrees(360 * (m_y - mid_height) /
+                          (mid_height - m_groundPoundY) * sign);
+    return true;
+  }
+  m_theta = sf::Angle::Zero;
+  dive();
+  return true;
+}
+
 void Slime::prepareMove(const Command &command) {
   Direction dirh = Direction::NONE;
   Direction dirv = Direction::NONE;
@@ -146,35 +167,16 @@ void Slime::prepareMove(const Command &command) {
       break;
     }
 
-  /* Animation for a ground pound */
-  if (m_movingv_status == MovingVStatus::GROUND_POUND &&
-      m_groundPoundY < CG::SLIME_HEIGHT_GROUND_POUND) {
-    float mid_height = .33 * CG::HEIGHT + .66 * m_groundPoundY;
-    if (m_y < m_groundPoundY)
-      setTheta(sf::degrees(180 * (m_y - m_groundPoundY) /
-                           (CG::HEIGHT - m_groundPoundY) *
-                           (m_isLeft ? 1 : -1)));
-    else if (m_y < mid_height) {
-      setTheta(
-          sf::degrees(360 * (m_y - mid_height) / (mid_height - m_groundPoundY) *
-                      (m_isLeft ? 1 : -1)));
-      dirh = Direction::NONE;
-    } else {
-      setTheta(sf::radians(0));
-      dive();
-      dirh = Direction::NONE;
-    }
-  }
+  if (spin())
+    dirh = Direction::NONE;
 
   /* Animation when pushed back by a shockwave */
-  if (m_movingh_status[0] == MovingHStatus::PUSHED_BACK ||
-      m_movingh_status[1] == MovingHStatus::PUSHED_BACK) {
-    setTheta(sf::degrees(45 * m_y / CG::JUMP_MAX_HEIGHT * (m_isLeft ? 1 : -1)));
+  if (isPushedBack()) {
+    m_theta = sf::degrees(45 * m_y / CG::JUMP_MAX_HEIGHT * (m_isLeft ? 1 : -1));
+    return;
   }
 
   /* Finalize horizontal movement */
-  if (isPushedBack())
-    return;
   float dir_f = 0;
   if (dirh < Direction::UP) {
     dir_f = 2 * dirh - 1;
@@ -247,8 +249,6 @@ void Slime::popState() {
 void Slime::clampTo(const sf::FloatRect &rect) { m_clamp = rect; }
 
 void Slime::setX(float x) { m_x = x; }
-
-void Slime::setTheta(sf::Angle theta) { m_theta = theta; }
 
 void Slime::setY(float y) { m_y = y; }
 

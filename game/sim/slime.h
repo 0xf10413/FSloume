@@ -42,6 +42,9 @@ private:
   bool dive();
   bool groundPound();
   bool canGroundPound(bool tolerant);
+  // Rotates the slime during a ground pound, then makes it dive. Returns true
+  // if the ground pound prevents the slime from moving left or right.
+  bool spin();
 
 public:
   /**
@@ -60,7 +63,6 @@ public:
   /* Position of the middle of the flat side */
   void setX(float nx);
   void setY(float ny);
-  void setTheta(sf::Angle theta);
   sf::Vector2f getPosition() const;
   sf::Vector2f getSpeed() const;
   sf::Angle getTheta() const;

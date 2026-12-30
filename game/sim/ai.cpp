@@ -90,19 +90,5 @@ void AI::interact(Slime &s, const Ball &b, const sf::Vector2f &dangerPt,
     }
   }
 
-  if (s.m_movingv_status == Slime::MovingVStatus::GROUND_POUND) {
-    float mid_height = .33 * CG::HEIGHT + .66 * s.m_groundPoundY;
-    if (s.m_y < s.m_groundPoundY)
-      s.setTheta(sf::degrees(180 * (s.m_y - s.m_groundPoundY) /
-                             (CG::HEIGHT - s.m_groundPoundY) *
-                             (s.m_isLeft ? 1 : -1)));
-    else if (s.m_y < mid_height)
-      s.setTheta(sf::degrees(360 * (s.m_y - mid_height) /
-                             (mid_height - s.m_groundPoundY) *
-                             (s.m_isLeft ? 1 : -1)));
-    else {
-      s.setTheta(sf::degrees(0));
-      s.dive();
-    }
-  }
+  s.spin();
 }

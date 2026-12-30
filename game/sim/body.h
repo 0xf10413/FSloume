@@ -1,13 +1,13 @@
 #pragma once
 
 #include <SFML/System/Angle.hpp>
-#include <array>
+#include <tuple>
 
 /// Physical state of a slime, the ball or a shockwave: position and speed,
 /// without any graphics.
 class Body {
 private:
-  std::array<float, 6> m_saved_state;
+  std::tuple<float, float, float, float, sf::Angle, bool> m_saved_state;
 
 protected:
   /* Position and speed */
