@@ -6,7 +6,7 @@ Button::Button(const sf::Font &font, const std::string &text, sf::Color color,
                sf::Vector2f margin, sf::Vector2f pad)
     : m_background(), m_text(font, text), m_textSize(), m_margin(margin),
       m_padding(pad) {
-  m_text.setCharacterSize(CG::FONT_BASE_SIZE_PX / 2);
+  m_text.setCharacterSize(CG::MENU_FONT_SIZE_PX);
   m_text.setFillColor(Colors::MENU_TEXT);
   sf::FloatRect bounds = m_text.getGlobalBounds();
   m_textSize.x = bounds.position.x + bounds.size.x + bounds.position.x;
