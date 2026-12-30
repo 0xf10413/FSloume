@@ -35,12 +35,12 @@ Add `-R python` to only run the Python ones, or `-E python` to only run the C++ 
 
 ## Python module
 
-The simulation can be used from Python, without any window, for instance to train a bot. It is built for Python 3.14, which uv installs if needed.
+The simulation can be used from Python, without any window, for instance to train a bot. It is built for the Python version in [.python-version](.python-version), which uv installs if needed.
 
 ```bash
 cmake --preset release -DFSLOUME_PYTHON=ON
 cmake --build --preset release -j 8
-PYTHONPATH=build/release uv run --no-project --python 3.14 python
+PYTHONPATH=build/release uv run --no-project python
 ```
 
 ```python

@@ -373,7 +373,8 @@ option(FSLOUME_PYTHON "Build the Python module of the simulation" OFF)
 if (FSLOUME_PYTHON)
 
 # Provided by uv, as the system often has an older version
-set(FSLOUME_PYTHON_VERSION 3.14)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS .python-version)
+file(STRINGS .python-version FSLOUME_PYTHON_VERSION LIMIT_COUNT 1)
 execute_process(
     COMMAND uv python install --no-bin ${FSLOUME_PYTHON_VERSION}
     COMMAND_ERROR_IS_FATAL ANY
