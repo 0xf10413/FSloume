@@ -28,7 +28,27 @@
         "lockFileMaintenance"
       ],
       "automerge": false,
-      "additionalBranchPrefix": "bot-"
+      "additionalBranchPrefix": "bot-",
+      "commitMessageSuffix": "of the bot"
+    },
+    {
+      "matchFileNames": [
+        "tools/pyproject.toml"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "commitMessageSuffix": "of the tools"
+    },
+    {
+      "description": "Nothing to maintain, as Gradle has no lock file here",
+      "matchManagers": [
+        "gradle"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "enabled": false
     },
     {
       "description": "One PR, as the app has to be built and tested by hand",
