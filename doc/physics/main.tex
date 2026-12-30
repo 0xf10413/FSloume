@@ -45,7 +45,7 @@ This document describes the physics calculations of the project:
   \item section \ref{sec:physics} gives the results of physics, regardless of the simulation
   \item section \ref{sec:simulation} describes what the simulation actually does.
         The differences are summed up in section \ref{sec:differences}.
-  \item section \ref{sec:rendering} describes how the rendering deforms the ball to show its movement
+  \item section \ref{sec:rendering} describes how the rendering deforms the ball and the slimes to show their movement
 \end{itemize}
 
 \section{What physics says}
@@ -583,6 +583,65 @@ With $d$ the maximum deformation, the ball is scaled by $1 - d \, \sigma$ along 
 and by $1 + d \, \tau$ along $\vv v$.
 Each time, it is also scaled across by $\frac{1}{\sqrt f}$, where $f$ is the scale along the direction,
 like a sphere that keeps its volume.
+
+\subsection{Squashed and stretched slimes}
+In the same way, only the rendering deforms the slimes.
+A slime leans forward when it dashes, is stretched when it dives, and is squashed when it lands from a dive.
+
+\begin{center}
+  \begin{tikzpicture}[scale=1.8]
+    % Dash: h = 0.825, l = 0.35
+    \draw [dashed] (-0.5, 0) arc (180:0:0.5) -- cycle;
+    \draw [cm={1.1, 0, 0.35, 0.825, (0, 0)}] (-0.5, 0) arc (180:0:0.5) -- cycle;
+    \draw [->] (0.75, 0.25) -- (1.25, 0.25) node[above] {$\vv v$};
+    \draw (0, 0) node[below] {$C$} node {$\bullet$};
+    \draw (0, -0.25) node[below] {dash};
+
+    % Dive: h = 1.35
+    \begin{scope}[shift={(2.5, 0)}]
+      \draw [dashed] (-0.5, 0) arc (180:0:0.5) -- cycle;
+      \draw [cm={0.86, 0, 0, 1.35, (0, 0)}] (-0.5, 0) arc (180:0:0.5) -- cycle;
+      \draw [->] (0.75, 0.5) -- (0.75, 0) node[right] {$\vv v$};
+      \draw (0, 0) node[below] {$C$} node {$\bullet$};
+      \draw (0, -0.25) node[below] {dive};
+    \end{scope}
+
+    % Landing: h = 0.65
+    \begin{scope}[shift={(5, 0)}]
+      \draw [dashed] (-0.5, 0) arc (180:0:0.5) -- cycle;
+      \draw [cm={1.24, 0, 0, 0.65, (0, 0)}] (-0.5, 0) arc (180:0:0.5) -- cycle;
+      \draw (-0.9, 0) -- (0.9, 0);
+      \draw (0, 0) node[below] {$C$} node {$\bullet$};
+      \draw (0, -0.25) node[below] {landing};
+    \end{scope}
+  \end{tikzpicture}
+\end{center}
+
+Let $C$ be the middle of the flat side, and the origin. Let the $(Oy)$ axis point upwards.
+A point $(x, y)$ of the slime is drawn at:
+\[
+  \left(\frac{x}{\sqrt h} + \ell \, y, \; h \, y\right)
+\]
+where $h$ is the height of the slime compared to the regular one, and $\ell$ how much it leans.
+The point $C$ does not move, and the volume is kept as for the ball.
+
+With $d$ the maximum deformation of a slime, $h$ and $\ell$ go toward these values:
+\begin{center}
+  \begin{tabular}{l l l}
+              & $h_\infty$        & $\ell_\infty$ \\
+    \hline
+    dash      & $1 - d / 2$       & $\pm d$, forward \\
+    dive      & $1 + d$           & $0$ \\
+    otherwise & $1$               & $0$
+  \end{tabular}
+\end{center}
+They get closer at each step:
+\[
+  h \leftarrow h + (h_\infty - h) \left(1 - e^{-dt / T}\right)
+\]
+and likewise for $\ell$, where $T$ is the duration of the deformation of a slime.
+
+The landing of a dive is sudden: $h = 1 - d$ at once, then the slime goes back to its regular shape.
 
 
 \appendix

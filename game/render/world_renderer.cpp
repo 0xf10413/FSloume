@@ -13,9 +13,14 @@ WorldRenderer::WorldRenderer()
       m_leftPupilTexture(ResourceManager::getTexture("bEye")),
       m_rightPupilTexture(ResourceManager::getTexture("rEye")) {}
 
-void WorldRenderer::resetEffects() { m_ballEffect = BallEffect(); }
+void WorldRenderer::resetEffects() {
+  m_leftSlimeEffect = m_rightSlimeEffect = SlimeEffect();
+  m_ballEffect = BallEffect();
+}
 
 void WorldRenderer::animate(const World &world, float dt) {
+  m_leftSlimeEffect.animate(world.getLeftSlime(), dt);
+  m_rightSlimeEffect.animate(world.getRightSlime(), dt);
   m_ballEffect.animate(world.getBall(), dt);
 }
 
@@ -26,13 +31,16 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
   sprite.setPosition(slime.getPosition() -
                      sf::Vector2f(0, CG::SLIME_HEIGHT / 2));
   sprite.setRotation(slime.getTheta());
-  w.draw(sprite);
 
-  drawPupil(w, slime, lookAt);
+  const sf::Transform transform =
+      (slime.isLeft() ? m_leftSlimeEffect : m_rightSlimeEffect).getTransform();
+  w.draw(sprite, transform);
+  drawPupil(w, slime, lookAt, transform);
 }
 
 void WorldRenderer::drawPupil(sf::RenderTexture &w, const Slime &slime,
-                              sf::Vector2f lookAt) const {
+                              sf::Vector2f lookAt,
+                              const sf::Transform &transform) const {
   // The eye is shifted toward the net, and rotates with the slime
   const float offset =
       slime.isLeft() ? CG::SLIME_WIDTH / 4 : -CG::SLIME_WIDTH / 4;
@@ -48,7 +56,7 @@ void WorldRenderer::drawPupil(sf::RenderTexture &w, const Slime &slime,
 
   sf::Sprite sprite(slime.isLeft() ? m_leftPupilTexture : m_rightPupilTexture);
   sprite.setPosition(pupil - sf::Vector2f(radius, radius));
-  w.draw(sprite);
+  w.draw(sprite, transform);
 }
 
 void WorldRenderer::draw(sf::RenderTexture &w, const Net &net) const {

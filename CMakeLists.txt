@@ -265,6 +265,7 @@ target_sources(
     game/render/ball_effect.cpp
     game/render/cloudzone.cpp
     game/render/particlegenerator.cpp
+    game/render/slime_effect.cpp
     game/render/world_renderer.cpp
     game/tools/controls.cpp
     game/tools/input.cpp

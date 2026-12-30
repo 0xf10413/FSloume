@@ -264,6 +264,20 @@ value = "100"
 comment = "Number of predicted steps computed at each step, to predict the path of the ball"
 
 
+## Slime effect ##
+[[depends]]
+name = "slime_max_deformation"
+type = "float"
+value = ".35f"
+comment = "How much a slime is squashed or stretched at most, as a fraction of its height"
+
+[[depends]]
+name = "slime_deformation_duration"
+type = "float"
+value = ".05f"
+comment = "Time for the gap between the shape of a slime and its target to be divided by e (s)"
+
+
 ## Ball effect ##
 [[depends]]
 name = "ball_max_deformation"
