@@ -317,11 +317,30 @@ target_link_libraries(
     Catch2::Catch2WithMain
 )
 
+# Tests of what is outside of the simulation. They are separate, so that the
+# tests above cannot depend on the graphics.
+add_executable(
+    sloume-game-tests
+    tests/touch.cpp
+)
+target_compile_options(
+    sloume-game-tests
+    PRIVATE
+    ${FSLOUME_CXX_WARNINGS}
+)
+target_link_libraries(
+    sloume-game-tests
+    PRIVATE
+    sloume
+    Catch2::Catch2WithMain
+)
+
 # One CTest test per TEST_CASE. They are listed when CTest runs, not at build
 # time, as Android binaries cannot run on the build machine.
 list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
 include(Catch)
 catch_discover_tests(sloume-tests DISCOVERY_MODE PRE_TEST)
+catch_discover_tests(sloume-game-tests DISCOVERY_MODE PRE_TEST)
 
 add_test(
     NAME python-tools

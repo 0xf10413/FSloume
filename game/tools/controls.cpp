@@ -20,29 +20,52 @@ namespace {
 
 [[maybe_unused]] Command readTouch(const Input &input, sf::Vector2f slime) {
   Command command;
-  const Input::Fingers &fingers = input.getFingers();
-  for (const auto &finger : fingers) {
-    if (!finger || std::abs(finger->x - slime.x) < CG::TOUCH_DEAD_ZONE)
-      continue;
-    if (finger->y * 2 <= CG::HEIGHT)
-      command.up = true;
-    else if (finger->x != CG::WIDTH / 2) {
-      // The last finger wins
-      command.left = finger->x < CG::WIDTH / 2;
-      command.right = !command.left;
-    }
+  for (const Command &finger : readFingerCommands(input, slime)) {
+    command.left |= finger.left;
+    command.right |= finger.right;
+    command.up |= finger.up;
+    command.down |= finger.down;
   }
-
-  /* If no jump was requested, check whether a fast landing is */
-  if (!command.up)
-    for (const auto &finger : fingers)
-      if (finger && std::abs(finger->x - slime.x) <= CG::SLIME_WIDTH / 2 &&
-          finger->y >= slime.y)
-        return {.down = true};
   return command;
 }
 
 } // namespace
+
+FingerCommands readFingerCommands(const Input &input, sf::Vector2f slime) {
+  const Input::Fingers &fingers = input.getFingers();
+  FingerCommands commands{};
+  bool up = false;
+  Command *move = nullptr; // Command of the finger that moves the slime
+  for (size_t i = 0; i < fingers.size(); ++i) {
+    const auto &finger = fingers[i];
+    if (!finger)
+      continue;
+    if (finger->y * 2 <= CG::HEIGHT)
+      commands[i].up = up = true;
+    else if (finger->x != CG::WIDTH / 2) {
+      // The finger with the highest number wins
+      if (move)
+        *move = {};
+      move = &commands[i];
+      move->left = finger->x < CG::WIDTH / 2;
+      move->right = !move->left;
+    }
+  }
+  if (up)
+    return commands;
+
+  /* If no jump was requested, check whether a fast landing is */
+  for (size_t i = 0; i < fingers.size(); ++i) {
+    const auto &finger = fingers[i];
+    if (finger && std::abs(finger->x - slime.x) <= CG::SLIME_WIDTH / 2 &&
+        finger->y >= slime.y) {
+      commands = {};
+      commands[i].down = true;
+      break;
+    }
+  }
+  return commands;
+}
 
 Command readCommand(const Input &input, bool left_player,
                     [[maybe_unused]] sf::Vector2f slime) {
