@@ -20,9 +20,10 @@ private:
 
   int m_length; // Size of a particle (px)
   sf::Vector2f m_emitpt;
+  float m_reach; // See start() (px)
   std::mt19937 m_mt;
 
-  enum class Status { STARTED, PULSING, STOPPING, STOPPED } m_status;
+  enum class Status { STARTED, STOPPING, STOPPED } m_status;
 
   virtual void draw(sf::RenderTarget &target, sf::RenderStates states) const;
 
@@ -33,12 +34,12 @@ public:
   void setPosition(float x, float y);
   void animate(float dt);
 
-  void start();
+  /// Rain or snow, falling from up to `reach` on both sides of the position.
+  void start(float reach);
   void pulse(sf::Vector2f dir,
              sf::Color); // Generate a burst of particles in one direction
   /// Generates a burst of particles, starting evenly spaced along the ground up
   /// to `reach` on both sides of the position. They go straight up in the
   /// middle, and lean outward more and more with the distance.
   void splash(float reach, float speed, sf::Color color);
-  void stop(bool full_stop = false); // Stop abruptly or gradually?
 };

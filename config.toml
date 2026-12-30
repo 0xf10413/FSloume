@@ -125,6 +125,24 @@ type = "float"
 value = "0.1"
 comment = "Probability for a cloud to be generated in a raining state"
 
+[[depends]]
+name = "precipitation_count"
+type = "size_t"
+value = "15"
+comment = "Number of raindrops or snowflakes per cloud"
+
+[[depends]]
+name = "precipitation_length"
+type = "int"
+value = "width/150"
+comment = "Size of a raindrop or a snowflake (px)"
+
+[[depends]]
+name = "precipitation_opacity"
+type = "float"
+value = ".35f"
+comment = "Opacity of a raindrop or a snowflake when it leaves the cloud, from 0 to 1"
+
 
 ## Touch target ##
 [[depends]]

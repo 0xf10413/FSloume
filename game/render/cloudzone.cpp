@@ -17,25 +17,20 @@ void Cloud::updateSprite() {
 }
 
 void Cloud::addSnow() {
-  if (!m_snow)
-    m_snow.reset(new ParticleGenerator(30, "snowflake"));
-  m_snow->start();
+  m_snow = std::make_unique<ParticleGenerator>(
+      CG::PRECIPITATION_COUNT, "snowflake", CG::PRECIPITATION_LENGTH);
+  m_snow->start(CG::CLOUD_WIDTH / 2.f);
 }
 
 void Cloud::addRain() {
-  if (!m_rain)
-    m_rain.reset(new ParticleGenerator(30, "raindrop"));
-  m_rain->start();
+  m_rain = std::make_unique<ParticleGenerator>(
+      CG::PRECIPITATION_COUNT, "raindrop", CG::PRECIPITATION_LENGTH);
+  m_rain->start(CG::CLOUD_WIDTH / 2.f);
 }
 
-void Cloud::rmRain() {
-  if (m_rain)
-    m_rain->stop();
-}
-
-void Cloud::rmSnow() {
-  if (m_snow)
-    m_snow->stop();
+void Cloud::clear() {
+  m_snow.reset();
+  m_rain.reset();
 }
 
 void Cloud::animate(float dt) {
@@ -106,16 +101,11 @@ void CloudZone::animate(float dt) {
   for (Cloud &c : m_clouds) {
     if (c.m_x - CG::CLOUD_WIDTH > m_zone.position.x + m_zone.size.x) {
       c.m_x = m_zone.position.x - CG::CLOUD_WIDTH;
-      if (add_snow(twister)) {
-        c.rmRain();
+      c.clear();
+      if (add_snow(twister))
         c.addSnow();
-      } else if (add_rain(twister)) {
-        c.rmSnow();
+      else if (add_rain(twister))
         c.addRain();
-      } else {
-        c.rmSnow();
-        c.rmRain();
-      }
     }
     if (c.m_y - CG::CLOUD_HEIGHT > m_zone.position.y + m_zone.size.y ||
         c.m_y + CG::CLOUD_HEIGHT < m_zone.position.y)

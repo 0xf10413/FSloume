@@ -24,8 +24,7 @@ public:
   void animate(float dt);
   void addSnow();
   void addRain();
-  void rmSnow();
-  void rmRain();
+  void clear();
 };
 
 class CloudZone {
