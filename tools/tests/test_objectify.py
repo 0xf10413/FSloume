@@ -21,21 +21,21 @@ def test_objectify_no_overflow(rc_output_folders: tuple[Path, Path]) -> None:
     assert (
         content
         == dedent(
-            """
+            f"""
         #include <stddef.h> // For size_t
 
-        const char {tmp_path_prefix}_basic_resource_bin_0 [] =
+        const char {rc_path_prefix}_basic_resource_bin_0 [] =
             "\\xde\\xad\\xbe\\xef"
         ;
 
-        const char *{tmp_path_prefix}_basic_resource_bin [2] = {{
-            {tmp_path_prefix}_basic_resource_bin_0,
+        const char *{rc_path_prefix}_basic_resource_bin [2] = {{
+            {rc_path_prefix}_basic_resource_bin_0,
             0,
         }};
 
-        const size_t {tmp_path_prefix}_basic_resource_bin_size = 4;
+        const size_t {rc_path_prefix}_basic_resource_bin_size = 4;
 
-        """.format(tmp_path_prefix=rc_path_prefix)
+        """
         ).lstrip()
     )
 
@@ -57,26 +57,26 @@ def test_objectify_overflow(rc_output_folders: tuple[Path, Path]) -> None:
     assert (
         content
         == dedent(
-            """
+            f"""
         #include <stddef.h> // For size_t
 
-        const char {tmp_path_prefix}_basic_resource_bin_0 [] =
+        const char {resource_path_prefix}_basic_resource_bin_0 [] =
             "\\xde\\xad"
         ;
 
-        const char {tmp_path_prefix}_basic_resource_bin_1 [] =
+        const char {resource_path_prefix}_basic_resource_bin_1 [] =
             "\\xbe\\xef"
         ;
 
-        const char *{tmp_path_prefix}_basic_resource_bin [3] = {{
-            {tmp_path_prefix}_basic_resource_bin_0,
-            {tmp_path_prefix}_basic_resource_bin_1,
+        const char *{resource_path_prefix}_basic_resource_bin [3] = {{
+            {resource_path_prefix}_basic_resource_bin_0,
+            {resource_path_prefix}_basic_resource_bin_1,
             0,
         }};
 
-        const size_t {tmp_path_prefix}_basic_resource_bin_size = 4;
+        const size_t {resource_path_prefix}_basic_resource_bin_size = 4;
 
-        """.format(tmp_path_prefix=resource_path_prefix)
+        """
         ).lstrip()
     )
 
@@ -100,7 +100,7 @@ def test_objectify_overflow_with_extra_bytes(
     assert (
         content
         == dedent(
-            """
+            f"""
         #include <stddef.h> // For size_t
 
         const char {tmp_path_prefix}_basic_resource_bin_0 [] =
@@ -124,7 +124,7 @@ def test_objectify_overflow_with_extra_bytes(
 
         const size_t {tmp_path_prefix}_basic_resource_bin_size = 5;
 
-        """.format(tmp_path_prefix=tmp_path_prefix)
+        """
         ).lstrip()
     )
 
@@ -150,7 +150,7 @@ def test_objectify_overflow_with_incomplete_array(
     assert (
         content
         == dedent(
-            """
+            f"""
         #include <stddef.h> // For size_t
 
         const char {tmp_path_prefix}_basic_resource_bin_0 [] =
@@ -171,7 +171,7 @@ def test_objectify_overflow_with_incomplete_array(
 
         const size_t {tmp_path_prefix}_basic_resource_bin_size = 12;
 
-        """.format(tmp_path_prefix=tmp_path_prefix)
+        """
         ).lstrip()
     )
 
@@ -196,31 +196,31 @@ def test_objectify_multi_files(rc_output_folders: tuple[Path, Path]) -> None:
     assert (
         content
         == dedent(
-            """
+            f"""
         #include <stddef.h> // For size_t
 
-        const char {tmp_path_prefix}_basic_resource_bin_0 [] =
+        const char {rc_path_prefix}_basic_resource_bin_0 [] =
             "\\xde\\xad\\xbe\\xef"
         ;
 
-        const char *{tmp_path_prefix}_basic_resource_bin [2] = {{
-            {tmp_path_prefix}_basic_resource_bin_0,
+        const char *{rc_path_prefix}_basic_resource_bin [2] = {{
+            {rc_path_prefix}_basic_resource_bin_0,
             0,
         }};
 
-        const size_t {tmp_path_prefix}_basic_resource_bin_size = 4;
+        const size_t {rc_path_prefix}_basic_resource_bin_size = 4;
 
-        const char {tmp_path_prefix}_better_resource_bin_0 [] =
+        const char {rc_path_prefix}_better_resource_bin_0 [] =
             "\\xef\\xbe\\xad\\xde"
         ;
 
-        const char *{tmp_path_prefix}_better_resource_bin [2] = {{
-            {tmp_path_prefix}_better_resource_bin_0,
+        const char *{rc_path_prefix}_better_resource_bin [2] = {{
+            {rc_path_prefix}_better_resource_bin_0,
             0,
         }};
 
-        const size_t {tmp_path_prefix}_better_resource_bin_size = 4;
+        const size_t {rc_path_prefix}_better_resource_bin_size = 4;
 
-        """.format(tmp_path_prefix=rc_path_prefix)
+        """
         ).lstrip()
     )

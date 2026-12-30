@@ -82,7 +82,7 @@ def _objectify_file(
 
     # Write the array of arrays...
     w.write(f"const char *{base_name} [{number_of_arrays + 1}] = {{\n")
-    for i in range(0, number_of_arrays):
+    for i in range(number_of_arrays):
         w.write(f"{INDENT}{base_name}_{i},\n")
     w.write(f"{INDENT}0,\n")
     w.write("};\n\n")
@@ -92,8 +92,7 @@ def _objectify_file(
 
 
 def headerify(rc_folder: str, output_folder: str, max_bytes_per_array: int) -> None:
-    file = open(Path(output_folder) / "rc.h", "w")
-    with file as w:
+    with open(Path(output_folder) / "rc.h", "w") as w:
         w.write("#pragma once\n\n")
         w.write("#include <stddef.h> // For size_t\n\n")
         w.write(f"#define RC_MAX_BYTES_PER_ARRAY {max_bytes_per_array}\n\n")
@@ -109,8 +108,7 @@ def headerify(rc_folder: str, output_folder: str, max_bytes_per_array: int) -> N
 
 
 def cppify(rc_folder: str, output_folder: str) -> None:
-    file = open(Path(output_folder) / "rc_manager.inc", "w")
-    with file as w:
+    with open(Path(output_folder) / "rc_manager.inc", "w") as w:
         first_iteration = True
         for i in sorted(glob(rc_folder + "/*")):
             i = sanitize_filename(i)

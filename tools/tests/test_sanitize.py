@@ -1,4 +1,4 @@
-import tools.objectify as objectify
+from tools import objectify
 
 
 def test_sanitize_filename_simple() -> None:

@@ -16,7 +16,6 @@ import itertools as it
 import re
 import tomllib
 from textwrap import dedent
-from typing import Optional
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -42,7 +41,7 @@ class Config(BaseModel):
 
     class Include(BaseModel):
         name: str
-        comment: Optional[str] = None
+        comment: str | None = None
 
     master: list[Parameter] = Field(default_factory=list)
     init: list[Parameter] = Field(default_factory=list)
