@@ -29,6 +29,13 @@
       ],
       "automerge": false,
       "additionalBranchPrefix": "bot-"
+    },
+    {
+      "description": "One PR, as the app has to be built and tested by hand",
+      "matchManagers": [
+        "gradle"
+      ],
+      "groupName": "Android"
     }
   ]
 }
