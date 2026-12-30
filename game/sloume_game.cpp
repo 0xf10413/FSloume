@@ -2,6 +2,7 @@
 #include "config.h"
 #include "render/colors.h"
 #include "tools/controls.h"
+#include <algorithm>
 
 SloumeGame::SloumeGame()
     : sf::RenderWindow(sf::VideoMode(sf::Vector2u(CG::WIDTH, CG::HEIGHT)),
@@ -12,7 +13,7 @@ SloumeGame::SloumeGame()
       m_main_menu(nullptr), m_pause_menu(nullptr), m_game_mode(GameMode::TITLE),
       m_state(World::State::PLAYING), m_next_point_countdown(),
       m_lScore(m_font, 0, true), m_rScore(m_font, 0, false), m_pointEndText(),
-      m_touchTargets{}, m_pgenerator(30, "star"),
+      m_touchTargets{}, m_pgenerator(CG::STAR_MAX_COUNT, "star"),
       m_leftDust(50, "dust", CG::DUST_LENGTH),
       m_rightDust(50, "dust", CG::DUST_LENGTH) {
   setFramerateLimit(60);
@@ -199,7 +200,9 @@ int SloumeGame::mainLoop() {
 
       for (const World::Hit &hit : m_world.getHits()) {
         m_pgenerator.setPosition(hit.position.x, hit.position.y);
-        m_pgenerator.pulse(hit.speed / 200 * hit.offset, sf::Color::White);
+        m_pgenerator.pulse(hit.speed / 200 * hit.offset,
+                           CG::STAR_MAX_COUNT *
+                               std::min(hit.speed / CG::STAR_MAX_SPEED, 1.f));
       }
       for (const World::GroundPoundLanding &landing :
            m_world.getGroundPoundLandings()) {

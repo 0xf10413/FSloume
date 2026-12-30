@@ -20,7 +20,8 @@ private:
 
   int m_length; // Size of a particle (px)
   sf::Vector2f m_emitpt;
-  float m_reach; // See start() (px)
+  float m_reach;   // See start() (px)
+  float m_opacity; // Before the particles fade out, from 0 to 1
   std::mt19937 m_mt;
 
   enum class Status { STARTED, STOPPING, STOPPED } m_status;
@@ -36,8 +37,8 @@ public:
 
   /// Rain or snow, falling from up to `reach` on both sides of the position.
   void start(float reach);
-  void pulse(sf::Vector2f dir,
-             sf::Color); // Generate a burst of particles in one direction
+  /// The stars of a hit: `count` particles burst out around one direction.
+  void pulse(sf::Vector2f dir, size_t count);
   /// Generates a burst of particles, starting evenly spaced along the ground up
   /// to `reach` on both sides of the position. They go straight up in the
   /// middle, and lean outward more and more with the distance.

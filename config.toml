@@ -178,6 +178,36 @@ value = "width/100"
 comment = "Size of a particle (px)"
 
 [[depends]]
+name = "particle_fade_duration"
+type = "float"
+value = ".2f"
+comment = "Time for a star or a dust particle to fade out, at the end of its lifetime (s)"
+
+[[depends]]
+name = "star_max_count"
+type = "size_t"
+value = "14"
+comment = "Number of stars of the hardest hits"
+
+[[depends]]
+name = "star_max_speed"
+type = "float"
+value = "width"
+comment = "Speed of the ball from which a hit has all its stars, slower hits have fewer (px/s)"
+
+[[depends]]
+name = "star_duration"
+type = "float"
+value = ".45f"
+comment = "Maximum lifetime of a star (s)"
+
+[[depends]]
+name = "star_opacity"
+type = "float"
+value = ".5f"
+comment = "Opacity of a star before it fades out, from 0 to 1"
+
+[[depends]]
 name = "dust_length"
 type = "int"
 value = "width/225"

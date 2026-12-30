@@ -18,7 +18,7 @@ ParticleGenerator::ParticleGenerator(size_t nb_part,
     : m_particles(nb_part),
       m_vertices(sf::PrimitiveType::Triangles, 6 * nb_part),
       m_texture(ResourceManager::getTexture(tex_name)), m_length(length),
-      m_emitpt(), m_reach(0), m_mt(std::random_device()()),
+      m_emitpt(), m_reach(0), m_opacity(1), m_mt(std::random_device()()),
       m_status(Status::STOPPED) {
   sf::Vector2u size = m_texture.getSize();
   for (size_t i = 0; i < nb_part; ++i) {
@@ -63,7 +63,8 @@ void Particle::reset(std::mt19937 &mt) {
 void Particle::reset(std::mt19937 &mt, sf::Vector2f dir) {
   static std::uniform_real_distribution<float> distr_v(1, 2);
   static std::uniform_real_distribution<float> distr_theta(-M_PI / 2, M_PI / 2);
-  static std::uniform_real_distribution<float> distr_lifetime(-.1, .5);
+  static std::uniform_real_distribution<float> distr_lifetime(
+      0, CG::STAR_DURATION);
 
   sf::Vector2f speed = distr_v(mt) * dir;
   float theta = distr_theta(mt);
@@ -75,29 +76,26 @@ void Particle::reset(std::mt19937 &mt, sf::Vector2f dir) {
 
 void ParticleGenerator::animate(float dt) {
   for (size_t i = 0; i < m_particles.size(); ++i) {
-    if (m_particles[i].m_lifetime <= sf::Time::Zero ||
-        m_status == Status::STOPPED) {
-      if (m_status == Status::STARTED) {
-        m_particles[i].reset(m_mt);
-        drawSquareTriangle(
-            &m_vertices[6 * i],
-            m_emitpt +
-                sf::Vector2f(sideRatio(i, m_particles.size()) * m_reach, 0),
-            m_length);
-      } else
-        for (int j = 0; j < 6; ++j)
-          m_vertices[6 * i + j].color.a = 0;
+    if (m_status == Status::STARTED &&
+        m_particles[i].m_lifetime <= sf::Time::Zero) {
+      m_particles[i].reset(m_mt);
+      drawSquareTriangle(
+          &m_vertices[6 * i],
+          m_emitpt +
+              sf::Vector2f(sideRatio(i, m_particles.size()) * m_reach, 0),
+          m_length);
     }
     for (int j = 0; j < 6; ++j) {
       sf::Vertex &vertex = m_vertices[6 * i + j];
       vertex.position += m_particles[i].m_speed * dt;
+
+      float ratio =
+          m_particles[i].m_lifetime.asSeconds() / CG::PARTICLE_FADE_DURATION;
       if (m_status == Status::STARTED) {
         const float slime_top = CG::HEIGHT - CG::SLIME_HEIGHT;
-        const float ratio =
-            (slime_top - vertex.position.y) / (slime_top - m_emitpt.y);
-        vertex.color.a =
-            255 * CG::PRECIPITATION_OPACITY * std::clamp(ratio, 0.f, 1.f);
+        ratio = (slime_top - vertex.position.y) / (slime_top - m_emitpt.y);
       }
+      vertex.color.a = 255 * m_opacity * std::clamp(ratio, 0.f, 1.f);
     }
     m_particles[i].m_lifetime -= sf::seconds(dt);
     m_particles[i].m_speed.y += CG::GRAVITY * dt;
@@ -117,20 +115,19 @@ void ParticleGenerator::draw(sf::RenderTarget &target,
 
 void ParticleGenerator::start(float reach) {
   m_reach = reach;
+  m_opacity = CG::PRECIPITATION_OPACITY;
   m_status = Status::STARTED;
 }
 
-void ParticleGenerator::pulse(sf::Vector2f dir, sf::Color color) {
+void ParticleGenerator::pulse(sf::Vector2f dir, size_t count) {
   for (size_t i = 0; i < m_particles.size(); ++i) {
-    if (m_particles[i].m_lifetime <= sf::Time::Zero) {
+    if (count > 0 && m_particles[i].m_lifetime <= sf::Time::Zero) {
       m_particles[i].reset(m_mt, dir);
       drawSquareTriangle(&m_vertices[6 * i], m_emitpt, m_length);
-      for (int j = 0; j < 6; ++j) {
-        m_vertices[6 * i + j].color = color;
-        m_vertices[6 * i + j].color.a = 100;
-      }
+      --count;
     }
   }
+  m_opacity = CG::STAR_OPACITY;
   m_status = Status::STOPPING;
 }
 
