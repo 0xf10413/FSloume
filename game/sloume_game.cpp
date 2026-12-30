@@ -20,13 +20,9 @@ SloumeGame::SloumeGame()
   m_game_mode = GameMode::TITLE; // Start on the main menu
   m_pointEndText = std::make_unique<sf::Text>(m_font);
   m_pointEndText->setCharacterSize(CG::FONT_BASE_SIZE_PX);
-  m_pointEndText->setString("YOU failed!");
-  m_pointEndText->setPosition(sf::Vector2f(
-      CG::WIDTH / 2 - m_pointEndText->getGlobalBounds().position.x -
-          m_pointEndText->getGlobalBounds().size.x / 2,
-      CG::HEIGHT / 2 - m_pointEndText->getGlobalBounds().position.y -
-          m_pointEndText->getGlobalBounds().size.y / 2));
-  m_pointEndText->setFillColor(sf::Color::White);
+  m_pointEndText->setOutlineColor(sf::Color::Black);
+  m_pointEndText->setOutlineThickness(CG::TEXT_OUTLINE);
+  m_pointEndText->setPosition(sf::Vector2f(CG::WIDTH / 2, CG::HEIGHT / 2));
 
   m_main_menu = std::make_unique<Menu>(m_font, Colors::MENU_BACKGROUND);
   m_pause_menu = std::make_unique<Menu>(m_font, Colors::MENU_BACKGROUND);
@@ -88,6 +84,18 @@ void SloumeGame::startPoint() {
   m_rScore.setPosition(CG::WIDTH, 0);
 
   m_new_point = false;
+}
+
+/* Tell who won the point, in the color of the winner */
+void SloumeGame::updatePointEndText(bool left_won) {
+  if (m_game_mode == GameMode::ONE_PLAYER) // The player is the left slime
+    m_pointEndText->setString(left_won ? "You win!" : "You lose!");
+  else
+    m_pointEndText->setString(left_won ? "Left wins!" : "Right wins!");
+  m_pointEndText->setFillColor(left_won ? sf::Color::Cyan : sf::Color::Magenta);
+  // Whole pixels, otherwise the text is blurry
+  const sf::Vector2i center(m_pointEndText->getLocalBounds().getCenter());
+  m_pointEndText->setOrigin(sf::Vector2f(center));
 }
 
 void SloumeGame::updateTouchTargets() {
@@ -203,11 +211,10 @@ int SloumeGame::mainLoop() {
 
       if (m_state != World::State::PLAYING) // The point just ended
       {
-        const bool right_lost = m_state == World::State::RIGHT_LOST;
-        m_pointEndText->setFillColor(right_lost ? sf::Color::Red
-                                                : sf::Color::Blue);
+        const bool left_won = m_state == World::State::RIGHT_LOST;
+        updatePointEndText(left_won);
         if (m_game_mode != GameMode::TITLE)
-          ++(right_lost ? m_lScore : m_rScore);
+          ++(left_won ? m_lScore : m_rScore);
         m_next_point_countdown = sf::milliseconds(1000);
       }
     }

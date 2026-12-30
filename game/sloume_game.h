@@ -42,6 +42,7 @@ private:
   WorldRenderer m_renderer;
 
   void startPoint();
+  void updatePointEndText(bool left_won);
   void updateTouchTargets();
 
 public:

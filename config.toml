@@ -37,6 +37,12 @@ type = "unsigned int"
 value = "height/10"
 comment = "Base size for text rendering"
 
+[[depends]]
+name = "text_outline"
+type = "float"
+value = "height/160.f"
+comment = "Thickness of the outline of the text shown at the end of a point (px)"
+
 
 ## Slime ##
 [[depends]]
