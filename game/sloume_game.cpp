@@ -240,6 +240,7 @@ int SloumeGame::mainLoop() {
     m_renderer.draw(renderTexture, m_world.getBall());
     m_renderer.draw(renderTexture, m_world.getLeftShockwave());
     m_renderer.draw(renderTexture, m_world.getRightShockwave());
+    m_renderer.drawDangerPoint(renderTexture, m_world.getDangerPoint());
     renderTexture.draw(m_pgenerator);
     renderTexture.draw(m_leftDust);
     renderTexture.draw(m_rightDust);
@@ -260,8 +261,6 @@ int SloumeGame::mainLoop() {
 
     for (auto &touchTarget : m_touchTargets)
       touchTarget.draw(renderTexture);
-    // if (m_game_mode != GameMode::TEST)
-    m_renderer.drawDangerPoint(renderTexture, m_world.getDangerPoint());
 
     renderTexture.display();
     draw(sf::Sprite(renderTexture.getTexture()));
