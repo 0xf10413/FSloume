@@ -13,6 +13,12 @@ WorldRenderer::WorldRenderer()
       m_leftPupilTexture(ResourceManager::getTexture("bEye")),
       m_rightPupilTexture(ResourceManager::getTexture("rEye")) {}
 
+void WorldRenderer::resetEffects() { m_ballEffect = BallEffect(); }
+
+void WorldRenderer::animate(const World &world, float dt) {
+  m_ballEffect.animate(world.getBall(), dt);
+}
+
 void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
                          sf::Vector2f lookAt) const {
   sf::Sprite sprite(slime.isLeft() ? m_leftSlimeTexture : m_rightSlimeTexture);
@@ -57,7 +63,7 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Ball &ball) const {
   const float radius = CG::BALL_RADIUS;
   sf::Sprite sprite(m_ballTexture);
   sprite.setPosition(ball.getPosition() - sf::Vector2f(radius, radius));
-  w.draw(sprite);
+  w.draw(sprite, m_ballEffect.getTransform(ball));
 }
 
 void WorldRenderer::draw(sf::RenderTexture &w,

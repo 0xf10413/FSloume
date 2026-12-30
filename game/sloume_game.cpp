@@ -82,6 +82,7 @@ void SloumeGame::startPoint() {
       World(settings, m_state == World::State::LEFT_LOST ? World::Serve::RIGHT
                                                          : World::Serve::LEFT);
   m_state = World::State::PLAYING;
+  m_renderer.resetEffects();
 
   m_lScore.setPosition(0, 0);
   m_rScore.setPosition(CG::WIDTH, 0);
@@ -224,6 +225,7 @@ int SloumeGame::mainLoop() {
       m_pgenerator.animate(eps);
       m_leftDust.animate(eps);
       m_rightDust.animate(eps);
+      m_renderer.animate(m_world, eps);
     }
 
     updateTouchTargets();

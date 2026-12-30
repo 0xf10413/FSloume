@@ -264,6 +264,26 @@ value = "100"
 comment = "Number of predicted steps computed at each step, to predict the path of the ball"
 
 
+## Ball effect ##
+[[depends]]
+name = "ball_max_deformation"
+type = "float"
+value = ".5f"
+comment = "How much the ball is squashed or stretched at most, as a fraction of its size"
+
+[[depends]]
+name = "ball_deformation_speed"
+type = "float"
+value = "4*slime_jump_speed"
+comment = "Speed, or change of speed in a bounce, that deforms the ball the most (px/s)"
+
+[[depends]]
+name = "ball_squash_duration"
+type = "float"
+value = ".15f"
+comment = "Time for the squash of the ball to be divided by e (s)"
+
+
 ## Cloud physics ##
 [[depends]]
 name = "cloud_min_speed_x"

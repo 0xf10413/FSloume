@@ -125,7 +125,7 @@ ln -sv build/debug/compile_commands.json
 ├── config.toml  # Some high-level configuration, made static at build time
 ├── doc  # Advanced documentation
 ├── game  # Most of the source code
-│   ├── render  # Draws the simulation, the clouds and the particles
+│   ├── render  # Draws the simulation, the clouds, the particles and the effects
 │   ├── sim  # Rules, physics and AI: plays the game without any graphics
 │   ├── tools  # Keyboard and touch input
 │   ├── ui  # Menus, scores, background and touch targets

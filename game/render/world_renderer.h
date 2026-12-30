@@ -1,9 +1,7 @@
 #pragma once
 
-#include "sim/ball.h"
-#include "sim/net.h"
-#include "sim/shockwave.h"
-#include "sim/slime.h"
+#include "render/ball_effect.h"
+#include "sim/world.h"
 #include <SFML/Graphics.hpp>
 
 /// Draws the world. It only reads it: the world knows nothing about graphics.
@@ -12,6 +10,7 @@ private:
   const sf::Texture &m_ballTexture, &m_netTexture, &m_dangerPointTexture,
       &m_leftShockwaveTexture, &m_rightShockwaveTexture, &m_leftSlimeTexture,
       &m_rightSlimeTexture, &m_leftPupilTexture, &m_rightPupilTexture;
+  BallEffect m_ballEffect;
 
   void drawPupil(sf::RenderTexture &w, const Slime &slime,
                  sf::Vector2f lookAt) const;
@@ -19,6 +18,8 @@ private:
 
 public:
   WorldRenderer();
+  void resetEffects();
+  void animate(const World &world, float dt);
   void draw(sf::RenderTexture &w, const Slime &slime,
             sf::Vector2f lookAt) const;
   void draw(sf::RenderTexture &w, const Net &net) const;

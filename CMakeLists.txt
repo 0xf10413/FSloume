@@ -250,6 +250,7 @@ target_compile_options(
 target_sources(
     sloume
     PRIVATE
+    game/render/ball_effect.cpp
     game/render/cloudzone.cpp
     game/render/particlegenerator.cpp
     game/render/world_renderer.cpp

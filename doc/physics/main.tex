@@ -40,11 +40,12 @@
 \newpage
 
 \section{Introduction}
-This document describes the physics calculations of the project, in two parts:
+This document describes the physics calculations of the project:
 \begin{itemize}
   \item section \ref{sec:physics} gives the results of physics, regardless of the simulation
   \item section \ref{sec:simulation} describes what the simulation actually does.
         The differences are summed up in section \ref{sec:differences}.
+  \item section \ref{sec:rendering} describes how the rendering deforms the ball to show its movement
 \end{itemize}
 
 \section{What physics says}
@@ -539,6 +540,49 @@ When the ball touches the ground, the point also ends, unless it is endless.
     Ball touched by a shockwave & not covered & vertical speed replaced \\
   \end{tabular}
 \end{center}
+
+
+\section{What the rendering draws}
+\label{sec:rendering}
+\subsection{Squashed and stretched ball}
+In the simulation, the ball is always a disc. The rendering squashes it after a bounce and stretches it when it is fast.
+This has no effect on the collisions.
+
+\begin{center}
+  \begin{tikzpicture}[scale=1.8]
+    % Squashed by the ground: scaled by 0.7
+    \draw (-1, -0.5) -- (1, -0.5);
+    \draw [dashed] (0, 0) circle (0.5);
+    \draw (0, 0) ellipse (0.6 and 0.35);
+    \draw [->] (0, 0) -- (0, 0.9) node[right] {$\Delta \vv v$};
+    \draw (0, 0) node[below] {$M$} node {$\bullet$};
+    \draw (0, -0.5) node[below] {squashed};
+
+    % Stretched by its speed: scaled by 1.3
+    \begin{scope}[shift={(3, 0)}]
+      \draw [dashed] (0, 0) circle (0.5);
+      \draw [rotate=30] (0, 0) ellipse (0.65 and 0.44);
+      \draw [->] (0, 0) -- (30:1.1) node[right] {$\vv v$};
+      \draw (0, 0) node[below] {$M$} node {$\bullet$};
+      \draw (0, -0.5) node[below] {stretched};
+    \end{scope}
+  \end{tikzpicture}
+\end{center}
+
+Let $\vv{v_0}$ and $\vv v$ be the speeds of the ball after the previous step and after this one.
+A bounce suddenly changes the speed, by $\Delta \vv v = \vv v - \vv{v_0}$.
+The squash $\sigma$ and the stretch $\tau$ go from $0$ (disc) to $1$:
+\begin{gather*}
+  \sigma \leftarrow \max\left(\sigma \, e^{-dt / T}, \, \min\left(\frac{\lVert \Delta \vv v \rVert}{V}, 1\right)\right) \\
+  \tau \leftarrow (1 - \sigma) \, \min\left(\frac{\lVert \vv v \rVert}{V}, 1\right)^2
+\end{gather*}
+where $V$ is the speed that deforms the ball the most, and $T$ the duration of the squash.
+When the point is over, the ball is frozen and $\tau = 0$.
+
+With $d$ the maximum deformation, the ball is scaled by $1 - d \, \sigma$ along the $\Delta \vv v$ of the last bounce,
+and by $1 + d \, \tau$ along $\vv v$.
+Each time, it is also scaled across by $\frac{1}{\sqrt f}$, where $f$ is the scale along the direction,
+like a sphere that keeps its volume.
 
 
 \appendix
