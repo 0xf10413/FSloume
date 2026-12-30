@@ -1,9 +1,11 @@
 #include "render/slime_effect.h"
 #include "config.h"
+#include <array>
 #include <cmath>
 
 SlimeEffect::SlimeEffect()
-    : m_position(), m_diving(false), m_height(1), m_lean(0) {}
+    : m_position(), m_diving(false), m_height(1), m_lean(0), m_windLines(),
+      m_distance(0), m_mt(std::random_device()()) {}
 
 void SlimeEffect::animate(const Slime &slime, float dt) {
   const sf::Vector2f speed = slime.getSpeed();
@@ -32,6 +34,62 @@ void SlimeEffect::animate(const Slime &slime, float dt) {
   if (m_diving && slime.getOnGround())
     m_height = 1 - CG::SLIME_MAX_DEFORMATION;
   m_diving = diving;
+
+  /* Wind lines */
+  for (WindLine &line : m_windLines)
+    line.lifetime -= dt;
+  std::erase_if(m_windLines,
+                [](const WindLine &line) { return line.lifetime <= 0; });
+  if (diving || dashing) {
+    const sf::Vector2f forward =
+        diving ? sf::Vector2f(0, 1)
+               : sf::Vector2f(std::copysign(1.f, speed.x), 0);
+    m_distance += moved.length();
+    while (m_distance >= CG::WIND_LINE_GAP) {
+      m_distance -= CG::WIND_LINE_GAP;
+      addWindLine(m_position - moved.normalized() * m_distance, forward);
+    }
+  }
+}
+
+void SlimeEffect::addWindLine(sf::Vector2f position, sf::Vector2f forward) {
+  const bool diving = forward.y > 0;
+  const float radius = CG::SLIME_HEIGHT, thickness = CG::WIND_LINE_THICKNESS;
+
+  // From a random point of the edge, at the back of the slime
+  const sf::Vector2f across = diving ? sf::Vector2f(1, 0) : sf::Vector2f(0, -1);
+  const float offset =
+      std::uniform_real_distribution<float>(diving ? -1 : 0, 1)(m_mt);
+  const sf::Vector2f start =
+      position +
+      radius * (offset * across - std::sqrt(1 - offset * offset) * forward);
+  const float length = std::uniform_real_distribution<float>(
+      CG::WIND_LINE_LENGTH / 2, CG::WIND_LINE_LENGTH)(m_mt);
+  const sf::Vector2f end = start - length * forward;
+
+  if (diving) // Pointed, and closing in above the slime
+    m_windLines.push_back({start, end - radius * offset / 2 * across,
+                           thickness * across, sf::Vector2f(),
+                           CG::WIND_LINE_DURATION});
+  else
+    m_windLines.push_back({start, end, thickness / 2 * across,
+                           thickness / 2 * across, CG::WIND_LINE_DURATION});
+}
+
+void SlimeEffect::draw(sf::RenderTarget &target,
+                       sf::RenderStates states) const {
+  // Wind lines shrink and fade
+  for (const WindLine &line : m_windLines) {
+    const float ratio = line.lifetime / CG::WIND_LINE_DURATION;
+    const sf::Color color(255, 255, 255, 255 * ratio);
+    const sf::Vector2f end = line.start + (line.end - line.start) * ratio;
+    const std::array<sf::Vertex, 4> strip{{{line.start - line.startSide, color},
+                                           {line.start + line.startSide, color},
+                                           {end - line.endSide, color},
+                                           {end + line.endSide, color}}};
+    target.draw(strip.data(), strip.size(), sf::PrimitiveType::TriangleStrip,
+                states);
+  }
 }
 
 sf::Transform SlimeEffect::getTransform() const {

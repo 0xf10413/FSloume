@@ -14,7 +14,8 @@ WorldRenderer::WorldRenderer()
       m_rightPupilTexture(ResourceManager::getTexture("rEye")) {}
 
 void WorldRenderer::resetEffects() {
-  m_leftSlimeEffect = m_rightSlimeEffect = SlimeEffect();
+  m_leftSlimeEffect = SlimeEffect();
+  m_rightSlimeEffect = SlimeEffect();
   m_ballEffect = BallEffect();
 }
 
@@ -32,8 +33,10 @@ void WorldRenderer::draw(sf::RenderTexture &w, const Slime &slime,
                      sf::Vector2f(0, CG::SLIME_HEIGHT / 2));
   sprite.setRotation(slime.getTheta());
 
-  const sf::Transform transform =
-      (slime.isLeft() ? m_leftSlimeEffect : m_rightSlimeEffect).getTransform();
+  const SlimeEffect &effect =
+      slime.isLeft() ? m_leftSlimeEffect : m_rightSlimeEffect;
+  const sf::Transform transform = effect.getTransform();
+  w.draw(effect);
   w.draw(sprite, transform);
   drawPupil(w, slime, lookAt, transform);
 }

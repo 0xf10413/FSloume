@@ -289,6 +289,30 @@ type = "float"
 value = ".05f"
 comment = "Time for the gap between the shape of a slime and its target to be divided by e (s)"
 
+[[depends]]
+name = "wind_line_gap"
+type = "float"
+value = "width/80."
+comment = "Distance moved by a slime that dashes or dives between two wind lines (px)"
+
+[[depends]]
+name = "wind_line_length"
+type = "float"
+value = "width/10."
+comment = "Maximum length of a wind line (px)"
+
+[[depends]]
+name = "wind_line_thickness"
+type = "float"
+value = "width/300."
+comment = "Thickness of a wind line behind a dash. Behind a dive, it starts twice as thick and ends in a point (px)"
+
+[[depends]]
+name = "wind_line_duration"
+type = "float"
+value = ".3f"
+comment = "Time for a wind line to disappear (s)"
+
 
 ## Ball effect ##
 [[depends]]

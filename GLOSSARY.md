@@ -125,6 +125,7 @@ The _scenery_ has no effect on the simulation. It is made of:
 * the _particles_: short-lived sprites, such as the stars that burst out of a hit, or the _dust_ raised by a slime that lands from a ground pound.
 
 An _effect_ is what the rendering adds to a slime or to the ball to show how it moves. Collisions still use the regular shapes.
+* _Wind lines_: white streaks behind a slime that dashes or dives.
 * _Stretched_: longer in the direction of the movement, and thinner across it. It shows speed.
 * _Squashed_: flattened against what was just hit, and wider across. It shows an impact: the landing of a dive, or a bounce of the ball.
 
