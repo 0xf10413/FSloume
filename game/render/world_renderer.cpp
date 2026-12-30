@@ -89,7 +89,8 @@ void WorldRenderer::drawPath(sf::RenderTexture &w, const Ball &ball) const {
   for (size_t i = 0; i < path.size(); ++i) {
     // The color tells the side of the court, and fades over time
     const float x = path[i].x;
-    line[i].position = path[i];
+    // The path was predicted before the ball moved
+    line[i].position = i == 0 ? ball.getPosition() : path[i];
     line[i].color =
         sf::Color(x > CG::WIDTH / 2 ? 255 : 0, x < CG::WIDTH / 2 ? 255 : 0, 255,
                   255 - 255 * i / CG::BALL_PREDICTED_STEPS);
