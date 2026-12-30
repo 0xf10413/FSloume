@@ -200,9 +200,9 @@ int SloumeGame::mainLoop() {
 
       for (const World::Hit &hit : m_world.getHits()) {
         m_pgenerator.setPosition(hit.position.x, hit.position.y);
-        m_pgenerator.pulse(hit.speed / 200 * hit.offset,
-                           CG::STAR_MAX_COUNT *
-                               std::min(hit.speed / CG::STAR_MAX_SPEED, 1.f));
+        m_pgenerator.pulse(
+            hit.speed / 200 * (CG::SLIME_HEIGHT + CG::BALL_RADIUS) * hit.normal,
+            CG::STAR_MAX_COUNT * std::min(hit.speed / CG::STAR_MAX_SPEED, 1.f));
       }
       for (const World::GroundPoundLanding &landing :
            m_world.getGroundPoundLandings()) {

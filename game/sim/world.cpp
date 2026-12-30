@@ -114,12 +114,10 @@ void World::collide(float dt, bool predicted) {
   collideWithSlime(m_rightSlime, dt, predicted);
 
   /* Crush shielding */
-  m_ball.setSpeed(uncrushCircleFromRecAndCircle(
-      m_ball.getPosition(), CG::BALL_RADIUS, m_ball.getSpeed(),
-      m_leftSlime.getPosition(), CG::SLIME_WIDTH / 2));
-  m_ball.setSpeed(uncrushCircleFromRecAndCircle(
-      m_ball.getPosition(), CG::BALL_RADIUS, m_ball.getSpeed(),
-      m_rightSlime.getPosition(), CG::SLIME_WIDTH / 2));
+  for (const Slime *slime : {&m_leftSlime, &m_rightSlime})
+    m_ball.setSpeed(uncrushCircleFromHalfDisc(
+        slime->getPosition(), CG::SLIME_HEIGHT, m_ball.getPosition(),
+        CG::BALL_RADIUS, m_ball.getSpeed()));
 
   /* Net and ball */
   sf::Vector2f bounce =
@@ -137,27 +135,19 @@ void World::collide(float dt, bool predicted) {
 }
 
 void World::collideWithSlime(const Slime &slime, float dt, bool predicted) {
-  const float t = collideTwoCircles(slime.getPosition(), CG::SLIME_HEIGHT,
-                                    slime.getSpeed(), m_ball.getPosition(),
-                                    CG::BALL_RADIUS, m_ball.getSpeed(), dt);
-  if (t < 0.)
+  const std::optional<Contact> contact = collideCircleWithHalfDisc(
+      slime.getPosition(), CG::SLIME_HEIGHT, slime.getSpeed(),
+      m_ball.getPosition(), CG::BALL_RADIUS, m_ball.getSpeed(), dt);
+  if (!contact)
     return;
 
-  /* cf. https://en.wikipedia.org/wiki/Elastic_collision
-   * The slime is considered much heavier than the ball */
-  sf::Vector2f v1 = slime.getSpeed();
-  sf::Vector2f x1 = slime.getPosition() + t * v1;
-  sf::Vector2f v2 = m_ball.getSpeed();
-  sf::Vector2f x2 = m_ball.getPosition() + t * v2;
-
-  sf::Vector2f deltaX = x2 - x1;
-  sf::Vector2f v2p =
-      v2 - 2 * (v2 - v1).dot(deltaX) * deltaX / deltaX.lengthSquared();
-  v2p *= CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY;
-  m_ball.setSpeed(v2p);
+  const sf::Vector2f speed = m_ball.getSpeed();
+  m_ball.setSpeed(bounceOnHalfDisc(speed, slime.getSpeed(), contact->normal,
+                                   CG::BALL_ELASTICITY * CG::SLIME_ELASTICITY));
 
   if (!predicted)
-    m_hits.push_back({x2, deltaX, v2.length()});
+    m_hits.push_back({m_ball.getPosition() + contact->t * speed,
+                      contact->normal, speed.length()});
   else if (m_nextHit == NextHit::NONE)
     m_nextHit = slime.isLeft() ? NextHit::LEFT : NextHit::RIGHT;
 }

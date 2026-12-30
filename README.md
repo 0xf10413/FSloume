@@ -154,7 +154,6 @@ Missing SDK version: android-studio will suggest filling `android/local.properti
 
 ## TODO
 
-* Real collision against slime
 * Unit test collideWithFixedRectangle
 * Convert float dt to sf::Time
 * Add energy bar for special actions

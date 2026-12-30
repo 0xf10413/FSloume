@@ -1,7 +1,6 @@
 #include "sim/slime.h"
 #include "config.h"
 #include "sim/ai.h"
-#include "sim/world.h"
 #include <algorithm>
 #include <catch2/catch_all.hpp>
 
@@ -97,31 +96,34 @@ TEST_CASE("An AI does not cancel its ground pound", "[slime]") {
   CHECK(slime.fetchShockwave());
 }
 
-TEST_CASE("An AI does not jitter", "[slime]") {
+TEST_CASE("An AI that hits the ball next does not move away", "[slime]") {
   Config::init();
-  World::Settings settings;
-  settings.leftAI = AI::NORMAL;
-  settings.rightAI = AI::NORMAL;
-  World world(settings, World::Serve::RIGHT);
+  Slime slime = slimeOnGround();
+  Ball ball; // right above the slime, too high to make the AI jump
+  ball.setX(slime.getPosition().x);
+  ball.setY(0);
+  const Shockwave shockwave(false); // not started
+  const sf::Vector2f noDanger(-100, -100);
+  AI ai(AI::NORMAL);
 
-  // Count the steps where an AI turns back just after having turned back
-  int quickReversals = 0;
-  float lastSpeed[2] = {0, 0};
-  int lastReversal[2] = {-100, -100};
-  for (int i = 0; i < 1200; ++i) {
-    if (world.update({}, {}, dt) != World::State::PLAYING)
-      break;
-    const Slime *slimes[2] = {&world.getLeftSlime(), &world.getRightSlime()};
-    for (int j = 0; j < 2; ++j) {
-      const float speed = slimes[j]->getSpeed().x;
-      if (speed * lastSpeed[j] < 0) {
-        quickReversals += i - lastReversal[j] <= 2;
-        lastReversal[j] = i;
-      }
-      if (speed != 0)
-        lastSpeed[j] = speed;
-    }
-  }
-  CAPTURE(quickReversals);
-  CHECK(quickReversals < 10);
+  ai.interact(slime, ball, noDanger, true, shockwave);
+  CHECK(slime.getSpeed().x == 0);
+  ai.interact(slime, ball, noDanger, false, shockwave);
+  CHECK(slime.getSpeed().x == -CG::SLIME_HORIZONTAL_SPEED);
+}
+
+TEST_CASE("An AI that hits the ball next does not dash", "[slime]") {
+  Config::init();
+  Slime slime = slimeOnGround();
+  Ball ball; // too far to make the AI jump
+  ball.setX(CG::WIDTH);
+  ball.setY(0);
+  const Shockwave shockwave(false); // not started
+  const sf::Vector2f farDanger(CG::WIDTH / 2, CG::HEIGHT);
+  AI ai(AI::NORMAL);
+
+  ai.interact(slime, ball, farDanger, true, shockwave);
+  CHECK(slime.getSpeed().x == CG::SLIME_HORIZONTAL_SPEED);
+  ai.interact(slime, ball, farDanger, false, shockwave);
+  CHECK(slime.getSpeed().x == 2 * CG::SLIME_HORIZONTAL_SPEED);
 }

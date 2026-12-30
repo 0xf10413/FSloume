@@ -28,7 +28,7 @@ public:
   /// The ball bouncing on a slime
   struct Hit {
     sf::Vector2f position; // of the ball
-    sf::Vector2f offset;   // from the slime's position to the ball's
+    sf::Vector2f normal;   // to the slime, unit vector towards the ball
     float speed;           // of the ball, before the bounce
   };
 

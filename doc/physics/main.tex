@@ -317,8 +317,7 @@ and the two bodies not to overlap at time $0$.
 \end{center}
 
 \subsubsection{Collision with the upper part}
-Let us look at the possible collisions,
-assuming that only the upper part of the half-disc can be touched.
+Let us first assume that only the upper part of the half-disc can be touched.
 
 This amounts to a collision between two discs: one of centre $M$ and radius $R$,
 and one of centre $C$ and radius $R'$.
@@ -349,15 +348,30 @@ that is:
 \end{itemize}
 
 This result only holds if the contact is on the upper part of the half-disc,
-that is if $\vv{C_t M_t}$ points upwards.
-Otherwise, we would have to study the collision with the flat side, which is not done here.
+that is if $\vv{C_t M_t}$ does not point downwards.
+Otherwise, there is no collision with the upper part. The normal is $\vv n = \frac{\vv{C_t M_t}}{C_t M_t}$.
+
+\subsubsection{Collision with the flat side}
+Let $\vv{CM}(x, y)$ be the position of the disc relative to the half-disc, with $y$ pointing down,
+and $\vv u(u_x, u_y) = \vv v - \vv v'$ its relative speed.
+The disc can only touch the flat side if it is below it and gets closer, that is if $y > 0$ and $u_y < 0$.
+The top of the disc then reaches the line of the flat side at:
+\[
+  t = \frac{R - y}{u_y}
+\]
+There is a collision if $t \leq dt$, and if the contact is on the flat side: $|x + t u_x| \leq R'$.
+The normal $\vv n$ points down.
+
+\subsubsection{Collision with a corner}
+Let $P$ be one of the two ends of the flat side. It moves at speed $\vv v'$.
+The disc touches it as it would touch a disc of centre $P$ and radius $0$:
+the time is that of the upper part, with $C = P$ and $R' = 0$, and the normal is $\vv n = \frac{\vv{P_t M_t}}{P_t M_t}$.
+This only holds if $M_t$ is below the flat side and beyond its end:
+elsewhere, the disc touches the upper part or the flat side first.
+
+If several collisions are possible, the actual one is the one with the smallest time.
 
 \subsubsection{Bounce}
-If there is a collision at time $t$, the normal to the contact surface is:
-\begin{equation}
-  \label{eq:half_disc_normal}
-  \vv n = \frac{\vv{C_t M_t}}{C_t M_t}
-\end{equation}
 The speed of the half-disc does not change.
 The new speed of the disc is given by equation \eqref{eq:bounce}:
 \[
@@ -450,30 +464,36 @@ and not only the normal component of the relative speed.
 
 \subsection{Hits}
 \label{sec:hits}
-The collision time $t$ is that of section \ref{sec:half_disc}, but the simulation does not check
-that the contact is on the upper part: the slime is treated as a full disc.
-A ball below a slime in the air can therefore bounce on its lower half, which is invisible.
-
-For the new speed, this time is only used to compute the normal $\vv n$ of equation \eqref{eq:half_disc_normal}.
-With the slowing included, it is:
+The simulation looks for the first collision of section \ref{sec:half_disc}, at time $t$.
+For the new speed, this time is only used to compute the normal $\vv n$.
+With the slowing included, the new speed is:
 \[
   \vv w = e_b e_s \left( \vv v - 2 \left((\vv v - \vv v') \cdot \vv n \right) \vv n \right)
 \]
 
+On the flat side or on a corner, the slowing may leave the ball slower than a slime that falls on it.
+The slime would then hit it again at each step.
+If $\vv w \cdot \vv n < \vv v' \cdot \vv n$, the simulation therefore replaces the component of $\vv w$ along $\vv n$
+by that of $\vv v'$.
+
 \subsection{Overlapping ball and slime}
 \label{sec:overlap}
-If the ball and the slime already overlap at the start of the step ($CM < R + R'$),
+At the start of the step, the ball may already overlap the slime ($CM < R + R'$).
+If the centre of the ball is not below the flat side,
 the ball keeps the norm of its speed, but it is sent directly away from the position $C$ of the slime:
 \[
   \vv w = \lVert \vv v \rVert \, \frac{\vv{CM}}{CM}
 \]
-where $\vv v$ is the speed after the hits.
+where $\vv v$ is the speed after the hits. If $M = C$, the ball is sent upwards.
 
 In this case, a hit (section \ref{sec:hits}) has already happened, with $t = 0$,
 even if the ball was going away from the slime:
 the speed of the ball has therefore already been changed and slowed, and only its norm is kept.
 The only exception is a ball that has the same speed as the slime: no collision is detected,
 and only the overlap is handled.
+
+If the centre of the ball is below the flat side, there is a hit with $t = 0$ if the ball gets closer to the slime.
+Otherwise, its speed does not change: it is already leaving.
 
 \subsection{Ball and net}
 \label{sec:net}
@@ -534,7 +554,7 @@ When the ball touches the ground, the point also ends, unless it is endless.
     Bounces on the borders & on contact & after the displacement \\
     After a bounce on a border & away from it & against it \\
     Slowing after a hit & normal component & whole speed \\
-    Shape of a slime & half-disc & full disc \\
+    Hit from below & bounce only & at least as fast as the slime \\
     Overlap with a slime & impossible & ball sent away \\
     Several contacts: net & the earliest & the first one found \\
     Corner of the net & exact normal & both edges at once \\

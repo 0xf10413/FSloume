@@ -41,6 +41,70 @@ float collideTwoCircles(sf::Vector2f M, float R, sf::Vector2f V,
   return std::max(0.f, t_min);
 }
 
+/* Intersection between a moving half-disc, flat side down, and a moving circle.
+ * Naming:
+ *  Half-disc: middle of the flat side C, radius R, speed Vc
+ *  Circle: center M, radius r, speed V
+ * for a time from 0 to dt
+ * Returns the first contact, if there is one
+ **/
+std::optional<Contact> collideCircleWithHalfDisc(sf::Vector2f C, float R,
+                                                 sf::Vector2f Vc,
+                                                 sf::Vector2f M, float r,
+                                                 sf::Vector2f V, float dt) {
+  /* Seen from the half-disc, only the circle moves */
+  const sf::Vector2f CM = M - C;
+  const sf::Vector2f u = V - Vc;
+  std::optional<Contact> first;
+  const auto keepFirst = [&](float t, sf::Vector2f normal) {
+    if (!first || t < first->t)
+      first = {t, normal};
+  };
+
+  /* Round top */
+  const float t_top = collideTwoCircles(C, R, Vc, M, r, V, dt);
+  if (t_top >= 0) {
+    const sf::Vector2f contact = CM + t_top * u;
+    if (contact.y <= 0)
+      keepFirst(t_top, contact.lengthSquared() > 0 ? contact.normalized()
+                                                   : sf::Vector2f(0, -1));
+  }
+
+  /* Flat side */
+  if (CM.y > 0 && u.y < 0) {
+    const float t = std::max(0.f, (r - CM.y) / u.y);
+    if (t <= dt && std::abs(CM.x + t * u.x) <= R)
+      keepFirst(t, {0, 1});
+  }
+
+  /* Corners: only from the outside, the rest belongs to the flat side */
+  for (const float side : {-1.f, 1.f}) {
+    const sf::Vector2f corner(side * R, 0);
+    const float t = collideTwoCircles(C + corner, 0, Vc, M, r, V, dt);
+    if (t < 0)
+      continue;
+    const sf::Vector2f contact = CM + t * u - corner;
+    if (contact.y > 0 && side * contact.x > 0 && contact.dot(u) < 0)
+      keepFirst(t, contact.normalized());
+  }
+
+  return first;
+}
+
+/* Returns the speed of a circle (speed V) after a bounce on a half-disc (speed
+ * Vc), much heavier. The normal is that of the contact.
+ * cf. https://en.wikipedia.org/wiki/Elastic_collision */
+sf::Vector2f bounceOnHalfDisc(sf::Vector2f V, sf::Vector2f Vc,
+                              sf::Vector2f normal, float elasticity) {
+  sf::Vector2f W = elasticity * (V - 2 * (V - Vc).dot(normal) * normal);
+
+  /* From below, the elasticity may leave the circle slower than a falling
+   * half-disc, which would hit it again and again */
+  if (normal.y > 0)
+    W += std::max(0.f, (Vc - W).dot(normal)) * normal;
+  return W;
+}
+
 bool operator<=(sf::Vector2f A, sf::Vector2f B) {
   return (A.x < B.x) || (A.x == B.x && A.y < B.y);
 }
@@ -202,23 +266,20 @@ sf::Vector2f collideWithFixedRectangle(sf::FloatRect rect, sf::Vector2f Mp,
   return {0, 0};
 }
 
-/* Returns the speed that frees a circle (M, R, Vp) stuck inside another one
- * (Mp, Rp), or Vp if they do not overlap. Rectangles are not handled */
-// TODO: unit test
-sf::Vector2f uncrushCircleFromRecAndCircle(sf::Vector2f M, float R,
-                                           sf::Vector2f Vp, sf::Vector2f Mp,
-                                           float Rp) {
-  /* Keep the same speed, but directed away from the other circle */
-  sf::Vector2f finalDir = Vp;
+/* Returns the speed that frees a circle (M, r, V) stuck inside a half-disc
+ * (C, R), or V if they do not overlap.
+ * A circle whose center is below the flat side is left alone: bounces are
+ * enough to keep it out. */
+sf::Vector2f uncrushCircleFromHalfDisc(sf::Vector2f C, float R, sf::Vector2f M,
+                                       float r, sf::Vector2f V) {
+  const sf::Vector2f CM = M - C;
+  if (CM.y > 0 || CM.lengthSquared() >= pow2(R + r))
+    return V;
 
-  if ((M - Mp).lengthSquared() < pow2(R + Rp)) {
-    sf::Vector2f dir = M - Mp;
-    dir /= dir.length();
-    dir *= Vp.length();
-    finalDir = dir;
-  }
-
-  return finalDir;
+  /* Keep the same speed, but directed away from the half-disc */
+  if (CM.lengthSquared() == 0)
+    return {0, -V.length()};
+  return V.length() / CM.length() * CM;
 }
 
 std::ostream &operator<<(std::ostream &out, const sf::Vector2f &v) {
