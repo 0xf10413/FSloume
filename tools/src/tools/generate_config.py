@@ -3,7 +3,8 @@
 Parses a .toml file that helps generate C++ parameters.
 Those parameters come in three flavors:
 - "Master" params are actual constant expressions
-- "Init" params are chosen at runtime: they are the arguments of `Config::init()`, and their values are the defaults
+- "Init" params are chosen at runtime: they are given by name to `Config::init()`,
+  as in `Config::init({.width = 900})`, and their values are the defaults
 - "Depends" are constant too, but are computed in a second phase, after init params.
 
 "Depends" params may be defined from any previously declared param, "init" params only from master ones.
@@ -15,7 +16,6 @@ import argparse
 import itertools as it
 import re
 import tomllib
-from textwrap import dedent
 
 from pydantic import BaseModel, Field, computed_field
 
@@ -70,10 +70,6 @@ def read_config_and_write_output(
     with open(toml_filename, "rb") as r:
         config = Config(**tomllib.load(r))
 
-    init_args = ", ".join(
-        f"{param.type} {param.name} = {param.VALUE}" for param in config.init
-    )
-
     # Write header file
     with open(header_filename, "w") as w:
         w.write("#pragma once\n\n")
@@ -84,31 +80,32 @@ def read_config_and_write_output(
                 w.write(f" // {header.comment}")
             w.write("\n")
 
-        w.write(
-            dedent(f"""
-        class Config
-        {{
-        public:
-        {INDENT}Config() = delete;
+        w.write("\nnamespace Config\n{\n")
 
-        {INDENT}// Must be called first, otherwise the constants are not initialized
-        {INDENT}static void init({init_args});
-
-        """)
-        )
-
+        # First, as the default values of the init params may depend on them
         for param in config.master:
             w.write(f"{INDENT}// {param.comment}\n")
             w.write(
-                f"{INDENT}static constexpr {param.type} {param.NAME} = {param.value};\n\n"
+                f"{INDENT}inline constexpr {param.type} {param.NAME} = {param.value};\n\n"
             )
+
+        w.write(f"{INDENT}struct InitParams\n{INDENT}{{\n")
+        w.writelines(
+            f"{INDENT * 2}{param.type} {param.name} = {param.VALUE};\n"
+            for param in config.init
+        )
+        w.write(
+            f"{INDENT}}};\n\n"
+            f"{INDENT}// Must be called first, otherwise the constants are not initialized\n"
+            f"{INDENT}void init(const InitParams& params = {{}});\n\n"
+        )
 
         for param in it.chain(config.init, config.depends):
             w.write(f"{INDENT}// {param.comment}\n")
-            w.write(f"{INDENT}static constinit {param.type} {param.NAME};\n\n")
+            w.write(f"{INDENT}extern constinit {param.type} {param.NAME};\n\n")
 
-        w.write("};\n\n")
-        w.write("typedef Config CG;\n")
+        w.write("}\n\n")
+        w.write("namespace CG = Config;\n")
 
     # Write source file
     with open(source_filename, "w") as w:
@@ -120,17 +117,14 @@ def read_config_and_write_output(
                 w.write(f" // {header.comment}")
             w.write("\n")
 
-        init_params = ", ".join(f"{param.type} {param.name}" for param in config.init)
-        w.write(f"\nvoid Config::init({init_params})\n{{\n")
+        w.write("\nvoid Config::init(const InitParams& params)\n{\n")
         for param in config.init:
-            w.write(f"{INDENT}{param.NAME} = {param.name};\n")
+            w.write(f"{INDENT}{param.NAME} = params.{param.name};\n")
         w.write("\n")
         for param in config.depends:
             w.write(f"{INDENT}{param.NAME} = {param.VALUE};\n")
         w.write("}\n\n")
 
-        for param in config.master:
-            w.write(f"const {param.type} Config::{param.NAME};\n")
         for param in it.chain(config.init, config.depends):
             w.write(f"constinit {param.type} Config::{param.NAME};\n")
 

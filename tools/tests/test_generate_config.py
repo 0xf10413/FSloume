@@ -43,40 +43,41 @@ EXPECTED_HEADER_FILE = """
 #include <cstddef> // For size_t
 #include <climits>
 
-class Config
+namespace Config
 {
-public:
-    Config() = delete;
+    // A very important constant
+    inline constexpr int SOME_MASTER_CONSTANT = 4;
+
+    struct InitParams
+    {
+        float some_init_constant = 4.;
+    };
 
     // Must be called first, otherwise the constants are not initialized
-    static void init(float some_init_constant = 4.);
-
-    // A very important constant
-    static constexpr int SOME_MASTER_CONSTANT = 4;
+    void init(const InitParams& params = {});
 
     // A very important init parameter
-    static constinit float SOME_INIT_CONSTANT;
+    extern constinit float SOME_INIT_CONSTANT;
 
     // A very important parameter
-    static constinit float SOME_DEPEND_VARIABLE;
+    extern constinit float SOME_DEPEND_VARIABLE;
 
-};
+}
 
-typedef Config CG;
+namespace CG = Config;
 """.lstrip()
 
 EXPECTED_CPP_FILE = """
 #include "config.h"
 #include <cmath> // For sqrt
 
-void Config::init(float some_init_constant)
+void Config::init(const InitParams& params)
 {
-    SOME_INIT_CONSTANT = some_init_constant;
+    SOME_INIT_CONSTANT = params.some_init_constant;
 
     SOME_DEPEND_VARIABLE = sqrt(SOME_INIT_CONSTANT + 1.);
 }
 
-const int Config::SOME_MASTER_CONSTANT;
 constinit float Config::SOME_INIT_CONSTANT;
 constinit float Config::SOME_DEPEND_VARIABLE;
 """.lstrip()
