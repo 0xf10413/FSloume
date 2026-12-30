@@ -133,6 +133,12 @@ type = "int"
 value = "touch_target_ring_radius/10"
 comment = "Thickness of a touch target ring (px)"
 
+[[depends]]
+name = "touch_target_arrow_width"
+type = "int"
+value = "touch_target_ring_radius*2/3"
+comment = "Width of a touch target arrow (px)"
+
 
 ## Particle ##
 [[depends]]

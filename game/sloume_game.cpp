@@ -89,6 +89,18 @@ void SloumeGame::startPoint() {
   m_new_point = false;
 }
 
+void SloumeGame::updateTouchTargets() {
+  FingerCommands commands{};
+  if (!m_paused &&
+      (m_game_mode == GameMode::ONE_PLAYER || m_game_mode == GameMode::TEST))
+    commands =
+        readFingerCommands(m_input, m_world.getLeftSlime().getPosition());
+
+  const Input::Fingers &fingers = m_input.getFingers();
+  for (size_t i = 0; i < fingers.size(); ++i)
+    m_touchTargets[i].update(fingers[i], commands[i]);
+}
+
 int SloumeGame::mainLoop() {
   /* Reset the clock so that startup time is not counted */
   m_clock.restart();
@@ -214,14 +226,7 @@ int SloumeGame::mainLoop() {
       m_rightDust.animate(eps);
     }
 
-    /* Place the touch targets */
-    const Input::Fingers &fingers = m_input.getFingers();
-    for (size_t i = 0; i < fingers.size(); ++i) {
-      if (fingers[i])
-        m_touchTargets[i].setPosition(fingers[i]->x, fingers[i]->y);
-      else
-        m_touchTargets[i].hide();
-    }
+    updateTouchTargets();
 
     // Rendering
     clear();

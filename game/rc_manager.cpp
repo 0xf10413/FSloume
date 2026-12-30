@@ -4,6 +4,7 @@
 #include "render/colors.h"
 #include <SFML/Graphics/Image.hpp>
 #include <algorithm>
+#include <cstdlib>
 #include <sstream>
 #include <stdexcept>
 
@@ -164,6 +165,16 @@ ResourceManager::getTexture(const std::string &name) {
                                     CG::TOUCH_TARGET_RING_RADIUS * 2),
                        sf::Color::Transparent);
     makeADisk(buffer, CG::TOUCH_TARGET_RING_THICKNESS, Colors::TOUCH_TARGET);
+  } else if (name == "touch_target_arrow") {
+    // Points to the right
+    const int half = CG::TOUCH_TARGET_ARROW_WIDTH / 2;
+    const int thickness = 2 * CG::TOUCH_TARGET_RING_THICKNESS;
+    buffer = sf::Image(sf::Vector2u(half + thickness, 2 * half),
+                       sf::Color::Transparent);
+    for (int j = 0; j < 2 * half; ++j)
+      for (int i = 0; i < thickness; ++i)
+        buffer.setPixel(sf::Vector2u(half - std::abs(j - half) + i, j),
+                        Colors::TOUCH_TARGET);
   } else {
     std::ostringstream oss;
     oss << "rc_" << name << "_png";
